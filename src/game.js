@@ -1,5 +1,5 @@
 /* ============================================================================================
-   CACHE LĂN — a Katamari-style booth game. A tiny pink Cache rolls through a low-poly MoMo City
+   CACHE LĂN - a Katamari-style booth game. A tiny pink Cache rolls through a low-poly MoMo City
    and swallows everything smaller than itself. 60 seconds, drag to roll, grow as big as you can.
    ============================================================================================ */
 const $ = s => document.querySelector(s);
@@ -973,7 +973,7 @@ addEventListener('keydown', e => {
   else if (k === 'p' || k === 'escape') { if (G.mode === 'play') pause(); else if (G.mode === 'pause' && $('#resume')) $('#resume').click(); }
 });
 const DESK = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const setHint = () => { $('#hint span').textContent = DESK ? 'WASD / mũi tên để lăn · Space để lướt' : CTL === 'tap' ? 'Chạm vào chỗ muốn đến' : 'Kéo nhẹ để lăn'; };
+const setHint = () => { $('#hint span').textContent = DESK ? 'WASD / mũi tên để lăn, Space để lướt' : CTL === 'tap' ? 'Chạm vào chỗ muốn đến' : 'Kéo nhẹ để lăn'; };
 setHint();
 $('#dashBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (G.mode === 'play') dash(); });
 function readInput() {
@@ -1682,7 +1682,7 @@ const SHORT = {prey: 'ĂN', duel: 'LƯỚT'};   // under the marks on the screen
 function tagFill(tag, lv, edge, name, size) {   // phones
   const key = lv + edge + name + size; if (tag._t === key) return; tag._t = key; const [word, pic, mark, col] = LEVEL[lv], s = document.createElement('span'), g = pic && GLYPH[pic];
   tag.innerHTML = !g ? '' : edge ? `<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><g fill="${col}" stroke="#fff" stroke-width="3" stroke-linejoin="round">${MARK[mark]}</g><g transform="translate(${mark === 'tri' ? '9.2 11.4) scale(.9' : '8 8'})">${g}</g></svg>` : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${g}</svg><b>${word}</b>`;
-  s.textContent = edge ? (g ? SHORT[lv] || word : size) : g ? name : `${name} · ${size}`; tag.appendChild(s); tag.style.setProperty('--k', col || 'var(--c)');
+  s.textContent = edge ? (g ? SHORT[lv] || word : size) : g ? name : `${name}, ${size}`; tag.appendChild(s); tag.style.setProperty('--k', col || 'var(--c)');
 }
 // a ring on the ground round each rival in sight, in the colour of its level; the ones to run from throb
 const RINGS = Array.from({length: 8}, () => { const m = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.5, 40), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.visible = false; world.add(m); return m; });
@@ -1708,7 +1708,7 @@ function hud() {
     rv.tag.hidden = G.mode === 'title' || !!rv.tutOff; rv.tag.classList.toggle('edge', edge);
     const rel = relOf(rv), prey = rel === 'prey', deadly = canSwallow(rv), danger = rel === 'bite' && !deadly, open = MP.on && rel === 'even' && !rv.safe, bite = open && rv.r * BITE_Q <= B.r,
       lv = deadly ? 'deadly' : danger ? 'danger' : prey ? 'prey' : bite ? 'bite' : open ? 'duel' : 'even', far = Math.hypot(rv.x - B.x, rv.z - B.z) / B.r,
-      txt = `${rv.name} · ${fmtM(rv.rT)}`; groundRing(ri++, rv.tutOff ? null : rv, lv);
+      txt = `${rv.name}, ${fmtM(rv.rT)}`; groundRing(ri++, rv.tutOff ? null : rv, lv);
     rv.tag.classList.toggle('prey', prey); rv.tag.classList.toggle('danger', danger); rv.tag.classList.toggle('deadly', deadly);
     rv.tag.classList.toggle('bite', bite); rv.tag.classList.toggle('duel', open && !bite);   // you bite it by touching / only with a dash
     if (PH) { tagFill(rv.tag, lv, edge, rv.name, edge ? fmtDot(rv.rT) : fmtM(rv.rT)); rv.tag.style.setProperty('--z', deadly || danger ? Math.min(1.3, Math.max(1, 1.6 - far * .06)).toFixed(2) : 1); }   // a threat grows as it comes closer
@@ -1762,7 +1762,7 @@ function seekNew() {
 }
 function levelUp() {
   const tr = TIERS[B.tier]; sfx.level(); buzz([20, 40, 20]); seekNew();
-  toast('LÊN CỠ', PH && tr[2] ? `Giờ nuốt được ${tr[2]}` : tr[1] + (tr[2] ? ` · giờ nuốt được ${tr[2]}` : ''), 'lvl');
+  toast('LÊN CỠ', PH && tr[2] ? `Giờ nuốt được ${tr[2]}` : tr[1] + (tr[2] ? `, giờ nuốt được ${tr[2]}` : ''), 'lvl');
   const el = $('#sz'); el.classList.remove('up'); void el.offsetWidth; el.classList.add('up');
   sparkleAt3D(1.6);
 }
@@ -1842,7 +1842,7 @@ function sparkleAt3D(power) { const [x, y] = screenOf(B.x, B.r * 1.4, B.z); for 
 const veil = $('#veil'), panelEl = $('#panel');
 function panel(html) { panelEl.innerHTML = html; veil.hidden = false; panelEl.scrollTop = 0; }
 function closePanel() { veil.hidden = true; }
-const TD_BRAND = `<div class="brandbar"><img src="${TD_LOCK}" alt="MoMo · TechDay '26"></div>`;
+const TD_BRAND = `<div class="brandbar"><img src="${TD_LOCK}" alt="MoMo TechDay '26"></div>`;
 const TD_HEAD = `<div class="tdhead">${TD_BRAND}<a href="https://techday.momo.vn/" target="_blank" rel="noopener"><b>Imagine The Future Workspace</b><span>Human centered ✦ AI powered</span></a></div>`;
 const TD_BAND = `<a class="tdband" href="https://techday.momo.vn/" target="_blank" rel="noopener"><img src="${TD_KEYS}" alt=""><div><b>Imagine The Future Workspace</b><span>Human centered ✦ AI powered</span></div><i>→</i></a>`;
 // small line icons for links and notes (they take the text colour)
@@ -1882,7 +1882,7 @@ function title() {
   const best = store.get('best', 0), seen = store.get('seen', false), exOk = store.get('explore', false), lb = !!lbUrl();
   // one screen, no scrolling on a small phone: play first, the two other modes under it, then a row of small tiles.
   // How to play and the settings have pages of their own (a first game starts with the tutorial anyway)
-  panel(`${TD_HEAD}<div class="kicker">MINIGAME · ĐỘI CORE SERVICE</div><h1>Cache <span>Lăn</span></h1>
+  panel(`${TD_HEAD}<h1>Cache <span>Lăn</span></h1>
     <p class="tagline"><b>Nuốt mọi thứ nhỏ hơn mình</b> để lớn dần. Có <b>${DUR} giây</b></p>
     <button class="go" id="start">Bắt đầu lăn${best ? `<small class="gsub">Kỷ lục của bạn ${fmtBig(best)} m</small>` : ''}</button>
     <button class="go inf" id="toInf"${seen ? '' : ' disabled'}>${INF_EM}<span class="infTx"><b>CACHE INVALIDATION</b><small class="gsub">${!seen ? `${MINI.lock}Chơi 1 ván để mở` : store.get('infBest', 0) ? `Kỷ lục ${infFmt(store.get('infBest', 0))}` : 'Chế độ vô tận'}</small></span></button>
@@ -1895,13 +1895,13 @@ function title() {
 }
 // how to play: the three steps that used to fill the title screen, and the tutorial again
 function howTo() {
-  panel(`<div class="kicker">CÁCH CHƠI</div><h2>Lăn, nuốt, lớn dần</h2>
+  panel(`<h2>Lăn, nuốt, lớn dần</h2>
     <div class="steps"><div>${ICON.drag}<span>${DESK ? '<b>WASD / mũi tên</b> để lăn, <b>Space</b> để lướt.' : CTL === 'tap' ? '<b>Chạm</b> vào chỗ (hoặc món) muốn đến, bóng tự lăn và ăn tiếp, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.' : '<b>Kéo nhẹ</b> để lăn, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.'}</span></div><div>${ICON.eat}<span>Nuốt đồ <b>nhỏ hơn bạn</b>. Nuốt liên tục ${FEVER_AT} món để vào <b>Chế độ cuồng</b>.</span></div><div>${ICON.rival}<span>Cache đối thủ: <b>nhỏ hơn thì nuốt</b>, to hơn thì né!</span></div></div>
     <button class="go" id="howTut">Xem lại hướng dẫn</button><button class="go alt" id="howBack">Quay lại</button>`);
   $('#howBack').onclick = title; $('#howTut').onclick = () => { closePanel(); buildCity(); startTutorial(); };
 }
 function settings() {
-  panel(`<div class="kicker">CÀI ĐẶT</div><h2>Cài đặt</h2>
+  panel(`<h2>Cài đặt</h2>
     <div class="opts col"><label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label><label class="tog"><span>Đồ hoạ nhẹ<small>Cho máy yếu, game sẽ tải lại</small></span><input type="checkbox" id="gfxT" ${LITE ? 'checked' : ''}><i></i></label></div>
     ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Cần gạt</button></div></div>`}
     <button class="go alt" id="setBack">Quay lại</button>`);
@@ -1918,7 +1918,7 @@ function about(back) {
     <div class="tdacts"><div><i>✦</i><b>Tech Contest</b><small>Cuộc thi AI cho sinh viên</small></div><div><i>✦</i><b>TechDay</b><small>Khám phá AI phía sau MoMo</small></div><div><i>✦</i><b>MoMo Talent 2027</b><small>Tài năng công nghệ trẻ</small></div></div>
     <a class="tdlink" href="https://techday.momo.vn/" target="_blank" rel="noopener"><img src="${TD_KEYS}" alt=""><span><b>Khám phá TechDay</b><small>techday.momo.vn</small></span><i>→</i></a>
     <button class="go alt" id="abBack">Quay lại</button>
-    <p class="tdsecret" id="abSecret" hidden>Cache Lăn · Bùi Việt Dũng, Core Service · đồ hoạ tham khảo <a href="https://github.com/QingTian1927/rune-race" target="_blank" rel="noopener">Rune Race</a></p>`);
+    <p class="tdsecret" id="abSecret" hidden>Cache Lăn, Bùi Việt Dũng, Core Service, đồ hoạ tham khảo <a href="https://github.com/QingTian1927/rune-race" target="_blank" rel="noopener">Rune Race</a></p>`);
   $('#abBack').onclick = back;
   $('#abInfo').onclick = () => { const p = $('#abSecret'); p.hidden = !p.hidden; if (!p.hidden) p.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 }
@@ -1936,7 +1936,7 @@ function startGame() {
   missDeal(() => { if (G.mode !== 'count') return; c.hidden = false; tick(); });
 }
 /* ---------------- payback: get bitten and you get "Cay" (up to 3). With some Cay, dash into a rival your size or bigger
-   (not one big enough to swallow you) to bite it back. Weaker than their bites: the rival loses 5–8 % and some of its
+   (not one big enough to swallow you) to bite it back. Weaker than their bites: the rival loses 5-8 % and some of its
    load, you get a third of that; at most 3 a game, 8 s apart. The rival yelps and keeps away from you for a while. */
 const RAGE_MAX = 3, RAGE_MAXUSE = 3, RAGE_CD = 8;
 const rageReady = () => G.mode === 'play' && (G.rage || 0) > 0 && (G.counters || 0) < RAGE_MAXUSE && G.clock >= (G.rageAt || 0);
@@ -2117,7 +2117,7 @@ function missPill(q, pop) {
 }
 function missTip(q, b) {
   let tip = $('#missTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'missTip'; tip.className = 'missTip'; document.body.appendChild(tip); }
-  tip.textContent = `${q.note && !q.quantum ? q.text + ': ' + lc1(q.note) : q.text} · ${q.done ? 'Đã xong' : q.fail ? (MISS_PEN[q.tier] ? `Trượt rồi · −${fmtBig(MISS_PEN[q.tier])} m` : q.type === 'vegan' || q.type === 'deploy' ? 'Trượt rồi' : 'Hết giờ') : q.quantum ? 'đã nuốt ? con' : `+${fmtBig(mB(q))} m${MISS_PEN[q.tier] ? ` · trượt −${fmtBig(MISS_PEN[q.tier])} m` : ''}`}`; tip.hidden = false;
+  tip.textContent = `${q.note && !q.quantum ? q.text + ': ' + lc1(q.note) : q.text}, ${q.done ? 'Đã xong' : q.fail ? (MISS_PEN[q.tier] ? `Trượt rồi, −${fmtBig(MISS_PEN[q.tier])} m` : q.type === 'vegan' || q.type === 'deploy' ? 'Trượt rồi' : 'Hết giờ') : q.quantum ? 'đã nuốt ? con' : `+${fmtBig(mB(q))} m${MISS_PEN[q.tier] ? `, trượt −${fmtBig(MISS_PEN[q.tier])} m` : ''}`}`; tip.hidden = false;
   const r = b.getBoundingClientRect(); { const hw = tip.offsetWidth / 2 + 12; tip.style.left = Math.min(innerWidth - hw, Math.max(hw, r.left + r.width / 2)) + 'px'; } tip.style.top = (r.bottom + 8) + 'px';
   clearTimeout(tip._t); tip._t = setTimeout(() => { tip.hidden = true; }, 1800);
 }
@@ -2126,9 +2126,9 @@ function missTip(q, b) {
 function missDeal(then) {
   const D = MS.deal || []; if (!D.length || CALM || window.__autoDeal) { MS.list = D.filter(q => q.tier === 0 || q.tier === 3).slice(0, 1); missBar(); then(); return; }   // (__autoDeal: test builds only)
   const n = D.length, ov = document.createElement('div'); ov.className = 'deal';
-  ov.innerHTML = `<div class="dealT">Nhiệm vụ ván này</div><div class="dealSub">Chọn trong <b>${BUDGET} điểm</b>: 2 nhiệm vụ dễ, hoặc 1 nhiệm vụ vừa hay khó</div>${store.get('dealTip', false) ? '' : '<div class="dealHint">Chạm vào thẻ để chọn · xong được cộng mét · thẻ <b>Cược</b> trượt sẽ bị trừ</div>'}
+  ov.innerHTML = `<div class="dealT">Nhiệm vụ ván này</div><div class="dealSub">Chọn trong <b>${BUDGET} điểm</b>: 2 nhiệm vụ dễ, hoặc 1 nhiệm vụ vừa hay khó</div>${store.get('dealTip', false) ? '' : '<div class="dealHint">Chạm vào thẻ để chọn, xong được cộng mét, thẻ <b>Cược</b> trượt sẽ bị trừ</div>'}
     <div class="dealRow n${n}">${D.map((q, i) => `<div class="dcard t${q.tier}" style="--i:${i};--m:${(n - 1) / 2}" data-i="${i}"><div class="din"><div class="dback"><i></i></div>
-    <div class="dface"><span class="dtier">${TIER[q.tier]}</span>${MISS_PEN[q.tier] ? '<i class="dbadge">Cược</i>' : ''}<div class="dic">${missIcon(q, 60)}</div><p></p>${q.note ? '<em></em>' : ''}<small>+${fmtBig(mB(q))} m · ${mC(q)} điểm</small>${MISS_PEN[q.tier] ? `<b class="dbet">Trượt: −${fmtBig(MISS_PEN[q.tier])} m</b>` : ''}<i class="dpick">✓</i></div></div></div>`).join('')}</div>
+    <div class="dface"><span class="dtier">${TIER[q.tier]}</span>${MISS_PEN[q.tier] ? '<i class="dbadge">Cược</i>' : ''}<div class="dic">${missIcon(q, 60)}</div><p></p>${q.note ? '<em></em>' : ''}<small>+${fmtBig(mB(q))} m, ${mC(q)} điểm</small>${MISS_PEN[q.tier] ? `<b class="dbet">Trượt: −${fmtBig(MISS_PEN[q.tier])} m</b>` : ''}<i class="dpick">✓</i></div></div></div>`).join('')}</div>
     <div class="dealGo"><button class="go" type="button" disabled>Chọn nhiệm vụ</button><span>Tự bắt đầu sau <b>${MP.on ? MP.dealT : 30}</b> giây</span><button class="dealNo" type="button">Chơi không nhận nhiệm vụ</button></div><div class="dealSkip">Chạm để lật nhanh</div>`;
   document.body.appendChild(ov);
   const cards = [...ov.querySelectorAll('.dcard')], btn = ov.querySelector('.dealGo .go'), sel = new Set(), order = [];
@@ -2193,7 +2193,7 @@ function missResults(dead) {
   return `<div class="mres"><div class="mrh"><b>Nhiệm vụ ${n}/${MS.list.length}</b><span class="${!dead && G.missM < 0 ? 'neg' : ''}">${dead ? 'Bị nuốt nên không được cộng' : G.missM ? `${G.missM > 0 ? '+' : '−'}${fmtBig(Math.abs(G.missM))} m` : 'Chưa xong nhiệm vụ nào'}</span></div>
     ${MS.list.map(q => { const bet = !dead && !q.done && MISS_PEN[q.tier];
       if (q.quantum) return `<div class="mrow qrow" data-q="${q.done ? 'alive' : 'empty'}" data-n="${q.have}"><i class="qbox">${QBOX}</i><span>${q.text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}<small>Hộp chưa mở…</small></span><em>${TIER[q.tier]}</em></div>`;
-      return `<div class="mrow ${q.done ? 'done' : bet ? 'lost' : ''}"><i>${q.done ? '✓' : bet ? '✕' : '·'}</i><span>${q.text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}${q.quantum ? `<small>Mở hộp: ${q.done ? 'mèo vẫn ổn' : 'hộp trống'}, đã nuốt ${q.have} con</small>` : q.type === 'vegan' && q.victim ? `<small>Đã lỡ nuốt ${lc1(q.victim)}</small>` : q.secret ? '<small>Từ Bí mật của Replica</small>' : q.type === 'replica' ? '<small>Chưa kịp đồng bộ</small>' : q.type === 'lands' ? `<small>${q.short.map((n, k) => (q.got.includes(q.labels[k]) ? '✓ ' : '') + n).join(' · ')}</small>` : bet ? `<small>${pick(['Dám chọn mà chưa dám làm!', 'Cược thua rồi, ván sau gỡ nhé!', 'Khó thật đấy nhỉ?'])}</small>` : ''}</span><em>${bet ? `−${fmtBig(MISS_PEN[q.tier])} m` : TIER[q.tier]}</em></div>`; }).join('')}</div>`;
+      return `<div class="mrow ${q.done ? 'done' : bet ? 'lost' : ''}"><i>${q.done ? '✓' : bet ? '✕' : '○'}</i><span>${q.text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}${q.quantum ? `<small>Mở hộp: ${q.done ? 'mèo vẫn ổn' : 'hộp trống'}, đã nuốt ${q.have} con</small>` : q.type === 'vegan' && q.victim ? `<small>Đã lỡ nuốt ${lc1(q.victim)}</small>` : q.secret ? '<small>Từ Bí mật của Replica</small>' : q.type === 'replica' ? '<small>Chưa kịp đồng bộ</small>' : q.type === 'lands' ? `<small>${q.short.map((n, k) => (q.got.includes(q.labels[k]) ? '✓ ' : '') + n).join(', ')}</small>` : bet ? `<small>${pick(['Dám chọn mà chưa dám làm!', 'Cược thua rồi, ván sau gỡ nhé!', 'Khó thật đấy nhỉ?'])}</small>` : ''}</span><em>${bet ? `−${fmtBig(MISS_PEN[q.tier])} m` : TIER[q.tier]}</em></div>`; }).join('')}</div>`;
 }
 /* ---------------- first-time tutorial: how to move, eat and dash. Once, skippable, the clock does not run ---------------- */
 const tutEl = $('#tut'), handEl = $('#tutHand');
@@ -2239,7 +2239,7 @@ function startTutorial() {
 }
 function tutStep(n) {
   tut.step = n; const st = tut.steps[n]; tut.s = {e0: B.eaten, t0: G.clock}; tut.tgt = null;
-  tutEl.querySelector('.tk').textContent = `${n + 1}/${tut.steps.length} · ${st.k}`; tutEl.querySelector('p').innerHTML = st.t;
+  tutEl.querySelector('.tk').textContent = `${n + 1}/${tut.steps.length}, ${st.k}`; tutEl.querySelector('p').innerHTML = st.t;
   tutEl.querySelector('.dots').innerHTML = tut.steps.map((_, k) => `<i class="${k < n ? 'ok' : k === n ? 'on' : ''}"></i>`).join('');
   const go = tutEl.querySelector('.go'); go.hidden = !st.last && !st.info; go.textContent = st.info ? 'Hiểu rồi' : `Bắt đầu ${DUR} giây`; tutEl.querySelector('.skip').hidden = !!st.last;
   tutEl.classList.remove('pop'); void tutEl.offsetWidth; tutEl.classList.add('pop');
@@ -2264,7 +2264,7 @@ tutEl.querySelector('.go').onclick = () => { const st = tut.steps[tut.step]; if 
 function pause() {
   if (MP.on) { mpMenuInGame(); return; }
   if (G.mode !== 'play') return; G.mode = 'pause'; input.active = false; input.x = input.y = 0; joy.hidden = true; tapDot.hidden = true; jid = null;
-  panel(`<div class="kicker">TẠM DỪNG</div><h2>Cache đang nghỉ</h2><p>Cỡ hiện tại <b>${fmtM(B.rT)}</b> · ${INF ? `đã trụ <b>${infFmt(infT())}</b>, đợt ${G.infW}` : `còn <b>${Math.ceil(G.t)} giây</b>`}.</p>
+  panel(`<p class="ctx">Tạm dừng</p><h2>Cache đang nghỉ</h2><p>Cỡ hiện tại <b>${fmtM(B.rT)}</b>, ${INF ? `đã trụ <b>${infFmt(infT())}</b>, đợt ${G.infW}` : `còn <b>${Math.ceil(G.t)} giây</b>`}.</p>
     <label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
     ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Cần gạt</button></div></div>`}
     <button class="go" id="resume">Tiếp tục</button>${G.tut ? '' : '<button class="link" id="tutAgain">Xem lại hướng dẫn</button>'}<div class="row2"><button class="go alt" id="restart">Chơi lại</button><button class="go alt" id="home">Màn chính</button></div>`);
@@ -2317,7 +2317,7 @@ function cityShot() {
   }
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.5 + B.r * .25, .5 + B.r * .25, 1, 16, 1, true), new THREE.MeshBasicMaterial({color: lin('#f95396'), transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide}));
   beam.position.set(B.x, 0, B.z); scene.add(beam); G.cine.beam = beam;
-  const tag = document.createElement('div'); tag.className = 'cineTag'; tag.textContent = 'Bạn · ' + fmtM(B.rT); document.body.appendChild(tag); G.cine.tag = tag;
+  const tag = document.createElement('div'); tag.className = 'cineTag'; tag.textContent = 'Bạn, ' + fmtM(B.rT); document.body.appendChild(tag); G.cine.tag = tag;
   G.cine.skip = e => { if (G.cine && !G.cine.done) { e.preventDefault(); G.cine.t = Math.max(G.cine.t, CINE_HOLD + CINE_FLY + CINE_LOOK); } };
   addEventListener('pointerdown', G.cine.skip, {capture: true});
 }
@@ -2362,7 +2362,7 @@ function explore() {
   const sp = exSpots()[0] || {x: 0, z: 0, d: 40};
   Object.assign(EX, {x: sp.x, z: sp.z, d: sp.d, yaw: G.camYaw, gx: sp.x, gz: sp.z, gd: sp.d, gyaw: G.camYaw, fly: null, pts: new Map(), keys: new Set(), pick: null, pickT: 0});
   const ui = document.createElement('div'); ui.id = 'exUI';
-  ui.innerHTML = `<button class="exBack" id="exBack">← Màn chính</button><div class="exHint">${DESK ? 'Kéo để di chuyển · lăn chuột để phóng to · chuột phải để xoay · nháy đúp để bay tới' : 'Kéo để di chuyển · chụm 2 ngón để phóng to, xoay · chạm 2 lần để bay tới'}<br>Chạm vào toà MoMo, tháp Primary… để xem bí mật</div>
+  ui.innerHTML = `<button class="exBack" id="exBack">← Màn chính</button><div class="exHint">${DESK ? 'Kéo để di chuyển, lăn chuột để phóng to, chuột phải để xoay, nháy đúp để bay tới' : 'Kéo để di chuyển, chụm 2 ngón để phóng to, xoay, chạm 2 lần để bay tới'}<br>Chạm vào toà MoMo, tháp Primary… để xem bí mật</div>
     <div class="exSpots">${exSpots().map((p, i) => `<button data-i="${i}"${p.id && SECRETS[p.id] && !secretDone(p.id) ? ' class="unread"' : ''}>${p.n}</button>`).join('')}</div><div class="exSecret" id="exSecret" hidden></div><div class="exPoint off" id="exPoint"><span>Chạm vào đây để xem bí mật</span></div><div class="exTag" id="exTag" hidden></div>
     <button class="exCollBtn" id="exCollBtn">${MINI.book}Bộ sưu tập <b>${coll.size}/${COLL_ALL.length}</b></button><button class="exSlotBtn" id="exSlotBtn">${SLOT_IC}Quay sự kiện</button><div class="exSlot" id="exSlot" hidden>${slotHTML('', '✦ Sự kiện ✦')}</div><div class="exToast" id="exToast" hidden></div>`;
   document.body.appendChild(ui); EX.ui = ui; exEvStart();
@@ -2485,10 +2485,10 @@ function secretOpen(o, step = 0) {
   let i = EX.secret && EX.secret.o === o ? (EX.secret.i + step + n) % n : S.items.findIndex((_, k) => !secretRead.has(o.k.id + ':' + k)); if (i < 0) i = 0;
   EX.secret = {o, i}; const fresh = !secretRead.has(o.k.id + ':' + i); secretRead.add(o.k.id + ':' + i); store.set('secrets', [...secretRead]);
   const all = secretRead.size === SECRET_IDS.length, it = S.items[i], l = o.k.label, st = coll.has(l) ? '<span class="ok">✓ Đã có trong bộ sưu tập</span>' : '<span>Chưa có trong bộ sưu tập</span>';
-  el.innerHTML = `<div class="esTop"><span class="esK">${SPARK}Bí mật · <b></b></span><button class="esX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  el.innerHTML = `<div class="esTop"><span class="esK">${SPARK}Bí mật, <b></b></span><button class="esX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <h3></h3>${S.sub ? '<div class="esSub"></div>' : ''}<div class="esBody"></div>
-    ${all && fresh ? '<div class="esAll">Bạn đã khám phá hết bí mật của thành phố! Cả ba hoạt động Tech Contest · TechDay · MoMo Talent 2027 có tại techday.momo.vn</div>' : ''}
-    <div class="esFoot"><span class="esN">${st} · Bí mật ${secretRead.size}/${SECRET_IDS.length}</span><div>${n > 1 ? `<button class="esNext">Tiếp ${i + 1}/${n}</button>` : ''}<a class="esCta" target="_blank" rel="noopener"></a></div></div>`;
+    ${all && fresh ? '<div class="esAll">Bạn đã khám phá hết bí mật của thành phố! Cả ba hoạt động Tech Contest, TechDay, MoMo Talent 2027 có tại techday.momo.vn</div>' : ''}
+    <div class="esFoot"><span class="esN">${st}, Bí mật ${secretRead.size}/${SECRET_IDS.length}</span><div>${n > 1 ? `<button class="esNext">Tiếp ${i + 1}/${n}</button>` : ''}<a class="esCta" target="_blank" rel="noopener"></a></div></div>`;
   el.querySelector('.esK b').textContent = l; el.querySelector('h3').textContent = S.name; if (S.sub) el.querySelector('.esSub').textContent = S.sub;
   const body = el.querySelector('.esBody');
   if (Array.isArray(it)) { const ul = document.createElement('ul'); it.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); body.appendChild(ul); } else { const p = document.createElement('p'); p.textContent = it; body.appendChild(p); }
@@ -2755,7 +2755,7 @@ function collOpen() {
   const gs = collGroups(), n = coll.size, all = COLL_ALL.length, sh = document.createElement('div'); sh.className = 'exColl'; sh.id = 'exColl';
   sh.innerHTML = `<div class="ecCard" role="dialog" aria-label="Bộ sưu tập"><div class="ecHead"><div><b>Bộ sưu tập</b><small>Đã nuốt <b>${n}</b>/${all} món trong game chính</small></div><button class="ecX" id="ecX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="ecBar"><i style="width:${(n / all * 100).toFixed(1)}%"></i></div>
-    <div class="ecFilter"><button class="on" data-f="all">Tất cả</button><button data-f="have">Đã có · ${n}</button><button data-f="miss">Chưa có · ${all - n}</button></div>
+    <div class="ecFilter"><button class="on" data-f="all">Tất cả</button><button data-f="have">Đã có, ${n}</button><button data-f="miss">Chưa có, ${all - n}</button></div>
     <div class="ecBody">${gs.map((g, gi) => `<section><h3>${CAT_NAME(g.cat)}<span>${g.items.filter(k => coll.has(k.label)).length}/${g.items.length}</span></h3><div class="ecGrid">${g.items.map((k, i) =>
       `<button class="ecIt ${coll.has(k.label) ? 'have' : 'miss'}" data-g="${gi}" data-i="${i}"><canvas width="${TH}" height="${TH}"></canvas><span></span></button>`).join('')}</div></section>`).join('')}</div>
     <p class="ecFoot">Chạm vào một món để bay tới chỗ gần nhất có món đó</p></div>`;
@@ -2850,7 +2850,7 @@ const QUIZ = [
   {q: 'Cache đầy, cần bỏ bớt. Chiến lược LRU sẽ bỏ mục nào trước?', o: ['Mục lâu nhất chưa được dùng tới', 'Mục mới được thêm vào nhất', 'Mục có kích thước lớn nhất'], why: 'LRU (Least Recently Used) bỏ mục lâu nhất không ai đụng tới, vì khả năng cần lại thấp nhất.'},
   {q: 'Một key rất hot vừa hết hạn, hàng nghìn request cùng lúc đổ về database. Hiện tượng này gọi là gì?', o: ['Cache stampede', 'Cache hit', 'Replication lag'], why: 'Nhiều request cùng miss một lúc dồn hết về nguồn (thundering herd). Cách chữa: khoá khi nạp lại, hoặc làm mới trước khi hết hạn.'},
   {q: 'Cache phù hợp nhất với loại dữ liệu nào?', o: ['Đọc nhiều, ít thay đổi', 'Ghi liên tục, mỗi lần đọc một khác', 'Chỉ đọc đúng một lần'], why: 'Dữ liệu đọc nhiều mà ít đổi thì cache trả lời hộ được nhiều lần, ít phải làm mới.'},
-  {q: 'Trong mô hình Primary – Replica, thao tác ghi (thêm, sửa, xoá) nên gửi tới đâu?', o: ['Primary', 'Replica gần nhất', 'Bất kỳ Replica nào'], why: 'Chỉ bản gốc nhận ghi để dữ liệu không bị lệch, sau đó các Replica chép theo.'},
+  {q: 'Trong mô hình Primary/Replica, thao tác ghi (thêm, sửa, xoá) nên gửi tới đâu?', o: ['Primary', 'Replica gần nhất', 'Bất kỳ Replica nào'], why: 'Chỉ bản gốc nhận ghi để dữ liệu không bị lệch, sau đó các Replica chép theo.'},
   {q: 'Replica luôn chậm hơn Primary vài mili giây tới vài giây. Hiện tượng này gọi là gì?', o: ['Replication lag', 'Cache hit', 'Deadlock'], why: 'Thay đổi phải mất thời gian để chép từ bản gốc tới bản sao: replication lag.'},
   {q: 'Vừa đổi ảnh đại diện xong, mở lại hồ sơ vẫn thấy ảnh cũ. Nguyên nhân hay gặp nhất là gì?', o: ['Lần đọc đi vào Replica chưa kịp cập nhật', 'Ảnh mới bị xoá', 'Primary lưu sai'], why: 'Đọc ngay sau khi ghi mà trúng bản sao cũ. Nhiều hệ thống cho đọc từ Primary trong vài giây đầu (read-your-writes).'},
   {q: 'Thêm nhiều Replica giúp ích cho loại tải nào?', o: ['Tải đọc', 'Tải ghi', 'Cả hai như nhau'], why: 'Replica chia bớt việc đọc. Ghi vẫn phải qua Primary, còn tốn thêm công đồng bộ cho từng bản sao.'},
@@ -2873,9 +2873,9 @@ const QUIZ_T = 30;  // seconds before an unanswered question skips itself
 function quiz() {
   const last = store.get('lastq', ''), pool = QUIZ.filter(q => q.q !== last), Q = pick(pool); store.set('lastq', Q.q);
   const order = Q.o.map((o, n) => n).sort(() => Math.random() - .5);
-  panel(`<div class="kicker">CÂU HỎI THƯỞNG · ĐÚNG +${QUIZ_M} M</div><h2 class="qh">${Q.q}</h2>
+  panel(`<p class="ctx">Câu hỏi thưởng, trả lời đúng được +${QUIZ_M} m</p><h2 class="qh">${Q.q}</h2>
     <div class="quiz">${order.map(n => `<button data-n="${n}"><span>${Q.o[n]}</span></button>`).join('')}</div>
-    <p id="why" class="why"></p><button class="go" id="qNext" hidden>Xem kết quả</button><button class="linkbtn" id="qSkip">Bỏ qua, xem kết quả · <b>${QUIZ_T}</b> giây</button>`);
+    <p id="why" class="why"></p><button class="go" id="qNext" hidden>Xem kết quả</button><button class="linkbtn" id="qSkip">Bỏ qua, xem kết quả, <b>${QUIZ_T}</b> giây</button>`);
   // nobody answers in QUIZ_T s (the player walked off): no answer, no bonus, on to the results
   const sk = $('#qSkip'), cd = sk.querySelector('b'); let left = QUIZ_T;
   const tick = setInterval(() => { if (!sk.isConnected || sk.hidden) return clearInterval(tick); cd.textContent = --left; if (left <= 0) { clearInterval(tick); cityShot(); } }, 1000);
@@ -2933,7 +2933,7 @@ function titleShow(title, after, why = '', reel = true) {
   const badge = () => { const b = $('#tBadge'); if (b) { b.textContent = title; b.title = why; b.hidden = false; b.classList.add('pop'); } after && after(); };
   if (!reel || CALM || window.__autoDeal && !window.__reel) { badge(); return; }
   const ov = document.createElement('div'); ov.className = 'tOv';
-  ov.innerHTML = `<b class="tK">Danh hiệu ván này</b>${slotHTML('', '✦ Danh hiệu ✦')}<p class="tWhy"></p><small class="tNote">Chạm vào máy để quay · tự quay sau <b>30</b> giây</small>`;
+  ov.innerHTML = `<b class="tK">Danh hiệu ván này</b>${slotHTML('', '✦ Danh hiệu ✦')}<p class="tWhy"></p><small class="tNote">Chạm vào máy để quay, tự quay sau <b>30</b> giây</small>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
   const sm = ov.querySelector('.sm'), note = ov.querySelector('.tNote'); let left = 30, state = 'wait', ct = 0;
   sm.querySelector('.slotStrip').innerHTML = '<div>? ? ?</div>'; sm.classList.add('idle');   // a soft bob while it waits for a tap
@@ -2977,14 +2977,14 @@ function results() {
   const nextRank = {C: 'B', B: 'A', A: 'S'}[rank] || null, need = nextRank ? Math.round((RANK[nextRank] - m) * 10) / 10 : 0;
   const nearNext = nextRank && need <= RANK[nextRank] * .35 ? nextRank : null;
   const line = {D: `Bị ${dead ? G.dead.name : ''} nuốt mất rồi! Né Cache có nhãn CHẠY nhé.`, S: 'Cả thành phố run sợ!', A: 'Một cục Cache đáng gờm!', B: 'Lớn nhanh đấy, thêm chút nữa!', C: 'Khởi động thôi, lăn lại nào!'}[rank];
-  panel(`<div class="kicker">${dead ? 'BỊ NUỐT' : 'HẾT GIỜ'} · CACHE LĂN</div>
-    <div class="rank"><div class="L ${rank} slam">${rank}</div><div><div class="rmRow"><strong id="resM">0 m</strong><span class="tBadge" id="tBadge" hidden></span></div><small>${line}${!dead && (G.quizM || G.missM) ? ` · gồm ${[G.quizM && `+${G.quizM} m câu hỏi`, G.missM && `${G.missM > 0 ? '+' : '−'}${fmtBig(Math.abs(G.missM))} m nhiệm vụ`].filter(Boolean).join(', ')}` : ''}${rec && best ? ' · Kỷ lục mới!' : best ? ` · Kỷ lục ${fmtBig(best)} m` : ''}</small></div></div>
+  panel(`<p class="ctx">${dead ? 'Bị nuốt' : 'Hết giờ'}</p>
+    <div class="rank"><div class="L ${rank} slam">${rank}</div><div><div class="rmRow"><strong id="resM">0 m</strong><span class="tBadge" id="tBadge" hidden></span></div><small>${line}${!dead && (G.quizM || G.missM) ? `<br>Gồm ${[G.quizM && `+${G.quizM} m câu hỏi`, G.missM && `${G.missM > 0 ? '+' : '−'}${fmtBig(Math.abs(G.missM))} m nhiệm vụ`].filter(Boolean).join(', ')}` : ''}${rec && best ? ', Kỷ lục mới!' : best ? `, Kỷ lục ${fmtBig(best)} m` : ''}</small></div></div>
     ${nearNext ? `<div class="tease">Chỉ thiếu <b>${fmtBig(need)} m</b> nữa là hạng ${nearNext}!</div>` : ''}
     ${lbBlock()}
     ${missResults(dead)}
-    <div class="stats"><div><b>${B.eaten}</b><small>món đã nuốt</small></div><div><b class="txt">${B.biggest ? B.biggest.label : '—'}</b><small>món to nhất</small></div><div><b>x${B.maxCombo || 0}</b><small>combo dài nhất</small></div></div>
-    <div class="cmp">To bằng <b>${fmtBig(nCmp)} ${cmp[1]}</b> xếp hàng${G.rivalsEaten ? ` · nuốt <b>${G.rivalsEaten} Cache đối thủ</b>` : ''}</div>
-    <div class="coll">Bộ sưu tập <b>${coll.size}/${COLL_ALL.length}</b> món${collNew ? ` · <b>+${collNew} mới</b> ván này` : ''}</div>
+    <div class="stats"><div><b>${B.eaten}</b><small>món đã nuốt</small></div><div><b class="txt">${B.biggest ? B.biggest.label : 'Chưa có'}</b><small>món to nhất</small></div><div><b>x${B.maxCombo || 0}</b><small>combo dài nhất</small></div></div>
+    <div class="cmp">To bằng <b>${fmtBig(nCmp)} ${cmp[1]}</b> xếp hàng${G.rivalsEaten ? `, nuốt <b>${G.rivalsEaten} Cache đối thủ</b>` : ''}</div>
+    <div class="coll">Bộ sưu tập <b>${coll.size}/${COLL_ALL.length}</b> món${collNew ? `, <b>+${collNew} mới</b> ván này` : ''}</div>
     ${cats.length ? `<div class="ate">${cats.map(([c, n]) => `<span>${n} ${c}</span>`).join('')}</div>` : ''}
     ${exNew ? `<div class="exNew">${MINI.map}Đã mở khoá <b>Khám phá thành phố</b>! Vào từ màn chính.</div>` : ''}
     <button class="go out" id="cardBtn">${MINI.share}<span class="lbl">Tạo ảnh chia sẻ</span></button>
@@ -3039,7 +3039,7 @@ async function shareCard(S) {
   const logo = await loadImg(TD_LOCK); if (logo) { const lh = 64; x.drawImage(logo, 60, 44, logo.width * lh / logo.height, lh); }
   x.textBaseline = 'alphabetic'; x.font = F(900, 52); const wL = x.measureText('Lăn').width;
   x.textAlign = 'right'; x.fillStyle = PINK; x.fillText('Lăn', W - 60, 84); x.fillStyle = INK; x.fillText('Cache ', W - 60 - wL, 84);
-  x.fillStyle = MUTED; x.font = F(600, 24); x.fillText('Minigame · Đội Core Service', W - 60, 118);
+  x.fillStyle = MUTED; x.font = F(600, 24); x.fillText('Minigame, Đội Core Service', W - 60, 118);
   // the city, with the path
   const sx = 40, sy = 140, sw = W - 80, sh = 620, shot = shotCity(sw, sh);
   x.save(); rr(sx, sy, sw, sh, 40); x.clip(); x.drawImage(shot, sx, sy, sw, sh);
@@ -3065,8 +3065,8 @@ async function shareCard(S) {
   // footer: an invitation and the QR code back to the game
   x.fillStyle = '#eadfcd'; x.fillRect(60, 1134, W - 120, 3);
   x.fillStyle = INK; x.font = F(800, 44); x.fillText('Bạn lăn được bao xa?', 60, 1196);
-  x.fillStyle = MUTED; x.font = F(600, 29); x.fillText('Quét mã để chơi · ' + SHARE_HOST, 60, 1238);
-  x.fillStyle = MOMO; x.font = F(700, 26); x.fillText('MoMo TechDay 2026 · techday.momo.vn', 60, 1274);
+  x.fillStyle = MUTED; x.font = F(600, 29); x.fillText('Quét mã để chơi, ' + SHARE_HOST, 60, 1238);
+  x.fillStyle = MOMO; x.font = F(700, 26); x.fillText('MoMo TechDay 2026, techday.momo.vn', 60, 1274);
   if (typeof qrcode === 'function') { const q = qrcode(0, 'M'); q.addData(SHARE_URL); q.make(); const n = q.getModuleCount(), cell = Math.floor(118 / n), qs = cell * n, qx = W - 60 - qs - 10, qy = 1160;
     rr(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fillStyle = '#fff'; x.fill(); x.fillStyle = INK;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * cell, qy + r * cell, cell, cell); }
@@ -3086,7 +3086,7 @@ async function shareOpen() {
   el.querySelector('#shX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   if (DLCAP) el.querySelector('#shDl').onclick = e => { e.preventDefault(); DLCAP.save({filename: 'cache-lan.png', data: blob}).catch(err => {
     if (err && err.code !== 'declined' && err.code !== 'rate_limited') { const p = el.querySelector('p'); if (p) p.textContent = 'Không tải được ở đây, hãy nhấn giữ ảnh để lưu'; } }); };
-  if (canShare) el.querySelector('#shGo').onclick = () => navigator.share({files: [file], title: 'Cache Lăn', text: `Mình lăn được ${fmtBig(G.share.m)} m, hạng ${G.share.rank}! Bạn lăn được bao xa? ${SHARE_URL}\nMoMo TechDay 2026 · Imagine The Future Workspace: https://techday.momo.vn/`}).catch(() => {});
+  if (canShare) el.querySelector('#shGo').onclick = () => navigator.share({files: [file], title: 'Cache Lăn', text: `Mình lăn được ${fmtBig(G.share.m)} m, hạng ${G.share.rank}! Bạn lăn được bao xa? ${SHARE_URL}\nMoMo TechDay 2026, Imagine The Future Workspace: https://techday.momo.vn/`}).catch(() => {});
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); tone(1175, .06, 'triangle', .05);
 }
 

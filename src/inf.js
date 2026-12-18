@@ -102,7 +102,7 @@ function infResults() {
   $('#tags').hidden = true;
   const R = G.inf, line = R.rec && R.best ? 'Kỷ lục mới!' : R.best ? `Kỷ lục ${infFmt(Math.max(R.best, R.s))}` : 'Lần đầu thử, tốt lắm!';
   panel(`<div class="infKick">${INF_EM}<span><small>CHẾ ĐỘ NÂNG CAO</small><b>CACHE INVALIDATION</b></span></div>
-    <div class="infHead"><strong>${infFmt(R.s)}</strong><div><b>Đợt ${R.w}</b><small>${G.dead ? `Bị ${mpEsc(G.dead.name)} nuốt` : 'Hết hạn, bị xoá khỏi cache'} · ${line}</small></div></div>
+    <div class="infHead"><strong>${infFmt(R.s)}</strong><div><b>Đợt ${R.w}</b><small>${G.dead ? `Bị ${mpEsc(G.dead.name)} nuốt` : 'Hết hạn, bị xoá khỏi cache'}, ${line}</small></div></div>
     ${lbInfBlock()}
     <div class="stats"><div><b>${B.eaten}</b><small>món đã nuốt</small></div><div><b>${fmtBig(Math.round(R.peak * 10) / 10)} m</b><small>to nhất</small></div><div><b>${G.rivalsEaten || 0}</b><small>bot đã nuốt</small></div></div>
     <button class="go" id="again">Chơi lại</button><button class="go alt" id="home">Màn chính</button>`);
