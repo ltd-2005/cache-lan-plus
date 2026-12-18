@@ -35,9 +35,9 @@ Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại
 | Tạm dừng | Nút ⏸ | `P` hoặc `Esc` |
 | Bắt đầu / chơi lại | Nút trên màn hình | `Enter` |
 
-- **Nuốt đồ nhỏ hơn mình.** Món có bán kính không quá 0,8 lần của bạn thì nuốt được. Mỗi món nuốt vào dính lên quả bóng, và bạn lớn theo diện tích của món (`r² += k · s²`).
+- **Nuốt đồ nhỏ hơn mình.** Món có bán kính không quá 0,8 lần của bạn thì nuốt được. Mỗi món nuốt vào dính lên quả bóng, và bạn lớn theo diện tích của món (`r² += k, s²`).
 - **Đâm vào thứ quá to** thì bị nảy ra. Từ 10 m trở lên, đâm mạnh sẽ làm rơi đồ và nhỏ đi một chút. Đang lướt thì không bị rơi đồ.
-- **Màn chính** vừa một màn hình, không phải kéo, kể cả máy 320×568: Bắt đầu lăn, Cache Invalidation, Chơi cùng bạn bè, rồi một hàng ô nhỏ Xếp hạng · Khám phá · Cách chơi · Cài đặt. Cách chơi và Cài đặt (âm thanh, đồ hoạ nhẹ, kiểu điều khiển) có trang riêng.
+- **Màn chính** vừa một màn hình, không phải kéo, kể cả máy 320×568: Bắt đầu lăn, Cache Invalidation, Chơi cùng bạn bè, rồi một hàng ô nhỏ Xếp hạng, Khám phá, Cách chơi, Cài đặt. Cách chơi và Cài đặt (âm thanh, đồ hoạ nhẹ, kiểu điều khiển) có trang riêng.
 - **Điện thoại cầm dọc** dùng HUD gọn (các luật `.ph` trong `src/head.html`, biến `PH` trong `src/game.js`): máy quay lùi xa hơn khi bóng lớn, đối thủ ngoài màn hình thành dấu ở mép kèm mũi tên (bát giác đầu lâu: CHẠY, tam giác: NÉ, tròn xanh lá: ĂN, tròn xanh dương: CẮN/LƯỚT, không có dấu: ngang cỡ), mỗi lúc chỉ hiện một thông báo. Máy tính và điện thoại cầm ngang giữ HUD đầy đủ. Ở mọi máy, dưới chân đối thủ có vòng màu theo mức nguy hiểm.
 - **Combo:** nuốt liên tục để giữ combo. Đủ 25 món thì vào **Chế độ cuồng** trong 6 giây: lăn nhanh hơn, hút mọi thứ nhỏ xung quanh. Sau đó cứ mỗi 50 món lại vào một lần.
 - **Lên cỡ:** thanh trên cùng cho biết cỡ tiếp theo và những món sẽ nuốt được khi đạt cỡ đó.
@@ -78,7 +78,7 @@ Nút "Chơi cùng bạn bè" ở màn chính. Tối đa 4 người chung một t
   | Chênh lệch | Chuyện gì xảy ra |
   |---|---|
   | từ 1,6 lần | Người to nuốt người nhỏ. Lướt không né được. |
-  | 1,25 – 1,6 lần | Người to cắn người nhỏ. Người nhỏ đang lướt thì né được, và **cắn ngược** nếu người to không lướt. |
+  | 1,25 đến 1,6 lần | Người to cắn người nhỏ. Người nhỏ đang lướt thì né được, và **cắn ngược** nếu người to không lướt. |
   | dưới 1,25 lần | Ai đang lướt thì cắn người không lướt. Cùng lướt hoặc cùng không thì dội ra. |
 
 - **Bị cắn:** mất 12% (10% nếu bị cắn ngược), 1,5 giây không bị cắn tiếp và 4 giây không bị nuốt. Người cắn lớn thêm theo miếng cắn, bóng nhỏ cắn bóng to thì lớn nhanh hơn.
@@ -128,19 +128,19 @@ Trong thành phố còn 4 cục Cache khác. Nhãn trên đầu mỗi con cho bi
 | Cache | Tính cách | Cách cư xử |
 |---|---|---|
 | 🔵 Xanh, 🟡 Vàng | Hiền | Chỉ lo ăn, không bao giờ đuổi bạn, thấy bạn lại gần thì né. |
-| 🟣 Tím | Thích trêu | Nhìn rất xa và chủ động đi tìm bạn, nhất là trong 30 giây đầu. Đớp 1–3 phát rồi chán, bỏ đi chơi 14–20 giây. Đuổi quá 12 giây không trúng thì cũng bỏ. Đôi khi nuốt luôn bạn (khoảng 22% mỗi lần cắn, khi nó to gấp 1,6 lần bạn trở lên). Lớn ngang bạn tới khoảng 14 m, từ khoảng 20 m thì bạn ăn được nó. |
-| 🟢 Lá | Ham ăn | Chủ yếu lo ăn, chỉ thỉnh thoảng đớp nếu bạn đi sát qua. Khi bạn lớn tới khoảng 60% cỡ của nó, nó coi bạn là mối nguy: đuổi cắn 1–2 lần rồi bỏ đi ăn tiếp. To nhất trong các Cache, tối đa 28 m, nên phải đạt hạng S (35 m) mới ăn được nó. |
+| 🟣 Tím | Thích trêu | Nhìn rất xa và chủ động đi tìm bạn, nhất là trong 30 giây đầu. Đớp 1-3 phát rồi chán, bỏ đi chơi 14-20 giây. Đuổi quá 12 giây không trúng thì cũng bỏ. Đôi khi nuốt luôn bạn (khoảng 22% mỗi lần cắn, khi nó to gấp 1,6 lần bạn trở lên). Lớn ngang bạn tới khoảng 14 m, từ khoảng 20 m thì bạn ăn được nó. |
+| 🟢 Lá | Ham ăn | Chủ yếu lo ăn, chỉ thỉnh thoảng đớp nếu bạn đi sát qua. Khi bạn lớn tới khoảng 60% cỡ của nó, nó coi bạn là mối nguy: đuổi cắn 1-2 lần rồi bỏ đi ăn tiếp. To nhất trong các Cache, tối đa 28 m, nên phải đạt hạng S (35 m) mới ăn được nó. |
 
 **Khi chạm nhau** (so sánh kích thước của đối thủ với bạn):
 
 | Đối thủ so với bạn | Chuyện gì xảy ra |
 |---|---|
 | ≤ 0,8 lần | Bạn nuốt nó (hiệu ứng KO). Nó xuất hiện lại sau 7 giây ở chỗ khác. |
-| 0,8 – 1,25 lần | Nó chỉ giật đồ: vài món rơi ra, nhặt lại được. Riêng Tím làm bạn nhỏ đi 4–6% từ 5 m trở lên. |
-| 1,25 – 1,6 lần | Bị cắn: rơi đồ, nhỏ đi 8–12% (từ 10 m trở lên là 15–20%). Dưới 5 m chỉ bị giật đồ. |
+| 0,8 đến 1,25 lần | Nó chỉ giật đồ: vài món rơi ra, nhặt lại được. Riêng Tím làm bạn nhỏ đi 4-6% từ 5 m trở lên. |
+| 1,25 đến 1,6 lần | Bị cắn: rơi đồ, nhỏ đi 8-12% (từ 10 m trở lên là 15-20%). Dưới 5 m chỉ bị giật đồ. |
 | ≥ 1,6 lần | Bị nuốt: hết ván, hạng D. Riêng Tím chỉ nuốt ngẫu nhiên. Trong 10 giây đầu không ai bị nuốt. |
 
-Đang lướt, đang ở Chế độ cuồng hoặc vừa bị cắn xong (miễn nhiễm 1–1,5 giây) thì không bị cắn. Nhưng **tự lăn đâm vào** một Cache đủ to để nuốt mình (kể cả Tím) thì bị nuốt ngay, lướt hay Chế độ cuồng cũng không cứu được.
+Đang lướt, đang ở Chế độ cuồng hoặc vừa bị cắn xong (miễn nhiễm 1-1,5 giây) thì không bị cắn. Nhưng **tự lăn đâm vào** một Cache đủ to để nuốt mình (kể cả Tím) thì bị nuốt ngay, lướt hay Chế độ cuồng cũng không cứu được.
 
 **Hiệu ứng khi va chạm:**
 
@@ -282,7 +282,7 @@ python3 sim/report.py sim/runs.json 35                         # ước tính ch
 
 Giả định của `sim/report.py`:
 
-- Mỗi người chơi 1–3 lượt (tỉ lệ 35/40/25%), tính lượt tốt nhất.
+- Mỗi người chơi 1-3 lượt (tỉ lệ 35/40/25%), tính lượt tốt nhất.
 - Tỉ lệ trả lời đúng câu hỏi thưởng: 55% (người mới), 70% (trung bình), 85% (quen game).
 - Lặp lại 5.000 lần để lấy trung bình và khoảng 90%.
 
@@ -298,9 +298,9 @@ Giả định của `sim/report.py`:
 
 | Kịch bản (người mới / trung bình / quen game) | 30 người | 35 người | Trong đó hạng S (35 người) |
 |---|---|---|---|
-| Đông người mới (50/35/15) | 11 (6–15) | 12 (8–17) | ~3 |
-| Cân bằng (35/45/20) | 14 (9–18) | 16 (11–21) | ~4 |
-| Nhiều người quen game (20/45/35) | 18 (14–22) | 21 (16–25) | ~6 |
+| Đông người mới (50/35/15) | 11 (6-15) | 12 (8-17) | ~3 |
+| Cân bằng (35/45/20) | 14 (9-18) | 16 (11-21) | ~4 |
+| Nhiều người quen game (20/45/35) | 18 (14-22) | 21 (16-25) | ~6 |
 
 Đây là người chơi giả lập nên kết quả với người thật có thể lệch, nhất là ở nhóm người mới.
 
