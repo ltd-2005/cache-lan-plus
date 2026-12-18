@@ -1,5 +1,7 @@
 # Cache Lăn
 
+**Chơi ngay: https://ltd-2005.github.io/cache-lan-plus/**
+
 Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại TechDay Open Office. Bạn là một cục **Cache** bé xíu, có **60 giây** để lăn quanh thành phố và nuốt mọi thứ nhỏ hơn mình để lớn dần: ly trà sữa, xe máy, ô tô, rồi cả toà nhà MoMo. Lối chơi lấy cảm hứng từ thể loại Katamari.
 
 ![Cache Lăn trên điện thoại: màn chính, đối thủ, chế độ cuồng, câu hỏi thưởng, kết quả](docs/media/hero.jpg)
