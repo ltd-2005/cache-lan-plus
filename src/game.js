@@ -33,10 +33,10 @@ const scene = new THREE.Scene();
 // Light then falls off naturally: lit faces keep their colour, shaded faces get rich instead of flat and washed out
 const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
 renderer.outputEncoding = THREE.sRGBEncoding;
-const SKY = new THREE.Color('#cfe9ff'); scene.background = SKY; scene.fog = new THREE.Fog(lin('#cfe9ff'), 30, 90);
+const SKY = new THREE.Color('#f0d6a0'); scene.background = SKY; scene.fog = new THREE.Fog(lin('#f0d6a0'), 30, 90);
 const camera = new THREE.PerspectiveCamera(42, 1, .3, 500);
-const hemi = new THREE.HemisphereLight('#e2ecf8', '#77704a', .3); scene.add(hemi);   // MoMo City's warm light: soft sky, strong low sun
-const sun = new THREE.DirectionalLight('#ffe7b8', 1.12);
+const hemi = new THREE.HemisphereLight('#f6e2b8', '#6f6347', .3); scene.add(hemi);   // MoMo City's warm light: soft sky, strong low sun
+const sun = new THREE.DirectionalLight('#ffd9a0', 1.12);
 sun.castShadow = !LITE; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
 scene.add(sun, sun.target);
 const world = new THREE.Group(); scene.add(world);
@@ -74,7 +74,7 @@ const Bx = (w, h, d, x, y, z, c, ry = 0, rx = 0, rz = 0) => part(PRIM.box, c, [x
 const Cy = (rt, h, x, y, z, c, seg = 8, rx = 0, rz = 0, rb = rt) => { const g = new THREE.CylinderGeometry(rt, rb, 1, seg); const p = part(g, c, [x, y, z], [rx, 0, rz], [1, h, 1]); g.dispose(); return p; };
 const Co = (r, h, x, y, z, c, seg = 6, ry = 0) => part(coneGeo(seg), c, [x, y, z], [0, ry, 0], [r, h, r]);
 const Sp = (rx, ry, rz, x, y, z, c, low = false) => part(low ? PRIM.ico : PRIM.sph, c, [x, y, z], [0, 0, 0], [rx, ry, rz]);
-const wheel = (r, x, y, z, w = .05) => Cy(r, w, x, y, z, '#2b2438', 8, Math.PI / 2);
+const wheel = (r, x, y, z, w = .05) => Cy(r, w, x, y, z, '#3b2316', 8, Math.PI / 2);
 const prism = (len, w, h, x, y, z, c) => { const g = new THREE.CylinderGeometry(1, 1, 1, 3); const p = part(g, c, [x, y, z], [0, 0, Math.PI / 2], [h, len, w * .58]); g.dispose(); return p; };
 
 /* rounded, bevelled boxes (the MoMo City look): soft corners that catch the light. Light graphics fall back to plain boxes */
@@ -108,30 +108,30 @@ const Ball = (rx, ry, rz, x, y, z, c) => { const m = Math.max(rx, ry, rz); retur
 /* ---------------- what the city is made of ----------------
    s: footprint radius (swallow test + collision), h: height, cat: group name for the results screen.
    Models face +z (doors, shop fronts) and vehicles drive towards +x */
-const P = {pink: '#f95396', momo: '#a50064', white: '#ffffff', cream: '#fff6e6', ink: '#2b2438', grey: '#8c93a3', dark: '#4a4f5c', leaf: '#5fb85a', leaf2: '#7cc96a', leafD: '#3f9a4f', trunk: '#8a5a3a', wood: '#c9905d', glass: '#a9d8ff', glassD: '#7fb8e6', sand: '#f1e3c4', orange: '#ff8a3d', yellow: '#ffc531', cyan: '#22b8cf', blue: '#2f7bff', red: '#e5484d', skin: '#f2c7a0', skin2: '#c98b62', hair: '#3a2a24', tire: '#2f2b38', glow: '#ffe48a', tail: '#ff4d5e', podium: '#efe7da', lot: '#e8dcc6'};
-const ROOFS = ['#e8503f', '#f08a1c', '#d63f6e', '#2f74e0', '#e0489a', '#8452d8'];
+const P = {pink: '#b8431a', momo: '#7a2f10', white: '#f8f1e2', cream: '#f4e5d7', ink: '#3b2316', grey: '#ae9780', dark: '#705c48', leaf: '#869f63', leaf2: '#95af71', leafD: '#6a804c', trunk: '#805a38', wood: '#c28653', glass: '#aed7e4', glassD: '#93bcca', sand: '#ebdab2', orange: '#e88f41', yellow: '#e6b237', cyan: '#459e9b', blue: '#55aac6', red: '#e36338', skin: '#eebd93', skin2: '#c28957', hair: '#362c22', tire: '#312c2d', glow: '#f0d189', tail: '#eb815e', podium: '#e6d5c7', lot: '#e0cab7'};
+const ROOFS = ['#e55d30', '#e0771c', '#cb4d39', '#5097af', '#d55541', '#ad6b7c'];
 function kind(id, label, cat, s, h, build) { KINDS[id] = {id, label, cat, s, h, geo: merge(build()), _parts: build}; }
 
 // small things
-kind('cup', 'Ly trà sữa', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#f3e2c7', 10, 0, 0, .045), Cyl(.05, .035, 0, .025, 0, '#5b3a29', 10), Cyl(.064, .03, 0, .175, 0, P.white, 10), Cyl(.012, .14, .02, .24, 0, P.pink, 6, 0, .25)]);
+kind('cup', 'Ly trà sữa', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#edcfb4', 10, 0, 0, .045), Cyl(.05, .035, 0, .025, 0, '#543d28', 10), Cyl(.064, .03, 0, .175, 0, P.white, 10), Cyl(.012, .14, .02, .24, 0, P.pink, 6, 0, .25)]);
 kind('cone', 'Nón giao thông', 'đồ lặt vặt', .1, .26, () => [Rb(.2, .035, .2, 0, .018, 0, P.orange, .03), Co(.085, .22, 0, .14, 0, P.orange, 10), Cyl(.058, .04, 0, .13, 0, P.white, 10, 0, 0, .066)]);
-kind('coin', 'Đồng xu MoMo', 'đồ lặt vặt', .1, .2, () => [Cyl(.095, .035, 0, .1, 0, P.pink, 16, Math.PI / 2), Cyl(.07, .04, 0, .1, 0, '#ffd0e3', 16, Math.PI / 2), Rb(.05, .05, .044, 0, .1, 0, P.white, .015)]);
-kind('flowerP', 'Chậu hoa', 'cây cối', .1, .26, () => [Cyl(.075, .1, 0, .05, 0, '#d9774a', 8, 0, 0, .055), Ball(.075, .06, .075, 0, .14, 0, P.leaf), Ball(.035, .035, .035, .03, .2, .02, P.pink), Ball(.03, .03, .03, -.04, .19, -.02, P.yellow)]);
-kind('flowerY', 'Khóm hoa', 'cây cối', .1, .22, () => [Ball(.09, .07, .09, 0, .06, 0, P.leaf2), Ball(.035, .035, .035, .03, .13, .02, P.yellow), Ball(.03, .03, .03, -.04, .12, -.03, P.white), Ball(.03, .03, .03, 0, .12, .05, '#ff7aa8'), Ball(.028, .028, .028, -.05, .11, .04, '#b58cff')]);
-kind('banhmi', 'Ổ bánh mì', 'đồ ăn vặt', .12, .1, () => [Ball(.13, .05, .055, 0, .05, 0, '#e8b56a'), Rb(.16, .02, .03, 0, .09, 0, '#c98b3a', .01), Ball(.09, .015, .04, 0, .075, .035, '#7cc96a')]);
-kind('can', 'Lon nước', 'đồ ăn vặt', .07, .12, () => [Cyl(.035, .1, 0, .05, 0, P.red, 12), Cyl(.036, .02, 0, .06, 0, P.white, 12), Cyl(.032, .012, 0, .105, 0, '#d9d9e0', 12)]);
+kind('coin', 'Đồng xu MoMo', 'đồ lặt vặt', .1, .2, () => [Cyl(.095, .035, 0, .1, 0, P.pink, 16, Math.PI / 2), Cyl(.07, .04, 0, .1, 0, '#f4dbd7', 16, Math.PI / 2), Rb(.05, .05, .044, 0, .1, 0, P.white, .015)]);
+kind('flowerP', 'Chậu hoa', 'cây cối', .1, .26, () => [Cyl(.075, .1, 0, .05, 0, '#d2843f', 8, 0, 0, .055), Ball(.075, .06, .075, 0, .14, 0, P.leaf), Ball(.035, .035, .035, .03, .2, .02, P.pink), Ball(.03, .03, .03, -.04, .19, -.02, P.yellow)]);
+kind('flowerY', 'Khóm hoa', 'cây cối', .1, .22, () => [Ball(.09, .07, .09, 0, .06, 0, P.leaf2), Ball(.035, .035, .035, .03, .13, .02, P.yellow), Ball(.03, .03, .03, -.04, .12, -.03, P.white), Ball(.03, .03, .03, 0, .12, .05, '#ef8d7e'), Ball(.028, .028, .028, -.05, .11, .04, '#dba0af')]);
+kind('banhmi', 'Ổ bánh mì', 'đồ ăn vặt', .12, .1, () => [Ball(.13, .05, .055, 0, .05, 0, '#e4a369'), Rb(.16, .02, .03, 0, .09, 0, '#bc7538', .01), Ball(.09, .015, .04, 0, .075, .035, '#95af71')]);
+kind('can', 'Lon nước', 'đồ ăn vặt', .07, .12, () => [Cyl(.035, .1, 0, .05, 0, P.red, 12), Cyl(.036, .02, 0, .06, 0, P.white, 12), Cyl(.032, .012, 0, .105, 0, '#dcd2c8', 12)]);
 kind('duck', 'Vịt cao su', 'đồ lặt vặt', .08, .14, () => [Ball(.07, .055, .055, 0, .055, 0, P.yellow), Ball(.042, .042, .042, .04, .12, 0, P.yellow), Rb(.045, .018, .035, .085, .115, 0, P.orange, .008), Ball(.008, .008, .008, .07, .135, .025, P.ink), Ball(.008, .008, .008, .07, .135, -.025, P.ink)]);
-kind('hydrant', 'Trụ cứu hoả', 'đồ lặt vặt', .1, .3, () => [Rb(.16, .035, .16, 0, .018, 0, '#c73a3a', .03), Cyl(.06, .2, 0, .13, 0, P.red, 12, 0, 0, .068), Ball(.064, .05, .064, 0, .23, 0, P.red), Cyl(.025, .16, 0, .15, 0, '#c73a3a', 8, 0, Math.PI / 2), Cyl(.02, .03, 0, .28, 0, '#c73a3a', 8)]);
-kind('bin', 'Thùng rác', 'đồ lặt vặt', .15, .34, () => [Rb(.24, .28, .24, 0, .14, 0, '#2fb874', .05), Rb(.27, .05, .27, 0, .3, 0, '#1f8f57', .05), Rb(.08, .025, .04, 0, .34, 0, '#1f8f57', .01), Rb(.12, .06, .01, 0, .18, .125, P.white, .02)]);
-kind('mailbox', 'Hòm thư', 'đồ lặt vặt', .12, .5, () => [Cyl(.025, .3, 0, .15, 0, P.dark, 8), Rb(.16, .14, .22, 0, .37, 0, P.blue, .04), Rb(.165, .02, .1, 0, .35, .06, P.white, .008), Rb(.17, .03, .23, 0, .45, 0, '#1d64e6', .03)]);
-kind('lamp', 'Cột đèn', 'đồ lặt vặt', .12, 1.4, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.3, 0, .68, 0, P.grey, 8, 0, 0, .042), Rb(.34, .06, .12, .12, 1.32, 0, P.grey, .03), Rb(.2, .02, .08, .17, 1.285, 0, '#fff3c4', .01)]);
-kind('tlight', 'Đèn giao thông', 'đồ lặt vặt', .12, 1.3, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.05, 0, .55, 0, P.grey, 8), Rb(.14, .38, .14, 0, 1.15, 0, P.tire, .04), Ball(.04, .04, .02, 0, 1.27, .07, '#ff5a5f'), Ball(.04, .04, .02, 0, 1.15, .07, '#ffc531'), Ball(.04, .04, .02, 0, 1.03, .07, '#3ddc84')]);
-kind('cat', 'Mèo', 'thú cưng', .14, .26, () => [Ball(.12, .085, .08, 0, .1, 0, '#ffb52e'), Ball(.07, .065, .065, .11, .19, 0, '#ffb52e'), Co(.025, .05, .12, .26, .03, '#ffb52e', 4), Co(.025, .05, .12, .26, -.03, '#ffb52e', 4), Cyl(.016, .16, -.15, .16, 0, '#ffb52e', 6, 0, .55), Ball(.01, .01, .01, .17, .2, .025, P.ink), Ball(.01, .01, .01, .17, .2, -.025, P.ink)]);
-kind('dog', 'Cún', 'thú cưng', .18, .34, () => [Ball(.15, .1, .09, 0, .17, 0, P.white), Ball(.08, .075, .075, .15, .27, 0, P.white), Ball(.03, .05, .02, .15, .26, .07, '#c98b62'), Ball(.03, .05, .02, .15, .26, -.07, '#c98b62'), Cyl(.03, .1, .1, .05, .05, P.white, 6), Cyl(.03, .1, -.1, .05, .05, P.white, 6), Cyl(.03, .1, .1, .05, -.05, P.white, 6), Cyl(.03, .1, -.1, .05, -.05, P.white, 6), Ball(.025, .025, .025, .23, .27, 0, P.ink), Cyl(.015, .1, -.16, .22, 0, P.white, 6, 0, .7)]);
+kind('hydrant', 'Trụ cứu hoả', 'đồ lặt vặt', .1, .3, () => [Rb(.16, .035, .16, 0, .018, 0, '#bc5735', .03), Cyl(.06, .2, 0, .13, 0, P.red, 12, 0, 0, .068), Ball(.064, .05, .064, 0, .23, 0, P.red), Cyl(.025, .16, 0, .15, 0, '#bc5735', 8, 0, Math.PI / 2), Cyl(.02, .03, 0, .28, 0, '#bc5735', 8)]);
+kind('bin', 'Thùng rác', 'đồ lặt vặt', .15, .34, () => [Rb(.24, .28, .24, 0, .14, 0, '#739346', .05), Rb(.27, .05, .27, 0, .3, 0, '#577132', .05), Rb(.08, .025, .04, 0, .34, 0, '#577132', .01), Rb(.12, .06, .01, 0, .18, .125, P.white, .02)]);
+kind('mailbox', 'Hòm thư', 'đồ lặt vặt', .12, .5, () => [Cyl(.025, .3, 0, .15, 0, P.dark, 8), Rb(.16, .14, .22, 0, .37, 0, P.blue, .04), Rb(.165, .02, .1, 0, .35, .06, P.white, .008), Rb(.17, .03, .23, 0, .45, 0, '#4992aa', .03)]);
+kind('lamp', 'Cột đèn', 'đồ lặt vặt', .12, 1.4, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.3, 0, .68, 0, P.grey, 8, 0, 0, .042), Rb(.34, .06, .12, .12, 1.32, 0, P.grey, .03), Rb(.2, .02, .08, .17, 1.285, 0, '#f6e1b2', .01)]);
+kind('tlight', 'Đèn giao thông', 'đồ lặt vặt', .12, 1.3, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.05, 0, .55, 0, P.grey, 8), Rb(.14, .38, .14, 0, 1.15, 0, P.tire, .04), Ball(.04, .04, .02, 0, 1.27, .07, '#ec8867'), Ball(.04, .04, .02, 0, 1.15, .07, '#e6b237'), Ball(.04, .04, .02, 0, 1.03, .07, '#8db751')]);
+kind('cat', 'Mèo', 'thú cưng', .14, .26, () => [Ball(.12, .085, .08, 0, .1, 0, '#e68835'), Ball(.07, .065, .065, .11, .19, 0, '#e68835'), Co(.025, .05, .12, .26, .03, '#e68835', 4), Co(.025, .05, .12, .26, -.03, '#e68835', 4), Cyl(.016, .16, -.15, .16, 0, '#e68835', 6, 0, .55), Ball(.01, .01, .01, .17, .2, .025, P.ink), Ball(.01, .01, .01, .17, .2, -.025, P.ink)]);
+kind('dog', 'Cún', 'thú cưng', .18, .34, () => [Ball(.15, .1, .09, 0, .17, 0, P.white), Ball(.08, .075, .075, .15, .27, 0, P.white), Ball(.03, .05, .02, .15, .26, .07, '#c28957'), Ball(.03, .05, .02, .15, .26, -.07, '#c28957'), Cyl(.03, .1, .1, .05, .05, P.white, 6), Cyl(.03, .1, -.1, .05, .05, P.white, 6), Cyl(.03, .1, .1, .05, -.05, P.white, 6), Cyl(.03, .1, -.1, .05, -.05, P.white, 6), Ball(.025, .025, .025, .23, .27, 0, P.ink), Cyl(.015, .1, -.16, .22, 0, P.white, 6, 0, .7)]);
 const personKit = (shirt, skin, hair, pants = P.dark) => () => [Cyl(.035, .2, 0, .1, .045, pants, 8), Cyl(.035, .2, 0, .1, -.045, pants, 8), Rb(.06, .03, .05, .02, .015, .045, P.tire, .012), Rb(.06, .03, .05, .02, .015, -.045, P.tire, .012), Rb(.13, .21, .17, 0, .3, 0, shirt, .05), Ball(.07, .075, .07, 0, .47, 0, skin), Ball(.075, .045, .075, -.01, .52, 0, hair), Cyl(.025, .17, 0, .31, .1, shirt, 6, .25), Cyl(.025, .17, 0, .31, -.1, shirt, 6, -.25), Ball(.022, .022, .022, 0, .22, .12, skin), Ball(.022, .022, .022, 0, .22, -.12, skin)];
 kind('personP', 'Bạn áo hồng', 'bạn đi ké', .16, .56, personKit(P.pink, P.skin, P.hair));
-kind('personB', 'Bạn áo xanh', 'bạn đi ké', .16, .56, personKit('#32beff', P.skin2, P.hair, '#3a4a6a'));
-kind('personY', 'Bạn áo vàng', 'bạn đi ké', .16, .56, personKit(P.yellow, P.skin, '#7a4a2a', '#6a5a8a'));
+kind('personB', 'Bạn áo xanh', 'bạn đi ké', .16, .56, personKit('#52cdc9', P.skin2, P.hair, '#425358'));
+kind('personY', 'Bạn áo vàng', 'bạn đi ké', .16, .56, personKit(P.yellow, P.skin, '#714b29', '#756166'));
 // more people: a few everyday ones, and some meme-ish characters (all made up, nobody in particular)
 const VOICE = {
   memeMilkTea: ['Đừng làm đổ trân châu của tui!', 'Full topping đó nha!'], memeTiktok: ['Đang quay trend mà!', 'Cho lên xu hướng với!'], memeSleepy: ['Cho ngủ thêm 5 phút…', 'Zzz…'],
@@ -144,37 +144,37 @@ const VOICE = {
 };
 const legs4 = (L, W, h, r, c, y0 = 0) => [[L, W], [L, -W], [-L, W], [-L, -W]].map(([x, z]) => Cyl(r, h, x, y0 + h / 2, z, c, 6));   // four legs for animals
 const facing = (x, y, z, r, c) => Cyl(.002, r * 2.2, x, y, z, c, 6, 0, -Math.PI / 2, r);   // a little cone pointing forward (+x): snouts, beaks
-kind('personG', 'Bạn áo xanh lá', 'bạn đi ké', .16, .56, personKit('#2fb874', P.skin, P.hair, '#3a4a6a'));
-kind('personR', 'Bạn áo đỏ', 'bạn đi ké', .16, .56, personKit(P.red, P.skin2, '#2b2438', '#4a4f5c'));
-kind('personNon', 'Cô đội nón lá', 'bạn đi ké', .16, .62, () => [...personKit(P.white, P.skin, P.hair, '#f3e2c7')(), Co(.14, .1, 0, .575, 0, '#f1e3c4', 12), Cyl(.003, .1, .05, .5, 0, '#c98b62', 4, 0, .5)]);
-kind('personOld', 'Ông cụ tập thể dục', 'bạn đi ké', .16, .56, () => [...personKit('#ffffff', '#e8b996', '#d9d9e0', '#8a5a3a')(), Rb(.1, .008, .016, .07, .5, 0, P.ink, .004)]);
+kind('personG', 'Bạn áo xanh lá', 'bạn đi ké', .16, .56, personKit('#739346', P.skin, P.hair, '#425358'));
+kind('personR', 'Bạn áo đỏ', 'bạn đi ké', .16, .56, personKit(P.red, P.skin2, '#3b2316', '#705c48'));
+kind('personNon', 'Cô đội nón lá', 'bạn đi ké', .16, .62, () => [...personKit(P.white, P.skin, P.hair, '#edcfb4')(), Co(.14, .1, 0, .575, 0, '#ebdab2', 12), Cyl(.003, .1, .05, .5, 0, '#c28957', 4, 0, .5)]);
+kind('personOld', 'Ông cụ tập thể dục', 'bạn đi ké', .16, .56, () => [...personKit('#f8f1e2', '#e3b68d', '#dcd2c8', '#805a38')(), Rb(.1, .008, .016, .07, .5, 0, P.ink, .004)]);
 kind('memeUncle', 'Chú ba lỗ bụng bia', 'hội meme', .18, .56, () => [
-  Cyl(.034, .18, 0, .09, .05, P.skin, 8), Cyl(.034, .18, 0, .09, -.05, P.skin, 8), Rb(.075, .02, .06, .02, .01, .05, '#2f7bff', .008), Rb(.075, .02, .06, .02, .01, -.05, '#2f7bff', .008),
-  Rb(.15, .09, .19, 0, .22, 0, '#3a6ad4', .03), Ball(.13, .13, .13, .03, .32, 0, P.white), Ball(.06, .05, .09, .12, .29, 0, P.skin),
-  Cyl(.03, .17, 0, .33, .13, P.skin, 6, .3), Cyl(.03, .17, 0, .33, -.13, P.skin, 6, -.3), Cyl(.022, .07, .03, .23, .16, '#ffc531', 8),
-  Ball(.072, .075, .072, 0, .5, 0, P.skin), Ball(.075, .03, .075, -.015, .495, 0, '#3a2a22'), Rb(.016, .012, .07, .07, .475, 0, '#3a2a22', .004)]);
+  Cyl(.034, .18, 0, .09, .05, P.skin, 8), Cyl(.034, .18, 0, .09, -.05, P.skin, 8), Rb(.075, .02, .06, .02, .01, .05, '#55aac6', .008), Rb(.075, .02, .06, .02, .01, -.05, '#55aac6', .008),
+  Rb(.15, .09, .19, 0, .22, 0, '#5693a8', .03), Ball(.13, .13, .13, .03, .32, 0, P.white), Ball(.06, .05, .09, .12, .29, 0, P.skin),
+  Cyl(.03, .17, 0, .33, .13, P.skin, 6, .3), Cyl(.03, .17, 0, .33, -.13, P.skin, 6, -.3), Cyl(.022, .07, .03, .23, .16, '#e6b237', 8),
+  Ball(.072, .075, .072, 0, .5, 0, P.skin), Ball(.075, .03, .075, -.015, .495, 0, '#362b21'), Rb(.016, .012, .07, .07, .475, 0, '#362b21', .004)]);
 kind('memeDino', 'Bạn mặc đồ khủng long', 'hội meme', .2, .66, () => [
-  Cyl(.05, .14, 0, .07, .065, '#4cc25e', 8), Cyl(.05, .14, 0, .07, -.065, '#4cc25e', 8), Ball(.13, .17, .12, 0, .3, 0, '#4cc25e'), Ball(.07, .13, .09, .07, .29, 0, '#c9f2a8'),
-  Cyl(.07, .26, -.18, .2, 0, '#4cc25e', 8, 0, 1.15, .015), Cyl(.016, .07, .12, .37, .07, '#4cc25e', 6, 0, -1.2), Cyl(.016, .07, .12, .37, -.07, '#4cc25e', 6, 0, -1.2),
-  Ball(.13, .085, .09, .08, .54, 0, '#4cc25e'), Rb(.1, .014, .14, .15, .5, 0, P.white, .005), Ball(.024, .024, .024, .1, .6, .055, P.white), Ball(.024, .024, .024, .1, .6, -.055, P.white),
-  Ball(.012, .012, .012, .12, .605, .058, P.ink), Ball(.012, .012, .012, .12, .605, -.058, P.ink), ...[-.06, 0, .06].map(x => Co(.025, .05, x - .03, .64, 0, '#2f9a44', 4))]);
+  Cyl(.05, .14, 0, .07, .065, '#85a459', 8), Cyl(.05, .14, 0, .07, -.065, '#85a459', 8), Ball(.13, .17, .12, 0, .3, 0, '#85a459'), Ball(.07, .13, .09, .07, .29, 0, '#e4e7a0'),
+  Cyl(.07, .26, -.18, .2, 0, '#85a459', 8, 0, 1.15, .015), Cyl(.016, .07, .12, .37, .07, '#85a459', 6, 0, -1.2), Cyl(.016, .07, .12, .37, -.07, '#85a459', 6, 0, -1.2),
+  Ball(.13, .085, .09, .08, .54, 0, '#85a459'), Rb(.1, .014, .14, .15, .5, 0, P.white, .005), Ball(.024, .024, .024, .1, .6, .055, P.white), Ball(.024, .024, .024, .1, .6, -.055, P.white),
+  Ball(.012, .012, .012, .12, .605, .058, P.ink), Ball(.012, .012, .012, .12, .605, -.058, P.ink), ...[-.06, 0, .06].map(x => Co(.025, .05, x - .03, .64, 0, '#637d40', 4))]);
 kind('memeBanana', 'Bạn mặc đồ quả chuối', 'hội meme', .16, .66, () => [
-  Cyl(.03, .14, 0, .07, .045, P.dark, 8), Cyl(.03, .14, 0, .07, -.045, P.dark, 8), Ball(.1, .15, .1, 0, .24, 0, '#ffd23f'), Ball(.092, .14, .092, .025, .39, 0, '#ffd23f'), Ball(.065, .09, .065, .055, .53, 0, '#ffd23f'),
-  Cyl(.016, .07, .08, .63, 0, '#7a5a2a', 6, 0, -.5), Ball(.02, .06, .055, .105, .4, 0, P.skin), Ball(.008, .008, .008, .122, .415, .022, P.ink), Ball(.008, .008, .008, .122, .415, -.022, P.ink),
-  Cyl(.022, .15, .01, .33, .1, '#ffd23f', 6, .5), Cyl(.022, .15, .01, .33, -.1, '#ffd23f', 6, -.5), Ball(.03, .06, .03, -.02, .16, 0, '#e0b020')]);
-kind('memeSelfie', 'Thánh sống ảo', 'hội meme', .16, .7, () => [...personKit('#ff7aa8', P.skin, '#2b2438', P.white)(), Rb(.02, .026, .13, .068, .48, 0, P.ink, .006),
+  Cyl(.03, .14, 0, .07, .045, P.dark, 8), Cyl(.03, .14, 0, .07, -.045, P.dark, 8), Ball(.1, .15, .1, 0, .24, 0, '#eabd54'), Ball(.092, .14, .092, .025, .39, 0, '#eabd54'), Ball(.065, .09, .065, .055, .53, 0, '#eabd54'),
+  Cyl(.016, .07, .08, .63, 0, '#714b29', 6, 0, -.5), Ball(.02, .06, .055, .105, .4, 0, P.skin), Ball(.008, .008, .008, .122, .415, .022, P.ink), Ball(.008, .008, .008, .122, .415, -.022, P.ink),
+  Cyl(.022, .15, .01, .33, .1, '#eabd54', 6, .5), Cyl(.022, .15, .01, .33, -.1, '#eabd54', 6, -.5), Ball(.03, .06, .03, -.02, .16, 0, '#cf9b22')]);
+kind('memeSelfie', 'Thánh sống ảo', 'hội meme', .16, .7, () => [...personKit('#ef8d7e', P.skin, '#3b2316', P.white)(), Rb(.02, .026, .13, .068, .48, 0, P.ink, .006),
   Cyl(.008, .34, .06, .44, .2, P.grey, 6, -.45), Rb(.012, .08, .045, .09, .6, .27, P.ink, .005)]);
-kind('memeGym', 'Anh gym tay to', 'hội meme', .19, .58, () => [Cyl(.04, .2, 0, .1, .05, '#3a4a6a', 8), Cyl(.04, .2, 0, .1, -.05, '#3a4a6a', 8), Rb(.06, .03, .05, .02, .015, .05, P.white, .012), Rb(.06, .03, .05, .02, .015, -.05, P.white, .012),
+kind('memeGym', 'Anh gym tay to', 'hội meme', .19, .58, () => [Cyl(.04, .2, 0, .1, .05, '#425358', 8), Cyl(.04, .2, 0, .1, -.05, '#425358', 8), Rb(.06, .03, .05, .02, .015, .05, P.white, .012), Rb(.06, .03, .05, .02, .015, -.05, P.white, .012),
   Rb(.15, .22, .26, 0, .32, 0, P.ink, .06), Ball(.06, .045, .08, .07, .38, 0, P.skin2), Ball(.055, .1, .055, 0, .33, .17, P.skin2), Ball(.055, .1, .055, 0, .33, -.17, P.skin2), Ball(.05, .05, .05, 0, .46, .15, P.skin2), Ball(.05, .05, .05, 0, .46, -.15, P.skin2),
-  Cyl(.025, .08, .03, .22, .19, '#ff8a3d', 8), Ball(.068, .07, .068, 0, .52, 0, P.skin2), Ball(.07, .03, .07, -.01, .57, 0, P.ink)]);
-kind('memeDeadline', 'Dân văn phòng chạy deadline', 'hội meme', .17, .56, () => [...personKit(P.white, P.skin, P.hair, '#3a4a6a')(), Rb(.012, .13, .03, .068, .32, 0, P.red, .004),
-  Rb(.16, .012, .12, .12, .28, 0, '#8c93a3', .004), Rb(.012, .1, .12, .065, .33, 0, '#22b8cf', .004), Ball(.012, .02, .012, .06, .52, .065, '#a9d8ff')]);
+  Cyl(.025, .08, .03, .22, .19, '#e88f41', 8), Ball(.068, .07, .068, 0, .52, 0, P.skin2), Ball(.07, .03, .07, -.01, .57, 0, P.ink)]);
+kind('memeDeadline', 'Dân văn phòng chạy deadline', 'hội meme', .17, .56, () => [...personKit(P.white, P.skin, P.hair, '#425358')(), Rb(.012, .13, .03, .068, .32, 0, P.red, .004),
+  Rb(.16, .012, .12, .12, .28, 0, '#ae9780', .004), Rb(.012, .1, .12, .065, .33, 0, '#459e9b', .004), Ball(.012, .02, .012, .06, .52, .065, '#aed7e4')]);
 kind('memeDab', 'Bạn đang dab', 'hội meme', .17, .6, () => [Cyl(.035, .2, 0, .1, .045, P.dark, 8), Cyl(.035, .2, 0, .1, -.045, P.dark, 8), Rb(.06, .03, .05, .02, .015, .045, P.tire, .012), Rb(.06, .03, .05, .02, .015, -.045, P.tire, .012),
-  Rb(.13, .21, .17, 0, .3, 0, '#b58cff', .05), Ball(.07, .075, .07, .02, .45, .03, P.skin), Ball(.075, .045, .075, .01, .5, .03, P.hair), Rb(.012, .04, .08, .09, .47, .03, '#ff5a5f', .006),
-  Cyl(.025, .22, .02, .5, .19, '#b58cff', 6, -.95), Cyl(.025, .16, .06, .44, .05, '#b58cff', 6, -1.45), Ball(.022, .022, .022, .03, .58, .27, P.skin)]);
+  Rb(.13, .21, .17, 0, .3, 0, '#dba0af', .05), Ball(.07, .075, .07, .02, .45, .03, P.skin), Ball(.075, .045, .075, .01, .5, .03, P.hair), Rb(.012, .04, .08, .09, .47, .03, '#ec8867', .006),
+  Cyl(.025, .22, .02, .5, .19, '#dba0af', 6, -.95), Cyl(.025, .16, .06, .44, .05, '#dba0af', 6, -1.45), Ball(.022, .022, .022, .03, .58, .27, P.skin)]);
 
 // women: a shared kit (skirt or trousers, long hair, ponytail or bun), then a few everyday looks and some meme-ish ones of our own
-const girlKit = ({top, skirt = null, pants = '#3a4a6a', skin = P.skin, hair = P.hair, style = 'long', shoes = P.tire}) => [
+const girlKit = ({top, skirt = null, pants = '#425358', skin = P.skin, hair = P.hair, style = 'long', shoes = P.tire}) => [
   ...(skirt ? [Cyl(.028, .19, 0, .095, .04, skin, 8), Cyl(.028, .19, 0, .095, -.04, skin, 8), Cyl(.07, .13, 0, .245, 0, skirt, 10, 0, 0, .11)]
             : [Cyl(.032, .24, 0, .12, .042, pants, 8), Cyl(.032, .24, 0, .12, -.042, pants, 8)]),
   Rb(.055, .025, .045, .02, .012, .04, shoes, .01), Rb(.055, .025, .045, .02, .012, -.04, shoes, .01),
@@ -183,73 +183,73 @@ const girlKit = ({top, skirt = null, pants = '#3a4a6a', skin = P.skin, hair = P.
   ...(style === 'long' ? [Rb(.05, .2, .13, -.05, .45, 0, hair, .04)] : style === 'pony' ? [Ball(.035, .035, .035, -.075, .54, 0, hair), Cyl(.025, .14, -.09, .46, 0, hair, 6, 0, .25)]
     : style === 'bun' ? [Ball(.042, .042, .042, -.02, .61, 0, hair)] : style === 'twin' ? [Ball(.036, .036, .036, -.01, .6, .055, hair), Ball(.036, .036, .036, -.01, .6, -.055, hair)] : [])];
 kind('girlY', 'Bạn váy vàng', 'bạn đi ké', .16, .6, () => girlKit({top: P.white, skirt: P.yellow, style: 'long', shoes: P.white}));
-kind('girlB', 'Bạn áo xanh buộc tóc', 'bạn đi ké', .16, .6, () => girlKit({top: '#32beff', pants: '#3a4a6a', hair: '#7a4a2a', style: 'pony'}));
-kind('girlAoDai', 'Cô áo dài trắng', 'bạn đi ké', .16, .6, () => [...girlKit({top: P.white, pants: P.white, style: 'long', shoes: '#c9905d'}), Rb(.13, .14, .16, 0, .25, 0, P.white, .04),
+kind('girlB', 'Bạn áo xanh buộc tóc', 'bạn đi ké', .16, .6, () => girlKit({top: '#52cdc9', pants: '#425358', hair: '#714b29', style: 'pony'}));
+kind('girlAoDai', 'Cô áo dài trắng', 'bạn đi ké', .16, .6, () => [...girlKit({top: P.white, pants: P.white, style: 'long', shoes: '#c28653'}), Rb(.13, .14, .16, 0, .25, 0, P.white, .04),
   Rb(.012, .2, .13, .062, .13, 0, P.white, .006), Rb(.012, .2, .13, -.062, .13, 0, P.white, .006)]);
-kind('grandma', 'Bà ngoại đi chợ', 'bạn đi ké', .17, .56, () => [...girlKit({top: '#8f6ab8', pants: '#3a3448', skin: '#e8b996', hair: '#d9d9e0', style: 'bun'}),
-  Cyl(.05, .07, .02, .23, .16, '#c9905d', 8), Cyl(.004, .08, .02, .29, .16, '#8a5a3a', 4, 0, 0), Ball(.025, .02, .02, .03, .27, .16, P.leaf)]);
-kind('memeMilkTea', 'Cô nàng trà sữa full topping', 'hội meme', .17, .62, () => [...girlKit({top: '#d9e84a', pants: '#4a6aa0', hair: '#7a4a2a', style: 'bun', shoes: P.white}), Ball(.06, .05, .05, -.07, .46, 0, '#c9d83a'),
-  Cyl(.055, .19, .05, .3, .17, '#f3e2c7', 10, 0, 0, .043), ...[[.07, .23, .17], [.04, .24, .2], [.05, .23, .14]].map(([x, y, z]) => Ball(.015, .015, .015, x, y, z, '#4a2a20')), Cyl(.06, .025, .05, .4, .17, P.white, 10), Cyl(.01, .12, .06, .47, .17, P.pink, 6, 0, .2)]);
-kind('memeTiktok', 'Bạn nhảy TikTok', 'hội meme', .2, .66, () => [...girlKit({top: '#b58cff', skirt: P.white, hair: P.ink, style: 'twin', shoes: '#b58cff'}).filter((p, i) => i < 6 || i > 9),
-  Cyl(.022, .17, .01, .5, .12, '#b58cff', 6, -.5), Cyl(.022, .17, .01, .5, -.12, '#b58cff', 6, .5), Ball(.02, .02, .02, .01, .58, .16, P.skin), Ball(.02, .02, .02, .01, .58, -.16, P.skin),
-  Cyl(.008, .5, .32, .25, 0, P.grey, 6), ...Array.from({length: 10}, (_, k) => Ball(.012, .012, .012, .32, .56 + Math.sin(k * .628) * .08, Math.cos(k * .628) * .08, '#fff6c8')), Rb(.008, .07, .04, .32, .56, 0, P.ink, .004)]);
-kind('memeSleepy', 'Bạn ngủ gật ôm gối', 'hội meme', .17, .6, () => [...girlKit({top: '#a9d8ff', pants: '#a9d8ff', hair: '#5a3a2a', style: 'long', shoes: '#ffd0e3'}), Rb(.08, .13, .17, .09, .35, 0, P.white, .05),
-  ...[[.03, .4, .08], [-.03, .33, -.06], [.02, .2, .06]].map(([x, y, z]) => Ball(.012, .012, .012, .062 + x * 0, y, z, P.white)), Rb(.012, .03, .14, .062, .54, 0, '#b58cff', .01), Rb(.004, .006, .03, .066, .505, .025, P.ink), Rb(.004, .006, .03, .066, .505, -.025, P.ink)]);
-kind('memeShopping', 'Chị chốt đơn live', 'hội meme', .19, .6, () => [...girlKit({top: P.red, skirt: P.red, hair: '#2b2438', style: 'long', shoes: P.ink}), Rb(.03, .018, .13, .03, .585, 0, P.ink, .006),
-  ...[[.02, .19, .17, P.pink], [-.04, .17, .19, P.yellow], [.03, .18, -.17, '#32beff']].map(([x, y, z, c]) => Rb(.09, .1, .03, x, y, z, c, .01)), Rb(.012, .06, .035, .09, .36, -.12, P.ink, .004)]);
+kind('grandma', 'Bà ngoại đi chợ', 'bạn đi ké', .17, .56, () => [...girlKit({top: '#9b757f', pants: '#3f3638', skin: '#e3b68d', hair: '#dcd2c8', style: 'bun'}),
+  Cyl(.05, .07, .02, .23, .16, '#c28653', 8), Cyl(.004, .08, .02, .29, .16, '#805a38', 4, 0, 0), Ball(.025, .02, .02, .03, .27, .16, P.leaf)]);
+kind('memeMilkTea', 'Cô nàng trà sữa full topping', 'hội meme', .17, .62, () => [...girlKit({top: '#e2b13e', pants: '#5a7882', hair: '#714b29', style: 'bun', shoes: P.white}), Ball(.06, .05, .05, -.07, .46, 0, '#d1a131'),
+  Cyl(.055, .19, .05, .3, .17, '#edcfb4', 10, 0, 0, .043), ...[[.07, .23, .17], [.04, .24, .2], [.05, .23, .14]].map(([x, y, z]) => Ball(.015, .015, .015, x, y, z, '#45311f')), Cyl(.06, .025, .05, .4, .17, P.white, 10), Cyl(.01, .12, .06, .47, .17, P.pink, 6, 0, .2)]);
+kind('memeTiktok', 'Bạn nhảy TikTok', 'hội meme', .2, .66, () => [...girlKit({top: '#dba0af', skirt: P.white, hair: P.ink, style: 'twin', shoes: '#dba0af'}).filter((p, i) => i < 6 || i > 9),
+  Cyl(.022, .17, .01, .5, .12, '#dba0af', 6, -.5), Cyl(.022, .17, .01, .5, -.12, '#dba0af', 6, .5), Ball(.02, .02, .02, .01, .58, .16, P.skin), Ball(.02, .02, .02, .01, .58, -.16, P.skin),
+  Cyl(.008, .5, .32, .25, 0, P.grey, 6), ...Array.from({length: 10}, (_, k) => Ball(.012, .012, .012, .32, .56 + Math.sin(k * .628) * .08, Math.cos(k * .628) * .08, '#f6e3b5')), Rb(.008, .07, .04, .32, .56, 0, P.ink, .004)]);
+kind('memeSleepy', 'Bạn ngủ gật ôm gối', 'hội meme', .17, .6, () => [...girlKit({top: '#aed7e4', pants: '#aed7e4', hair: '#533d29', style: 'long', shoes: '#f4dbd7'}), Rb(.08, .13, .17, .09, .35, 0, P.white, .05),
+  ...[[.03, .4, .08], [-.03, .33, -.06], [.02, .2, .06]].map(([x, y, z]) => Ball(.012, .012, .012, .062 + x * 0, y, z, P.white)), Rb(.012, .03, .14, .062, .54, 0, '#dba0af', .01), Rb(.004, .006, .03, .066, .505, .025, P.ink), Rb(.004, .006, .03, .066, .505, -.025, P.ink)]);
+kind('memeShopping', 'Chị chốt đơn live', 'hội meme', .19, .6, () => [...girlKit({top: P.red, skirt: P.red, hair: '#3b2316', style: 'long', shoes: P.ink}), Rb(.03, .018, .13, .03, .585, 0, P.ink, .006),
+  ...[[.02, .19, .17, P.pink], [-.04, .17, .19, P.yellow], [.03, .18, -.17, '#52cdc9']].map(([x, y, z, c]) => Rb(.09, .1, .03, x, y, z, c, .01)), Rb(.012, .06, .035, .09, .36, -.12, P.ink, .004)]);
 // Schrödinger's cat: a sealed box with a hazard label, and a cat peeking out that is half alive (orange, open eyes) and half not (pale, X eyes)
-kind('catQ', 'Mèo của Schrödinger', 'hội meme', .16, .34, () => [Rb(.26, .2, .24, 0, .1, 0, '#c9905d', .012), Rb(.28, .03, .26, 0, .215, 0, '#a87445', .01), Rb(.006, .2, .03, .131, .1, 0, '#a87445', .003),
-  Rb(.006, .12, .12, .133, .1, .05, '#ffc531', .006), Ball(.013, .013, .004, .137, .1, .05, P.ink), ...[0, 2.09, 4.19].map(a => Ball(.019, .019, .004, .137, .1 + Math.sin(a) * .031, .05 + Math.cos(a) * .031, P.ink)),
+kind('catQ', 'Mèo của Schrödinger', 'hội meme', .16, .34, () => [Rb(.26, .2, .24, 0, .1, 0, '#c28653', .012), Rb(.28, .03, .26, 0, .215, 0, '#9c6c43', .01), Rb(.006, .2, .03, .131, .1, 0, '#9c6c43', .003),
+  Rb(.006, .12, .12, .133, .1, .05, '#e6b237', .006), Ball(.013, .013, .004, .137, .1, .05, P.ink), ...[0, 2.09, 4.19].map(a => Ball(.019, .019, .004, .137, .1 + Math.sin(a) * .031, .05 + Math.cos(a) * .031, P.ink)),
   Rb(.006, .06, .02, .133, .115, -.07, P.ink, .003), Ball(.013, .013, .004, .137, .066, -.07, P.ink),
-  Ball(.075, .075, .045, .03, .29, .037, '#ffb52e'), Ball(.075, .075, .045, .03, .29, -.037, '#cfe3f5'), Co(.03, .06, .03, .375, .05, '#ffb52e', 4), Co(.03, .06, .03, .375, -.05, '#cfe3f5', 4),
-  Ball(.014, .016, .01, .095, .3, .034, P.ink), Rb(.005, .038, .008, .1, .3, -.034, '#4a4f5c', .002, 0, .8), Rb(.005, .038, .008, .1, .3, -.034, '#4a4f5c', .002, 0, -.8),
-  Ball(.024, .016, .03, .1, .232, .06, '#ffb52e'), Ball(.024, .016, .03, .1, .232, -.06, '#cfe3f5')]);
+  Ball(.075, .075, .045, .03, .29, .037, '#e68835'), Ball(.075, .075, .045, .03, .29, -.037, '#c6dbe2'), Co(.03, .06, .03, .375, .05, '#e68835', 4), Co(.03, .06, .03, .375, -.05, '#c6dbe2', 4),
+  Ball(.014, .016, .01, .095, .3, .034, P.ink), Rb(.005, .038, .008, .1, .3, -.034, '#705c48', .002, 0, .8), Rb(.005, .038, .008, .1, .3, -.034, '#705c48', .002, 0, -.8),
+  Ball(.024, .016, .03, .1, .232, .06, '#e68835'), Ball(.024, .016, .03, .1, .232, -.06, '#c6dbe2')]);
 // pets and animals (they face +x and wander round their patch)
 const dogKit = (c, ear, extra = () => []) => () => [Ball(.15, .1, .09, 0, .17, 0, c), Ball(.08, .075, .075, .15, .27, 0, c), Ball(.03, .05, .02, .15, .26, .07, ear), Ball(.03, .05, .02, .15, .26, -.07, ear),
   ...legs4(.1, .05, .1, .03, c), Ball(.025, .025, .025, .23, .27, 0, P.ink), Cyl(.015, .1, -.16, .22, 0, c, 6, 0, .7), ...extra()];
-kind('dogBlack', 'Cún mực', 'thú cưng', .18, .34, dogKit('#2b2438', '#2b2438', () => [Ball(.012, .008, .012, .2, .31, .03, '#e0921a'), Ball(.012, .008, .012, .2, .31, -.03, '#e0921a')]));
+kind('dogBlack', 'Cún mực', 'thú cưng', .18, .34, dogKit('#3b2316', '#3b2316', () => [Ball(.012, .008, .012, .2, .31, .03, '#ce701d'), Ball(.012, .008, .012, .2, .31, -.03, '#ce701d')]));
 kind('dogSpot', 'Cún đốm', 'thú cưng', .18, .34, dogKit(P.white, P.ink, () => [[.04, .25, .05], [-.06, .24, -.04], [-.02, .2, .085], [.08, .14, -.08]].map(([x, y, z]) => Ball(.03, .025, .025, x, y, z, P.ink))));
-kind('dogCorgi', 'Cún corgi', 'thú cưng', .17, .3, () => [Ball(.17, .085, .09, 0, .13, 0, '#e0922a'), Ball(.08, .06, .075, .06, .1, 0, P.white), Ball(.075, .07, .07, .17, .21, 0, '#e0922a'), Ball(.045, .035, .04, .22, .18, 0, P.white),
-  Co(.035, .08, .15, .3, .045, '#e0922a', 4), Co(.035, .08, .15, .3, -.045, '#e0922a', 4), ...legs4(.1, .05, .06, .028, P.white), Ball(.02, .02, .02, .26, .2, 0, P.ink), Ball(.035, .035, .035, -.17, .16, 0, '#e0922a')]);
+kind('dogCorgi', 'Cún corgi', 'thú cưng', .17, .3, () => [Ball(.17, .085, .09, 0, .13, 0, '#d67724'), Ball(.08, .06, .075, .06, .1, 0, P.white), Ball(.075, .07, .07, .17, .21, 0, '#d67724'), Ball(.045, .035, .04, .22, .18, 0, P.white),
+  Co(.035, .08, .15, .3, .045, '#d67724', 4), Co(.035, .08, .15, .3, -.045, '#d67724', 4), ...legs4(.1, .05, .06, .028, P.white), Ball(.02, .02, .02, .26, .2, 0, P.ink), Ball(.035, .035, .035, -.17, .16, 0, '#d67724')]);
 const catKit = (c, eye = P.ink, extra = () => []) => () => [Ball(.12, .085, .08, 0, .1, 0, c), Ball(.07, .065, .065, .11, .19, 0, c), Co(.025, .05, .12, .26, .03, c, 4), Co(.025, .05, .12, .26, -.03, c, 4),
   Cyl(.016, .16, -.15, .16, 0, c, 6, 0, .55), Ball(.012, .012, .01, .17, .2, .025, eye), Ball(.012, .012, .01, .17, .2, -.025, eye), ...extra()];
-kind('catBlack', 'Mèo mun', 'thú cưng', .14, .26, catKit('#2b2438', '#ffc531'));
-kind('catGrey', 'Mèo mướp', 'thú cưng', .14, .26, catKit('#9aa0ab', P.ink, () => [-.06, 0, .06].map(x => Rb(.026, .012, .13, x, .178, 0, '#5c6270', .004))));
-kind('catLoaf', 'Mèo ổ bánh mì', 'thú cưng', .13, .2, () => [Ball(.13, .08, .1, 0, .08, 0, '#ffb52e'), Cyl(.017, .15, -.01, .045, .075, '#ffb52e', 6, 0, Math.PI / 2), Ball(.065, .06, .065, .1, .13, 0, '#ffb52e'), Co(.022, .045, .11, .2, .03, '#ffb52e', 4), Co(.022, .045, .11, .2, -.03, '#ffb52e', 4),
+kind('catBlack', 'Mèo mun', 'thú cưng', .14, .26, catKit('#3b2316', '#e6b237'));
+kind('catGrey', 'Mèo mướp', 'thú cưng', .14, .26, catKit('#b5a08b', P.ink, () => [-.06, 0, .06].map(x => Rb(.026, .012, .13, x, .178, 0, '#846c54', .004))));
+kind('catLoaf', 'Mèo ổ bánh mì', 'thú cưng', .13, .2, () => [Ball(.13, .08, .1, 0, .08, 0, '#e68835'), Cyl(.017, .15, -.01, .045, .075, '#e68835', 6, 0, Math.PI / 2), Ball(.065, .06, .065, .1, .13, 0, '#e68835'), Co(.022, .045, .11, .2, .03, '#e68835', 4), Co(.022, .045, .11, .2, -.03, '#e68835', 4),
   Rb(.004, .004, .025, .16, .13, .025, P.ink), Rb(.004, .004, .025, .16, .13, -.025, P.ink)]);
-kind('catBox', 'Mèo trong hộp', 'thú cưng', .15, .28, () => [Rb(.26, .16, .22, 0, .08, 0, '#c9905d', .01), Rb(.26, .01, .22, 0, .161, 0, '#8a5a3a', .004), Rb(.02, .07, .22, .13, .19, 0, '#d9a06d', .004, 0, 0, -.6), Rb(.02, .07, .22, -.13, .19, 0, '#d9a06d', .004, 0, 0, .6),
-  Ball(.065, .06, .065, .02, .2, 0, '#9aa0ab'), Co(.022, .045, .03, .27, .03, '#9aa0ab', 4), Co(.022, .045, .03, .27, -.03, '#9aa0ab', 4), Ball(.012, .012, .01, .08, .21, .025, P.ink), Ball(.012, .012, .01, .08, .21, -.025, P.ink)]);
-kind('chick', 'Gà con', 'động vật', .045, .08, () => [Ball(.035, .032, .032, 0, .04, 0, '#ffd23f'), Ball(.022, .022, .022, .025, .07, 0, '#ffd23f'), facing(.05, .07, 0, .008, P.orange), Ball(.005, .005, .005, .04, .078, .012, P.ink), Ball(.005, .005, .005, .04, .078, -.012, P.ink)]);
-kind('chicken', 'Gà trống', 'động vật', .08, .22, () => [Ball(.075, .06, .055, 0, .09, 0, '#c9622f'), Ball(.04, .05, .04, .06, .15, 0, '#e8a046'), Rb(.04, .03, .008, .065, .2, 0, P.red, .004), Ball(.012, .018, .008, .085, .13, 0, P.red), facing(.1, .155, 0, .012, P.yellow),
-  Co(.04, .1, -.07, .15, 0, '#1f6a4a', 4), Co(.03, .08, -.08, .13, .02, '#2b2438', 4), Cyl(.008, .05, .01, .025, .025, P.yellow, 4), Cyl(.008, .05, .01, .025, -.025, P.yellow, 4)]);
-kind('pigeon', 'Bồ câu', 'động vật', .06, .1, () => [Ball(.06, .04, .035, 0, .055, 0, '#9aa0ab'), Ball(.028, .028, .028, .045, .09, 0, '#6a7180'), Ball(.02, .012, .03, .04, .07, 0, '#5fb8a0'), facing(.075, .09, 0, .007, P.ink), Co(.03, .05, -.06, .06, 0, '#6a7180', 4)]);
-kind('rabbit', 'Thỏ', 'động vật', .08, .2, () => [Ball(.07, .055, .055, 0, .06, 0, P.white), Ball(.04, .04, .04, .06, .1, 0, P.white), Ball(.012, .055, .02, .05, .18, .02, P.white), Ball(.012, .055, .02, .05, .18, -.02, P.white), Ball(.008, .04, .012, .055, .18, .02, '#ffb3c8'),
-  Ball(.008, .04, .012, .055, .18, -.02, '#ffb3c8'), Ball(.008, .008, .008, .095, .11, .018, P.ink), Ball(.008, .008, .008, .095, .11, -.018, P.ink), Ball(.02, .02, .02, -.07, .07, 0, P.white)]);
-kind('pig', 'Heo con', 'động vật', .16, .24, () => [Ball(.15, .1, .1, 0, .14, 0, '#ffb3c8'), Ball(.075, .07, .07, .14, .17, 0, '#ffb3c8'), Cyl(.035, .03, .22, .16, 0, '#ff8fb1', 8, 0, -Math.PI / 2), Ball(.008, .012, .006, .236, .16, .014, '#c95f84'), Ball(.008, .012, .006, .236, .16, -.014, '#c95f84'),
-  Co(.03, .05, .14, .25, .05, '#ff8fb1', 4), Co(.03, .05, .14, .25, -.05, '#ff8fb1', 4), Ball(.01, .01, .01, .19, .2, .035, P.ink), Ball(.01, .01, .01, .19, .2, -.035, P.ink), ...legs4(.08, .05, .07, .03, '#ff8fb1'), Ball(.02, .02, .02, -.15, .17, 0, '#ff8fb1')]);
-kind('goat', 'Dê', 'động vật', .2, .42, () => [Ball(.16, .1, .09, 0, .25, 0, P.white), Ball(.07, .065, .055, .17, .36, 0, P.white), Ball(.04, .03, .035, .23, .33, 0, '#e8e2d6'), Ball(.015, .04, .015, .2, .28, 0, '#d9d2c4'),
-  Cyl(.012, .09, .14, .44, .03, '#8a7a5a', 4, .5, .6), Cyl(.012, .09, .14, .44, -.03, '#8a7a5a', 4, -.5, .6), Ball(.035, .015, .03, .16, .37, .06, P.white), Ball(.035, .015, .03, .16, .37, -.06, P.white), Ball(.01, .01, .01, .215, .38, .03, P.ink), Ball(.01, .01, .01, .215, .38, -.03, P.ink),
-  ...legs4(.1, .05, .17, .025, '#e8e2d6'), Co(.025, .05, -.17, .3, 0, P.white, 4)]);
+kind('catBox', 'Mèo trong hộp', 'thú cưng', .15, .28, () => [Rb(.26, .16, .22, 0, .08, 0, '#c28653', .01), Rb(.26, .01, .22, 0, .161, 0, '#805a38', .004), Rb(.02, .07, .22, .13, .19, 0, '#d69f6e', .004, 0, 0, -.6), Rb(.02, .07, .22, -.13, .19, 0, '#d69f6e', .004, 0, 0, .6),
+  Ball(.065, .06, .065, .02, .2, 0, '#b5a08b'), Co(.022, .045, .03, .27, .03, '#b5a08b', 4), Co(.022, .045, .03, .27, -.03, '#b5a08b', 4), Ball(.012, .012, .01, .08, .21, .025, P.ink), Ball(.012, .012, .01, .08, .21, -.025, P.ink)]);
+kind('chick', 'Gà con', 'động vật', .045, .08, () => [Ball(.035, .032, .032, 0, .04, 0, '#eabd54'), Ball(.022, .022, .022, .025, .07, 0, '#eabd54'), facing(.05, .07, 0, .008, P.orange), Ball(.005, .005, .005, .04, .078, .012, P.ink), Ball(.005, .005, .005, .04, .078, -.012, P.ink)]);
+kind('chicken', 'Gà trống', 'động vật', .08, .22, () => [Ball(.075, .06, .055, 0, .09, 0, '#b97030'), Ball(.04, .05, .04, .06, .15, 0, '#e2883a'), Rb(.04, .03, .008, .065, .2, 0, P.red, .004), Ball(.012, .018, .008, .085, .13, 0, P.red), facing(.1, .155, 0, .012, P.yellow),
+  Co(.04, .1, -.07, .15, 0, '#44562b', 4), Co(.03, .08, -.08, .13, .02, '#3b2316', 4), Cyl(.008, .05, .01, .025, .025, P.yellow, 4), Cyl(.008, .05, .01, .025, -.025, P.yellow, 4)]);
+kind('pigeon', 'Bồ câu', 'động vật', .06, .1, () => [Ball(.06, .04, .035, 0, .055, 0, '#b5a08b'), Ball(.028, .028, .028, .045, .09, 0, '#94795e'), Ball(.02, .012, .03, .04, .07, 0, '#88a066'), facing(.075, .09, 0, .007, P.ink), Co(.03, .05, -.06, .06, 0, '#94795e', 4)]);
+kind('rabbit', 'Thỏ', 'động vật', .08, .2, () => [Ball(.07, .055, .055, 0, .06, 0, P.white), Ball(.04, .04, .04, .06, .1, 0, P.white), Ball(.012, .055, .02, .05, .18, .02, P.white), Ball(.012, .055, .02, .05, .18, -.02, P.white), Ball(.008, .04, .012, .055, .18, .02, '#f4b1a6'),
+  Ball(.008, .04, .012, .055, .18, -.02, '#f4b1a6'), Ball(.008, .008, .008, .095, .11, .018, P.ink), Ball(.008, .008, .008, .095, .11, -.018, P.ink), Ball(.02, .02, .02, -.07, .07, 0, P.white)]);
+kind('pig', 'Heo con', 'động vật', .16, .24, () => [Ball(.15, .1, .1, 0, .14, 0, '#f4b1a6'), Ball(.075, .07, .07, .14, .17, 0, '#f4b1a6'), Cyl(.035, .03, .22, .16, 0, '#f19a8d', 8, 0, -Math.PI / 2), Ball(.008, .012, .006, .236, .16, .014, '#bf6557'), Ball(.008, .012, .006, .236, .16, -.014, '#bf6557'),
+  Co(.03, .05, .14, .25, .05, '#f19a8d', 4), Co(.03, .05, .14, .25, -.05, '#f19a8d', 4), Ball(.01, .01, .01, .19, .2, .035, P.ink), Ball(.01, .01, .01, .19, .2, -.035, P.ink), ...legs4(.08, .05, .07, .03, '#f19a8d'), Ball(.02, .02, .02, -.15, .17, 0, '#f19a8d')]);
+kind('goat', 'Dê', 'động vật', .2, .42, () => [Ball(.16, .1, .09, 0, .25, 0, P.white), Ball(.07, .065, .055, .17, .36, 0, P.white), Ball(.04, .03, .035, .23, .33, 0, '#ded1c6'), Ball(.015, .04, .015, .2, .28, 0, '#d1c4b9'),
+  Cyl(.012, .09, .14, .44, .03, '#817456', 4, .5, .6), Cyl(.012, .09, .14, .44, -.03, '#817456', 4, -.5, .6), Ball(.035, .015, .03, .16, .37, .06, P.white), Ball(.035, .015, .03, .16, .37, -.06, P.white), Ball(.01, .01, .01, .215, .38, .03, P.ink), Ball(.01, .01, .01, .215, .38, -.03, P.ink),
+  ...legs4(.1, .05, .17, .025, '#ded1c6'), Co(.025, .05, -.17, .3, 0, P.white, 4)]);
 kind('cow', 'Bò sữa', 'động vật', .36, .62, () => [Rb(.46, .22, .24, 0, .36, 0, P.white, .09), ...[[.08, .43, .12], [-.12, .35, .12], [-.05, .42, -.12], [.13, .32, -.12], [-.16, .45, 0]].map(([x, y, z]) => Rb(.12, .1, .01, x, y, z, P.ink, .02)),
-  Rb(.15, .15, .15, .29, .48, 0, P.white, .05), Rb(.06, .08, .14, .37, .43, 0, '#ffb3c8', .03), Rb(.06, .04, .02, .28, .55, .09, P.ink, .01), Rb(.06, .04, .02, .28, .55, -.09, P.ink, .01), Cyl(.012, .06, .27, .58, .05, '#f1e3c4', 4, .6), Cyl(.012, .06, .27, .58, -.05, '#f1e3c4', 4, -.6),
-  Ball(.012, .012, .012, .36, .52, .05, P.ink), Ball(.012, .012, .012, .36, .52, -.05, P.ink), ...legs4(.17, .085, .25, .035, P.white), Ball(.05, .03, .05, -.02, .23, 0, '#ffb3c8'), Cyl(.01, .22, -.24, .34, 0, P.white, 4)]);
-kind('buffalo', 'Trâu', 'động vật', .4, .62, () => [Rb(.5, .25, .27, 0, .37, 0, '#4a4f5c', .1), Rb(.16, .16, .17, .31, .46, 0, '#4a4f5c', .06), Rb(.06, .08, .13, .39, .41, 0, '#3a3e4a', .03),
-  Cyl(.022, .2, .29, .58, .14, '#e8e2d6', 6, 1, 0, .036), Cyl(.022, .2, .29, .58, -.14, '#e8e2d6', 6, -1, 0, .036), Cyl(.008, .12, .29, .692, .239, '#e8e2d6', 6, .25, 0, .022), Cyl(.008, .12, .29, .692, -.239, '#e8e2d6', 6, -.25, 0, .022),
-  Ball(.014, .014, .014, .38, .5, .06, P.ink), Ball(.014, .014, .014, .38, .5, -.06, P.ink), ...legs4(.18, .09, .25, .04, '#3a3e4a'), Cyl(.01, .22, -.27, .34, 0, '#3a3e4a', 4)]);
+  Rb(.15, .15, .15, .29, .48, 0, P.white, .05), Rb(.06, .08, .14, .37, .43, 0, '#f4b1a6', .03), Rb(.06, .04, .02, .28, .55, .09, P.ink, .01), Rb(.06, .04, .02, .28, .55, -.09, P.ink, .01), Cyl(.012, .06, .27, .58, .05, '#ebdab2', 4, .6), Cyl(.012, .06, .27, .58, -.05, '#ebdab2', 4, -.6),
+  Ball(.012, .012, .012, .36, .52, .05, P.ink), Ball(.012, .012, .012, .36, .52, -.05, P.ink), ...legs4(.17, .085, .25, .035, P.white), Ball(.05, .03, .05, -.02, .23, 0, '#f4b1a6'), Cyl(.01, .22, -.24, .34, 0, P.white, 4)]);
+kind('buffalo', 'Trâu', 'động vật', .4, .62, () => [Rb(.5, .25, .27, 0, .37, 0, '#705c48', .1), Rb(.16, .16, .17, .31, .46, 0, '#705c48', .06), Rb(.06, .08, .13, .39, .41, 0, '#684d32', .03),
+  Cyl(.022, .2, .29, .58, .14, '#ded1c6', 6, 1, 0, .036), Cyl(.022, .2, .29, .58, -.14, '#ded1c6', 6, -1, 0, .036), Cyl(.008, .12, .29, .692, .239, '#ded1c6', 6, .25, 0, .022), Cyl(.008, .12, .29, .692, -.239, '#ded1c6', 6, -.25, 0, .022),
+  Ball(.014, .014, .014, .38, .5, .06, P.ink), Ball(.014, .014, .014, .38, .5, -.06, P.ink), ...legs4(.18, .09, .25, .04, '#684d32'), Cyl(.01, .22, -.27, .34, 0, '#684d32', 4)]);
 kind('bench', 'Ghế đá', 'đồ lặt vặt', .32, .4, () => [Rb(.62, .05, .2, 0, .2, 0, P.wood, .03), Rb(.62, .14, .04, 0, .33, -.08, P.wood, .02), Rb(.05, .2, .18, -.25, .1, 0, P.grey, .015), Rb(.05, .2, .18, .25, .1, 0, P.grey, .015)]);
 const wheelP = (r, x, y, z, w = .05, hub = P.white) => [Cyl(r, w, x, y, z, P.tire, 12, Math.PI / 2), Cyl(r * .5, w + .01, x, y, z, hub, 10, Math.PI / 2)];
-kind('bike', 'Xe đạp', 'xe cộ', .26, .42, () => [...wheelP(.11, -.17, .11, 0, .025, '#d9d9e0'), ...wheelP(.11, .17, .11, 0, .025, '#d9d9e0'), Rb(.34, .03, .03, 0, .2, 0, '#22b8cf', .01, 0, 0, .3), Rb(.26, .03, .03, -.02, .24, 0, '#22b8cf', .01, 0, 0, -.5), Rb(.1, .03, .06, -.08, .33, 0, P.ink, .012), Rb(.03, .03, .16, .14, .34, 0, P.ink, .01)]);
-const scooterKit = c => () => [...wheelP(.1, -.2, .1, 0, .06), ...wheelP(.1, .2, .1, 0, .06), Rb(.42, .13, .15, -.02, .2, 0, c, .05), Rb(.18, .06, .14, -.07, .3, 0, P.ink, .025), Rb(.06, .24, .08, .19, .3, 0, c, .025, 0, 0, -.25), Rb(.03, .03, .26, .22, .43, 0, P.ink, .01), Rb(.03, .04, .06, .235, .37, 0, '#fff3c4', .01)];
-kind('scooter', 'Xe máy', 'xe cộ', .3, .45, scooterKit('#e5484d'));
+kind('bike', 'Xe đạp', 'xe cộ', .26, .42, () => [...wheelP(.11, -.17, .11, 0, .025, '#dcd2c8'), ...wheelP(.11, .17, .11, 0, .025, '#dcd2c8'), Rb(.34, .03, .03, 0, .2, 0, '#459e9b', .01, 0, 0, .3), Rb(.26, .03, .03, -.02, .24, 0, '#459e9b', .01, 0, 0, -.5), Rb(.1, .03, .06, -.08, .33, 0, P.ink, .012), Rb(.03, .03, .16, .14, .34, 0, P.ink, .01)]);
+const scooterKit = c => () => [...wheelP(.1, -.2, .1, 0, .06), ...wheelP(.1, .2, .1, 0, .06), Rb(.42, .13, .15, -.02, .2, 0, c, .05), Rb(.18, .06, .14, -.07, .3, 0, P.ink, .025), Rb(.06, .24, .08, .19, .3, 0, c, .025, 0, 0, -.25), Rb(.03, .03, .26, .22, .43, 0, P.ink, .01), Rb(.03, .04, .06, .235, .37, 0, '#f6e1b2', .01)];
+kind('scooter', 'Xe máy', 'xe cộ', .3, .45, scooterKit('#e36338'));
 kind('scooterM', 'Xe máy giao hàng MoMo', 'xe cộ', .3, .55, () => [...scooterKit(P.pink)(), Rb(.2, .17, .22, -.17, .43, 0, P.pink, .04), Rb(.21, .04, .23, -.17, .53, 0, P.white, .02)]);
 // greenery: MoMo City's three-tier pines, round trees with a couple of lumps
-kind('bush', 'Bụi cây', 'cây cối', .25, .36, () => [Ball(.25, .18, .22, 0, .16, 0, '#5fa24a'), Ball(.15, .13, .15, .12, .22, .06, '#74b85a'), Ball(.13, .11, .13, -.1, .2, -.06, '#5fa24a')]);
+kind('bush', 'Bụi cây', 'cây cối', .25, .36, () => [Ball(.25, .18, .22, 0, .16, 0, '#738856'), Ball(.15, .13, .15, .12, .22, .06, '#869f63'), Ball(.13, .11, .13, -.1, .2, -.06, '#738856')]);
 const pineKit = c => () => [Cyl(.06, .3, 0, .15, 0, P.trunk, 7, 0, 0, .085), Co(.34, .5, 0, .48, 0, c, 7), Co(.27, .42, 0, .74, 0, c, 7, .45), Co(.18, .34, 0, .97, 0, c, 7, .9)];
-kind('pine', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#447d58'));
-kind('pine2', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#5a946a'));
-kind('tree', 'Cây xanh', 'cây cối', .4, 1.15, () => [Cyl(.07, .45, 0, .22, 0, P.trunk, 8, 0, 0, .1), Ball(.4, .34, .4, 0, .72, 0, '#4f9d4f'), Ball(.26, .22, .26, .2, .9, .1, '#6cb85a'), Ball(.22, .2, .22, -.18, .86, -.12, '#5aa84f')]);
+kind('pine', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#5d6b4b'));
+kind('pine2', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#738060'));
+kind('tree', 'Cây xanh', 'cây cối', .4, 1.15, () => [Cyl(.07, .45, 0, .22, 0, P.trunk, 8, 0, 0, .1), Ball(.4, .34, .4, 0, .72, 0, '#738559'), Ball(.26, .22, .26, .2, .9, .1, '#869f63'), Ball(.22, .2, .22, -.18, .86, -.12, '#788d5b')]);
 // street food and shops
-kind('cart', 'Xe đẩy bán hàng', 'quán xá', .42, .95, () => [...wheelP(.12, -.22, .12, .22, .04), ...wheelP(.12, -.22, .12, -.22, .04), Rb(.66, .36, .42, 0, .36, 0, P.white, .05), Rb(.68, .06, .44, 0, .57, 0, P.pink, .03), Rb(.4, .14, .03, 0, .4, .22, '#ffd0e3', .02), Cyl(.015, .32, .0, .74, 0, P.grey, 6), Co(.42, .16, 0, .95, 0, P.pink, 10), Ball(.04, .04, .04, 0, 1.04, 0, P.white)]);
+kind('cart', 'Xe đẩy bán hàng', 'quán xá', .42, .95, () => [...wheelP(.12, -.22, .12, .22, .04), ...wheelP(.12, -.22, .12, -.22, .04), Rb(.66, .36, .42, 0, .36, 0, P.white, .05), Rb(.68, .06, .44, 0, .57, 0, P.pink, .03), Rb(.4, .14, .03, 0, .4, .22, '#f4dbd7', .02), Cyl(.015, .32, .0, .74, 0, P.grey, 6), Co(.42, .16, 0, .95, 0, P.pink, 10), Ball(.04, .04, .04, 0, 1.04, 0, P.white)]);
 kind('kiosk', 'Ki-ốt Cache', 'quán xá', .55, 1.2, () => [Rb(1.1, .1, .95, 0, .05, 0, P.podium, .06), Rb(.95, .74, .82, 0, .46, -.02, P.white, .1), Rb(1.05, .1, .95, 0, .87, -.02, P.pink, .06), Rb(1.1, .1, .45, 0, .78, .4, P.pink, .04, 0, .35), Rb(.6, .3, .05, 0, .5, .4, P.glass, .03), Rb(.26, .22, .05, 0, .5, .42, P.yellow, .03), Rb(.5, .26, .06, 0, 1.06, -.1, P.white, .05), Rb(.38, .12, .065, 0, 1.06, -.1, P.pink, .03)]);
 // vehicles: MoMo City's car models, scaled up (body, glass cabin with a coloured roof slab, lights, wheels with hubs)
 const K = 3.4;
@@ -261,96 +261,96 @@ const CAR = {
   sedan: m => [Rb(.36 * K, .08 * K, .19 * K, 0, .08 * K, 0, m, .035 * K), ...cabin(m, -.02, .155, .18, .07, .17), ...lights(.181, -.181, .09), ...wheels4([-.115, .115])],
   suv: m => [Rb(.33 * K, .13 * K, .2 * K, 0, .105 * K, 0, m, .045 * K), ...cabin(m, -.025, .2, .24, .065, .19), Rb(.2 * K, .012 * K, .012 * K, -.025 * K, .247 * K, .07 * K, P.tire, .004 * K), Rb(.2 * K, .012 * K, .012 * K, -.025 * K, .247 * K, -.07 * K, P.tire, .004 * K), ...lights(.166, -.166, .12), ...wheels4([-.1, .1], .055)],
   van: m => [Rb(.37 * K, .2 * K, .2 * K, -.005 * K, .13 * K, 0, m, .05 * K), Rb(.1 * K, .07 * K, .205 * K, .12 * K, .185 * K, 0, P.glass, .02 * K), Rb(.17 * K, .05 * K, .206 * K, -.06 * K, .19 * K, 0, P.glass, .01 * K), Rb(.3 * K, .02 * K, .17 * K, -.03 * K, .24 * K, 0, P.white, .01 * K), ...lights(.186, -.191, .1, .07), ...wheels4([-.12, .12], .055)],
-  truck: m => [Rb(.13 * K, .1 * K, .2 * K, .15 * K, .08 * K, 0, m, .03 * K), ...cabin(m, .15, .16, .12, .065, .19), Rb(.28 * K, .2 * K, .21 * K, -.065 * K, .15 * K, 0, '#ffcfa6', .025 * K), Rb(.27 * K, .025 * K, .2 * K, -.065 * K, .257 * K, 0, m, .01 * K), Rb(.2 * K, .05 * K, .005 * K, -.065 * K, .16 * K, .107 * K, P.pink, .01 * K), ...lights(.216, -.206, .09, .07), ...wheels4([-.16, -.05, .15], .055)],
-  pickup: m => [Rb(.36 * K, .08 * K, .2 * K, 0, .075 * K, 0, m, .03 * K), ...cabin(m, .06, .155, .13, .075, .19), Rb(.16 * K, .01 * K, .17 * K, -.09 * K, .118 * K, 0, '#4a4452', .004 * K), ...[.093, -.093].map(z => Rb(.17 * K, .05 * K, .014 * K, -.09 * K, .14 * K, z * K, m, .005 * K)), Rb(.014 * K, .05 * K, .2 * K, -.172 * K, .14 * K, 0, m, .005 * K), Rb(.07 * K, .07 * K, .07 * K, -.07 * K, .158 * K, .03 * K, '#b9834f', .01 * K), ...lights(.181, -.181, .085), ...wheels4([-.11, .11], .055)]
+  truck: m => [Rb(.13 * K, .1 * K, .2 * K, .15 * K, .08 * K, 0, m, .03 * K), ...cabin(m, .15, .16, .12, .065, .19), Rb(.28 * K, .2 * K, .21 * K, -.065 * K, .15 * K, 0, '#f3c59d', .025 * K), Rb(.27 * K, .025 * K, .2 * K, -.065 * K, .257 * K, 0, m, .01 * K), Rb(.2 * K, .05 * K, .005 * K, -.065 * K, .16 * K, .107 * K, P.pink, .01 * K), ...lights(.216, -.206, .09, .07), ...wheels4([-.16, -.05, .15], .055)],
+  pickup: m => [Rb(.36 * K, .08 * K, .2 * K, 0, .075 * K, 0, m, .03 * K), ...cabin(m, .06, .155, .13, .075, .19), Rb(.16 * K, .01 * K, .17 * K, -.09 * K, .118 * K, 0, '#735537', .004 * K), ...[.093, -.093].map(z => Rb(.17 * K, .05 * K, .014 * K, -.09 * K, .14 * K, z * K, m, .005 * K)), Rb(.014 * K, .05 * K, .2 * K, -.172 * K, .14 * K, 0, m, .005 * K), Rb(.07 * K, .07 * K, .07 * K, -.07 * K, .158 * K, .03 * K, '#af7949', .01 * K), ...lights(.181, -.181, .085), ...wheels4([-.11, .11], .055)]
 };
-kind('carR', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e5484d'));
-kind('carB', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#2f7bff'));
-kind('carW', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#f4f1ea'));
-kind('carG', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#2fb874'));
+kind('carR', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e36338'));
+kind('carB', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#55aac6'));
+kind('carW', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#ede9de'));
+kind('carG', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#739346'));
 kind('taxi', 'Taxi MoMo', 'ô tô', .65, .85, () => [...CAR.sedan(P.pink), Rb(.22, .1, .14, -.07, .72, 0, P.white, .04), Rb(.16, .04, .145, -.07, .72, 0, P.pink, .015)]);
-kind('van', 'Xe tải nhỏ', 'ô tô', .78, .95, () => CAR.truck('#ffb52e'));
-kind('pickup', 'Xe bán tải', 'ô tô', .65, .65, () => CAR.pickup('#ff7a1a'));
-kind('minivan', 'Xe van', 'ô tô', .66, .85, () => CAR.van('#8f7cf5'));
-kind('bus', 'Xe buýt', 'xe buýt', 1.35, 1.15, () => [Rb(2.5, .7, .8, 0, .5, 0, '#ffc531', .14), Rb(2.46, .3, .82, -.02, .7, 0, P.glass, .1), Rb(2.4, .08, .74, 0, .9, 0, P.white, .06), Rb(.06, .34, .6, 1.24, .66, 0, P.glass, .03), Rb(1.6, .06, .83, -.2, .42, 0, P.pink, .02), Rb(.5, .14, .4, -.5, .99, 0, P.white, .05), ...[.3, -.3].flatMap(z => [Rb(.04, .08, .1, 1.26, .3, z, P.glow, .02), Rb(.04, .08, .1, -1.26, .3, z, P.tail, .02)]), ...[.8, -.8].flatMap(x => [.4, -.4].flatMap(z => wheelP(.18, x, .18, z, .08)))]);
+kind('van', 'Xe tải nhỏ', 'ô tô', .78, .95, () => CAR.truck('#e68835'));
+kind('pickup', 'Xe bán tải', 'ô tô', .65, .65, () => CAR.pickup('#e47e24'));
+kind('minivan', 'Xe van', 'ô tô', .66, .85, () => CAR.van('#93c3d4'));
+kind('bus', 'Xe buýt', 'xe buýt', 1.35, 1.15, () => [Rb(2.5, .7, .8, 0, .5, 0, '#e6b237', .14), Rb(2.46, .3, .82, -.02, .7, 0, P.glass, .1), Rb(2.4, .08, .74, 0, .9, 0, P.white, .06), Rb(.06, .34, .6, 1.24, .66, 0, P.glass, .03), Rb(1.6, .06, .83, -.2, .42, 0, P.pink, .02), Rb(.5, .14, .4, -.5, .99, 0, P.white, .05), ...[.3, -.3].flatMap(z => [Rb(.04, .08, .1, 1.26, .3, z, P.glow, .02), Rb(.04, .08, .1, -1.26, .3, z, P.tail, .02)]), ...[.8, -.8].flatMap(x => [.4, -.4].flatMap(z => wheelP(.18, x, .18, z, .08)))]);
 // homes: MoMo City's chapter 2/3 house styles at street scale
 const SCL = 2.9, sc = v => v * SCL;
 const yard = () => Rb(sc(.86), .08, sc(.82), 0, .04, 0, P.lot, .12);
 const winF = (w, h, x, y, z, ry = 0) => [Rb(w + .06, h + .06, .04, x, y, z, P.white, .02, ry), Rb(w, h, .05, x + (ry ? .012 : 0), y, z + (ry ? 0 : .012), P.glass, .02, ry)];
-const gableHouse = (wall, roof, tall) => () => { const bh = sc(tall ? .58 : .42), W = sc(.58), D = sc(.52); return [yard(), Rb(W, bh, D, 0, bh / 2 + .08, -.1, wall, .1), Gb(W + .2, .75, D + .28, 0, bh + .08, -.1, roof), Rb(.24, .6, .24, .4, bh + .55, -.45, roof, .05), Rb(.34, .58, .05, -.35, .37, D / 2 - .08, '#8a5a3a', .04), ...winF(.36, .32, .35, bh * .55, D / 2 - .09), ...(tall ? winF(.36, .28, -.35, bh * .8, D / 2 - .09) : []), Rb(.5, .05, .3, -.35, .1, D / 2 + .08, P.podium, .03)]; };
-kind('houseA', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#ffffff', ROOFS[0], false));
-kind('houseB', 'Nhà hai tầng', 'nhà', 1.15, 2.6, gableHouse('#fff3e0', ROOFS[3], true));
-kind('houseC', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#ffe6ef', ROOFS[4], false));
-kind('houseF', 'Nhà vườn', 'nhà', 1.2, 2.3, () => [yard(), Rb(sc(.52), sc(.36), sc(.46), sc(-.08), sc(.18) + .08, sc(-.06), P.white, .1), part(new THREE.ConeGeometry(1, 1, 4), '#2fa36b', [sc(-.08), sc(.36) + .08 + .45, sc(-.06)], [0, Math.PI / 4, 0], [sc(.44) * 1.05, .9, sc(.44)]), Rb(.18, .5, .18, sc(.06), sc(.6), sc(-.14), '#e5484d', .04), Rb(.3, .52, .05, sc(-.08), .34, sc(.17), '#8a5a3a', .04), ...winF(.26, .24, sc(-.26), .72, sc(.17)), ...winF(.26, .24, sc(.1), .72, sc(.17)), Cyl(.08, .5, sc(.3), .3, sc(.26), P.trunk, 7), Ball(.38, .34, .38, sc(.3), .82, sc(.26), '#3f925d'), ...[0, 1, 2, 3, 4, 5, 6].map(k => Rb(.07, .28, .07, sc(-.39 + k * .13), .18, sc(.41), P.white, .02)), Rb(sc(.8), .05, .05, 0, .26, sc(.41), P.white, .02)]);
-kind('shop', 'Nhà phố bán hàng', 'quán xá', 1.2, 2.3, () => [yard(), Rb(sc(.72), sc(.5), sc(.5), 0, sc(.25) + .08, sc(-.06), '#fff1d6', .1), Rb(sc(.74), .16, sc(.52), 0, sc(.5) + .1, sc(-.06), '#e5484d', .06), Rb(sc(.5), sc(.24), .05, 0, sc(.18) + .08, sc(.19), '#3a4a6a', .05), ...[0, 1, 2, 3, 4, 5].map(k => Rb(sc(.12), .06, sc(.2), sc(-.3 + k * .12), sc(.42), sc(.3), k % 2 ? P.white : '#e5484d', .02, 0, .45)), Rb(sc(.46), sc(.16), .14, 0, sc(.7), sc(-.06), '#e5484d', .06), Rb(sc(.36), sc(.06), .16, 0, sc(.7), sc(-.06), P.white, .03), Rb(.28, .22, .28, sc(-.26), .19, sc(.36), '#b9834f', .03), Rb(.28, .22, .28, sc(.3), .19, sc(.36), '#b9834f', .03)]);
-kind('dorm', 'Ký túc xá', 'nhà', 1.2, 2.9, () => { const o = [yard(), Rb(sc(.66), sc(.74), sc(.5), 0, sc(.37) + .08, sc(-.04), '#7fb8e6', .1)]; [.3, .54].forEach(y => o.push(Rb(sc(.68), .09, sc(.52), 0, sc(y), sc(-.04), P.white, .03))); o.push(Rb(sc(.7), .15, sc(.54), 0, sc(.76), sc(-.04), P.white, .05)); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(Rb(.32, .26, .05, sc(-.22 + c * .22), sc(.16 + r * .24), sc(.21), P.glow, .03)); o.push(Cyl(.24, .4, sc(-.18), sc(.86), sc(-.1), P.white, 12), Rb(.4, .18, .3, sc(.15), sc(.83), sc(.05), P.white, .05)); return o; });
-kind('cafe', 'Quán cà phê', 'quán xá', 1.25, 1.7, () => [Rb(2.4, .08, 2.2, 0, .04, 0, '#f3e2c7', .14), Rb(2, 1.1, 1.3, 0, .63, -.35, '#fff6e6', .12), Rb(2.1, .14, 1.4, 0, 1.24, -.35, P.wood, .06), ...[0, 1, 2, 3, 4].map(k => Rb(.4, .06, .5, -.8 + k * .4, 1.02, .42, k % 2 ? P.white : '#22b8cf', .02, 0, .45)), Rb(1.4, .55, .05, 0, .5, .31, P.glass, .04), Rb(1, .32, .12, 0, 1.48, -.1, '#22b8cf', .06), ...[-.6, .6].flatMap(x => [Cyl(.2, .04, x, .5, .8, P.white, 12), Cyl(.02, .7, x, .45, .8, P.grey, 6), Co(.38, .2, x, .9, .8, '#22b8cf', 10), Cyl(.07, .22, x - .3, .15, .8, P.wood, 8), Cyl(.07, .22, x + .3, .15, .8, P.wood, 8)])]);
+const gableHouse = (wall, roof, tall) => () => { const bh = sc(tall ? .58 : .42), W = sc(.58), D = sc(.52); return [yard(), Rb(W, bh, D, 0, bh / 2 + .08, -.1, wall, .1), Gb(W + .2, .75, D + .28, 0, bh + .08, -.1, roof), Rb(.24, .6, .24, .4, bh + .55, -.45, roof, .05), Rb(.34, .58, .05, -.35, .37, D / 2 - .08, '#805a38', .04), ...winF(.36, .32, .35, bh * .55, D / 2 - .09), ...(tall ? winF(.36, .28, -.35, bh * .8, D / 2 - .09) : []), Rb(.5, .05, .3, -.35, .1, D / 2 + .08, P.podium, .03)]; };
+kind('houseA', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#f8f1e2', ROOFS[0], false));
+kind('houseB', 'Nhà hai tầng', 'nhà', 1.15, 2.6, gableHouse('#f4e5d7', ROOFS[3], true));
+kind('houseC', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#f4dbd7', ROOFS[4], false));
+kind('houseF', 'Nhà vườn', 'nhà', 1.2, 2.3, () => [yard(), Rb(sc(.52), sc(.36), sc(.46), sc(-.08), sc(.18) + .08, sc(-.06), P.white, .1), part(new THREE.ConeGeometry(1, 1, 4), '#688342', [sc(-.08), sc(.36) + .08 + .45, sc(-.06)], [0, Math.PI / 4, 0], [sc(.44) * 1.05, .9, sc(.44)]), Rb(.18, .5, .18, sc(.06), sc(.6), sc(-.14), '#e36338', .04), Rb(.3, .52, .05, sc(-.08), .34, sc(.17), '#805a38', .04), ...winF(.26, .24, sc(-.26), .72, sc(.17)), ...winF(.26, .24, sc(.1), .72, sc(.17)), Cyl(.08, .5, sc(.3), .3, sc(.26), P.trunk, 7), Ball(.38, .34, .38, sc(.3), .82, sc(.26), '#667a4b'), ...[0, 1, 2, 3, 4, 5, 6].map(k => Rb(.07, .28, .07, sc(-.39 + k * .13), .18, sc(.41), P.white, .02)), Rb(sc(.8), .05, .05, 0, .26, sc(.41), P.white, .02)]);
+kind('shop', 'Nhà phố bán hàng', 'quán xá', 1.2, 2.3, () => [yard(), Rb(sc(.72), sc(.5), sc(.5), 0, sc(.25) + .08, sc(-.06), '#f4e5d7', .1), Rb(sc(.74), .16, sc(.52), 0, sc(.5) + .1, sc(-.06), '#e36338', .06), Rb(sc(.5), sc(.24), .05, 0, sc(.18) + .08, sc(.19), '#425358', .05), ...[0, 1, 2, 3, 4, 5].map(k => Rb(sc(.12), .06, sc(.2), sc(-.3 + k * .12), sc(.42), sc(.3), k % 2 ? P.white : '#e36338', .02, 0, .45)), Rb(sc(.46), sc(.16), .14, 0, sc(.7), sc(-.06), '#e36338', .06), Rb(sc(.36), sc(.06), .16, 0, sc(.7), sc(-.06), P.white, .03), Rb(.28, .22, .28, sc(-.26), .19, sc(.36), '#af7949', .03), Rb(.28, .22, .28, sc(.3), .19, sc(.36), '#af7949', .03)]);
+kind('dorm', 'Ký túc xá', 'nhà', 1.2, 2.9, () => { const o = [yard(), Rb(sc(.66), sc(.74), sc(.5), 0, sc(.37) + .08, sc(-.04), '#93bcca', .1)]; [.3, .54].forEach(y => o.push(Rb(sc(.68), .09, sc(.52), 0, sc(y), sc(-.04), P.white, .03))); o.push(Rb(sc(.7), .15, sc(.54), 0, sc(.76), sc(-.04), P.white, .05)); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(Rb(.32, .26, .05, sc(-.22 + c * .22), sc(.16 + r * .24), sc(.21), P.glow, .03)); o.push(Cyl(.24, .4, sc(-.18), sc(.86), sc(-.1), P.white, 12), Rb(.4, .18, .3, sc(.15), sc(.83), sc(.05), P.white, .05)); return o; });
+kind('cafe', 'Quán cà phê', 'quán xá', 1.25, 1.7, () => [Rb(2.4, .08, 2.2, 0, .04, 0, '#edcfb4', .14), Rb(2, 1.1, 1.3, 0, .63, -.35, '#f4e5d7', .12), Rb(2.1, .14, 1.4, 0, 1.24, -.35, P.wood, .06), ...[0, 1, 2, 3, 4].map(k => Rb(.4, .06, .5, -.8 + k * .4, 1.02, .42, k % 2 ? P.white : '#459e9b', .02, 0, .45)), Rb(1.4, .55, .05, 0, .5, .31, P.glass, .04), Rb(1, .32, .12, 0, 1.48, -.1, '#459e9b', .06), ...[-.6, .6].flatMap(x => [Cyl(.2, .04, x, .5, .8, P.white, 12), Cyl(.02, .7, x, .45, .8, P.grey, 6), Co(.38, .2, x, .9, .8, '#459e9b', 10), Cyl(.07, .22, x - .3, .15, .8, P.wood, 8), Cyl(.07, .22, x + .3, .15, .8, P.wood, 8)])]);
 // towers: MoMo City's glass towers, Profile tower and Replica, at city scale
 const towerKit = (W, Ht, body, band, crown) => () => { const o = [Rb(W + .5, .2, W + .5, 0, .1, 0, P.podium, .12), Rb(W, Ht, W, 0, .2 + Ht / 2, 0, body, .14)]; for (let y = .9; y < Ht - .3; y += .62) o.push(Rb(W + .06, .2, W + .06, 0, .2 + y, 0, band, .1)); o.push(Rb(W * .62, .35, W * .62, 0, .2 + Ht + .17, 0, crown, .1), Cyl(.04, .7, W * .2, .2 + Ht + .65, W * .2, P.white, 6), Ball(.09, .09, .09, W * .2, .2 + Ht + 1.02, W * .2, P.glow)); return o; };
-kind('office', 'Cao ốc văn phòng', 'cao ốc', 1.8, 4.9, towerKit(2.4, 3.9, '#d6e9f7', '#7fb8e6', P.white));
-kind('office2', 'Cao ốc', 'cao ốc', 1.85, 3.9, () => [...towerKit(2.5, 3, '#ffe9d6', '#9fd0f5', '#ffd0a8')(), Rb(1.2, .5, .06, 0, 1.3, 1.26, '#ff8a3d', .05)]);
+kind('office', 'Cao ốc văn phòng', 'cao ốc', 1.8, 4.9, towerKit(2.4, 3.9, '#ddeaee', '#93bcca', P.white));
+kind('office2', 'Cao ốc', 'cao ốc', 1.85, 3.9, () => [...towerKit(2.5, 3, '#f4e5d7', '#a8ceda', '#f3c69f')(), Rb(1.2, .5, .06, 0, 1.3, 1.26, '#e88f41', .05)]);
 const faceKit = (W, y, col) => { const g = new THREE.CircleGeometry(1, 20), out = [part(g, P.white, [0, y, W / 2 + .07], [0, 0, 0], [.42, .42, 1]), part(g, col, [0, y + .08, W / 2 + .085], [0, 0, 0], [.15, .15, 1])]; g.dispose(); return out; };
-kind('replica', 'Tháp Replica', 'tháp', 1.1, 3.9, () => [...towerKit(1.7, 3, '#9d8cff', P.glass, P.white)(), ...faceKit(1.7, 2.6, '#9d8cff')]);
-kind('water', 'Tháp nước', 'tháp', 1.3, 3.3, () => [...[[.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([x, z]) => Cyl(.06, 2, x, 1, z, P.grey, 8)), Rb(1.5, .08, .08, 0, 1, .7, P.grey, .03), Rb(.08, .08, 1.5, .7, 1, 0, P.grey, .03), Cyl(1, 1, 0, 2.5, 0, '#22b8cf', 18), Cyl(1.02, .12, 0, 2.2, 0, P.white, 18), Co(1.08, .5, 0, 3.25, 0, '#1b9fb5', 18), Ball(.1, .1, .1, 0, 3.55, 0, P.white)]);
-kind('primary', 'Tháp Primary', 'tháp', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#f0509e', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#f0509e')); const dish = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
-kind('momo', 'Toà nhà MoMo', 'toà MoMo', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#ffd0e3', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.momo, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
+kind('replica', 'Tháp Replica', 'tháp', 1.1, 3.9, () => [...towerKit(1.7, 3, '#9dcede', P.glass, P.white)(), ...faceKit(1.7, 2.6, '#9dcede')]);
+kind('water', 'Tháp nước', 'tháp', 1.3, 3.3, () => [...[[.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([x, z]) => Cyl(.06, 2, x, 1, z, P.grey, 8)), Rb(1.5, .08, .08, 0, 1, .7, P.grey, .03), Rb(.08, .08, 1.5, .7, 1, 0, P.grey, .03), Cyl(1, 1, 0, 2.5, 0, '#459e9b', 18), Cyl(1.02, .12, 0, 2.2, 0, P.white, 18), Co(1.08, .5, 0, 3.25, 0, '#3a8a87', 18), Ball(.1, .1, .1, 0, 3.55, 0, P.white)]);
+kind('primary', 'Tháp Primary', 'tháp', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#e86b57', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#e86b57')); const dish = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
+kind('momo', 'Toà nhà MoMo', 'toà MoMo', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#f4dbd7', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.momo, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
 /* ---- more variety: Vietnamese street life, more homes, towers, cars and bikes ---- */
 // small things
-kind('coffee', 'Cà phê sữa đá', 'đồ ăn vặt', .07, .22, () => [Cyl(.05, .15, 0, .075, 0, '#dfeefa', 10, 0, 0, .04), Cyl(.046, .09, 0, .05, 0, '#9a6a44', 10, 0, 0, .038), Rb(.04, .03, .04, .01, .13, .01, '#ffffff', .01), Cyl(.01, .12, .02, .19, 0, P.ink, 6, 0, .2)]);
-kind('cupT', 'Trà đào', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#ffb36b', 10, 0, 0, .045), Cyl(.064, .03, 0, .175, 0, P.white, 10), Ball(.025, .02, .025, .02, .13, .045, '#ff8a3d'), Cyl(.012, .14, -.02, .24, 0, '#2fb874', 6, 0, -.25)]);
-kind('phone', 'Điện thoại MoMo', 'đồ lặt vặt', .09, .05, () => [Rb(.11, .02, .2, 0, .012, 0, P.pink, .02), Rb(.09, .005, .16, 0, .024, 0, '#2b2438', .01), Rb(.03, .004, .03, 0, .028, -.02, P.white, .005)]);
+kind('coffee', 'Cà phê sữa đá', 'đồ ăn vặt', .07, .22, () => [Cyl(.05, .15, 0, .075, 0, '#dceaef', 10, 0, 0, .04), Cyl(.046, .09, 0, .05, 0, '#8f6642', 10, 0, 0, .038), Rb(.04, .03, .04, .01, .13, .01, '#f8f1e2', .01), Cyl(.01, .12, .02, .19, 0, P.ink, 6, 0, .2)]);
+kind('cupT', 'Trà đào', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#eeac73', 10, 0, 0, .045), Cyl(.064, .03, 0, .175, 0, P.white, 10), Ball(.025, .02, .025, .02, .13, .045, '#e88f41'), Cyl(.012, .14, -.02, .24, 0, '#739346', 6, 0, -.25)]);
+kind('phone', 'Điện thoại MoMo', 'đồ lặt vặt', .09, .05, () => [Rb(.11, .02, .2, 0, .012, 0, P.pink, .02), Rb(.09, .005, .16, 0, .024, 0, '#3b2316', .01), Rb(.03, .004, .03, 0, .028, -.02, P.white, .005)]);
 kind('gift', 'Hộp quà', 'đồ lặt vặt', .1, .2, () => [Rb(.16, .13, .16, 0, .065, 0, P.pink, .02), Rb(.17, .02, .035, 0, .135, 0, P.white, .005), Rb(.035, .02, .17, 0, .135, 0, P.white, .005), Ball(.035, .03, .02, -.03, .16, 0, P.white), Ball(.035, .03, .02, .03, .16, 0, P.white)]);
-kind('stool', 'Ghế nhựa đỏ', 'đồ lặt vặt', .1, .24, () => [Rb(.17, .03, .17, 0, .22, 0, '#e5484d', .02), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Bx(.025, .21, .025, a * .065, .105, b * .065, '#d43d42', 0, b * .12, -a * .12))]);
-kind('lantern', 'Đèn lồng', 'đồ lặt vặt', .09, .28, () => [Ball(.08, .09, .08, 0, .14, 0, '#e5484d'), Cyl(.04, .03, 0, .235, 0, '#ffc531', 8), Cyl(.04, .03, 0, .05, 0, '#ffc531', 8), Cyl(.008, .05, 0, .015, 0, '#ffc531', 4)]);
-kind('ball', 'Quả bóng', 'đồ lặt vặt', .08, .16, () => [Ball(.075, .075, .075, 0, .075, 0, '#ff8a3d'), Rb(.155, .006, .006, 0, .075, 0, P.ink, .002), Rb(.006, .155, .006, 0, .075, 0, P.ink, .002)]);
-kind('kumquat', 'Cây quất', 'cây cối', .22, .55, () => [Cyl(.11, .14, 0, .07, 0, '#d9774a', 8, 0, 0, .085), Cyl(.02, .12, 0, .2, 0, P.trunk, 5), Ball(.2, .17, .2, 0, .36, 0, '#3f925d'), ...[[.12, .4, .1], [-.1, .44, .08], [.05, .3, -.15], [-.14, .33, -.06], [.02, .5, .02], [.15, .3, -.04]].map(([x, y, z]) => Ball(.03, .03, .03, x, y, z, '#ff9f1a'))]);
+kind('stool', 'Ghế nhựa đỏ', 'đồ lặt vặt', .1, .24, () => [Rb(.17, .03, .17, 0, .22, 0, '#e36338', .02), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Bx(.025, .21, .025, a * .065, .105, b * .065, '#d15830', 0, b * .12, -a * .12))]);
+kind('lantern', 'Đèn lồng', 'đồ lặt vặt', .09, .28, () => [Ball(.08, .09, .08, 0, .14, 0, '#e36338'), Cyl(.04, .03, 0, .235, 0, '#e6b237', 8), Cyl(.04, .03, 0, .05, 0, '#e6b237', 8), Cyl(.008, .05, 0, .015, 0, '#e6b237', 4)]);
+kind('ball', 'Quả bóng', 'đồ lặt vặt', .08, .16, () => [Ball(.075, .075, .075, 0, .075, 0, '#e88f41'), Rb(.155, .006, .006, 0, .075, 0, P.ink, .002), Rb(.006, .155, .006, 0, .075, 0, P.ink, .002)]);
+kind('kumquat', 'Cây quất', 'cây cối', .22, .55, () => [Cyl(.11, .14, 0, .07, 0, '#d2843f', 8, 0, 0, .085), Cyl(.02, .12, 0, .2, 0, P.trunk, 5), Ball(.2, .17, .2, 0, .36, 0, '#667a4b'), ...[[.12, .4, .1], [-.1, .44, .08], [.05, .3, -.15], [-.14, .33, -.06], [.02, .5, .02], [.15, .3, -.04]].map(([x, y, z]) => Ball(.03, .03, .03, x, y, z, '#e47e24'))]);
 // street furniture and market stalls
-kind('vending', 'Máy bán nước', 'quán xá', .42, 1.1, () => [Rb(.62, 1, .48, 0, .5, 0, '#2f7bff', .06), Rb(.42, .58, .05, -.06, .62, .24, P.glass, .03), ...[0, 1, 2].flatMap(r => [-.18, -.06, .06].map(x => Cyl(.025, .12, x, .45 + r * .18, .22, ['#e5484d', '#ffc531', '#2fb874'][r], 6))), Rb(.1, .2, .05, .23, .6, .24, P.ink, .02), Rb(.5, .08, .05, -.04, .14, .24, P.ink, .02), Rb(.64, .1, .5, 0, 1.03, 0, P.white, .04)]);
-kind('tent', 'Lều chợ', 'quán xá', .55, 1.15, () => [...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .8, a * .45, .4, b * .45, P.grey, 6)), Rb(.9, .35, .55, 0, .3, -.1, P.wood, .03), ...['#e5484d', '#ff8a3d', '#ffc531', '#2fb874'].map((c, k) => Ball(.07, .06, .07, -.3 + k * .2, .52, -.1, c)), part(new THREE.ConeGeometry(1, 1, 4), '#ffffff', [0, .95, 0], [0, Math.PI / 4, 0], [.78, .32, .78]), part(new THREE.ConeGeometry(1, 1, 4, 1, true), '#e5484d', [0, .96, 0], [0, Math.PI / 4, 0], [.8, .3, .8])]);
-kind('fruit', 'Sạp trái cây', 'quán xá', .5, 1.2, () => [Rb(.85, .45, .5, 0, .225, 0, P.wood, .04), ...[...Array(10)].map((_, k) => Ball(.07, .065, .07, -.32 + (k % 5) * .16, .5, k < 5 ? -.1 : .1, ['#ffc531', '#e5484d', '#2fb874', '#ff8a3d', '#8f7cf5'][k % 5])), Cyl(.02, .9, .3, .65, -.2, P.grey, 6), Co(.55, .2, .3, 1.12, -.2, '#2fb874', 10), Co(.4, .14, .3, 1.15, -.2, '#ffffff', 10)]);
-kind('busStop', 'Trạm xe buýt', 'đồ lặt vặt', .75, 1.25, () => [Rb(1.4, .06, .5, 0, 1.18, 0, '#2f7bff', .04), Rb(.06, 1.15, .06, -.65, .58, -.18, P.grey, .02), Rb(.06, 1.15, .06, .65, .58, -.18, P.grey, .02), Rb(1.3, .9, .03, 0, .68, -.22, P.glass, .02), Rb(1.1, .05, .26, 0, .32, -.08, P.wood, .02), Rb(.05, .3, .2, -.45, .16, -.08, P.grey, .01), Rb(.05, .3, .2, .45, .16, -.08, P.grey, .01), Rb(.3, .3, .04, .8, 1.05, .1, '#ffc531', .05), Cyl(.03, 1, .8, .5, .1, P.grey, 6)]);
-kind('fountain', 'Đài phun nước', 'đồ lặt vặt', .95, 1.1, () => [Cyl(.95, .28, 0, .14, 0, '#e0dbcd', 20), Cyl(.82, .05, 0, .27, 0, '#7cc3e8', 20), Cyl(.12, .55, 0, .5, 0, '#e0dbcd', 10), Cyl(.42, .12, 0, .78, 0, '#e0dbcd', 14, 0, 0, .3), Cyl(.36, .03, 0, .845, 0, '#7cc3e8', 14), Cyl(.04, .3, 0, .98, 0, '#bfe7ff', 6), Ball(.09, .07, .09, 0, 1.12, 0, '#d9f2ff')]);
-kind('slide', 'Cầu trượt', 'đồ lặt vặt', .7, 1.05, () => [Rb(.36, .05, .36, -.35, .7, 0, '#ffc531', .04), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .95, -.35 + a * .15, .47, b * .15, '#2f7bff', 6)), Rb(.06, .03, .3, -.55, .35, 0, '#2f7bff', .01, 0, 0, 1.2), Rb(.06, .03, .3, -.6, .55, 0, '#2f7bff', .01, 0, 0, 1.2), Rb(.85, .04, .3, .15, .38, 0, '#e5484d', .02, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, .15, '#e5484d', .01, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, -.15, '#e5484d', .01, 0, 0, -.72), part(new THREE.ConeGeometry(1, 1, 4), '#2fb874', [-.35, 1.0, 0], [0, Math.PI / 4, 0], [.3, .3, .3])]);
+kind('vending', 'Máy bán nước', 'quán xá', .42, 1.1, () => [Rb(.62, 1, .48, 0, .5, 0, '#55aac6', .06), Rb(.42, .58, .05, -.06, .62, .24, P.glass, .03), ...[0, 1, 2].flatMap(r => [-.18, -.06, .06].map(x => Cyl(.025, .12, x, .45 + r * .18, .22, ['#e36338', '#e6b237', '#739346'][r], 6))), Rb(.1, .2, .05, .23, .6, .24, P.ink, .02), Rb(.5, .08, .05, -.04, .14, .24, P.ink, .02), Rb(.64, .1, .5, 0, 1.03, 0, P.white, .04)]);
+kind('tent', 'Lều chợ', 'quán xá', .55, 1.15, () => [...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .8, a * .45, .4, b * .45, P.grey, 6)), Rb(.9, .35, .55, 0, .3, -.1, P.wood, .03), ...['#e36338', '#e88f41', '#e6b237', '#739346'].map((c, k) => Ball(.07, .06, .07, -.3 + k * .2, .52, -.1, c)), part(new THREE.ConeGeometry(1, 1, 4), '#f8f1e2', [0, .95, 0], [0, Math.PI / 4, 0], [.78, .32, .78]), part(new THREE.ConeGeometry(1, 1, 4, 1, true), '#e36338', [0, .96, 0], [0, Math.PI / 4, 0], [.8, .3, .8])]);
+kind('fruit', 'Sạp trái cây', 'quán xá', .5, 1.2, () => [Rb(.85, .45, .5, 0, .225, 0, P.wood, .04), ...[...Array(10)].map((_, k) => Ball(.07, .065, .07, -.32 + (k % 5) * .16, .5, k < 5 ? -.1 : .1, ['#e6b237', '#e36338', '#739346', '#e88f41', '#93c3d4'][k % 5])), Cyl(.02, .9, .3, .65, -.2, P.grey, 6), Co(.55, .2, .3, 1.12, -.2, '#739346', 10), Co(.4, .14, .3, 1.15, -.2, '#f8f1e2', 10)]);
+kind('busStop', 'Trạm xe buýt', 'đồ lặt vặt', .75, 1.25, () => [Rb(1.4, .06, .5, 0, 1.18, 0, '#55aac6', .04), Rb(.06, 1.15, .06, -.65, .58, -.18, P.grey, .02), Rb(.06, 1.15, .06, .65, .58, -.18, P.grey, .02), Rb(1.3, .9, .03, 0, .68, -.22, P.glass, .02), Rb(1.1, .05, .26, 0, .32, -.08, P.wood, .02), Rb(.05, .3, .2, -.45, .16, -.08, P.grey, .01), Rb(.05, .3, .2, .45, .16, -.08, P.grey, .01), Rb(.3, .3, .04, .8, 1.05, .1, '#e6b237', .05), Cyl(.03, 1, .8, .5, .1, P.grey, 6)]);
+kind('fountain', 'Đài phun nước', 'đồ lặt vặt', .95, 1.1, () => [Cyl(.95, .28, 0, .14, 0, '#d7d0c0', 20), Cyl(.82, .05, 0, .27, 0, '#92bcca', 20), Cyl(.12, .55, 0, .5, 0, '#d7d0c0', 10), Cyl(.42, .12, 0, .78, 0, '#d7d0c0', 14, 0, 0, .3), Cyl(.36, .03, 0, .845, 0, '#92bcca', 14), Cyl(.04, .3, 0, .98, 0, '#bcdde9', 6), Ball(.09, .07, .09, 0, 1.12, 0, '#d9ecf2')]);
+kind('slide', 'Cầu trượt', 'đồ lặt vặt', .7, 1.05, () => [Rb(.36, .05, .36, -.35, .7, 0, '#e6b237', .04), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .95, -.35 + a * .15, .47, b * .15, '#55aac6', 6)), Rb(.06, .03, .3, -.55, .35, 0, '#55aac6', .01, 0, 0, 1.2), Rb(.06, .03, .3, -.6, .55, 0, '#55aac6', .01, 0, 0, 1.2), Rb(.85, .04, .3, .15, .38, 0, '#e36338', .02, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, .15, '#e36338', .01, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, -.15, '#e36338', .01, 0, 0, -.72), part(new THREE.ConeGeometry(1, 1, 4), '#739346', [-.35, 1.0, 0], [0, Math.PI / 4, 0], [.3, .3, .3])]);
 // vehicles
-kind('carSport', 'Xe thể thao', 'ô tô', .62, .55, () => [Rb(1.25, .22, .62, 0, .24, 0, '#e5484d', .1), Rb(.62, .17, .54, -.1, .42, 0, P.glass, .08), Rb(.5, .03, .5, -.12, .51, 0, '#e5484d', .02), Rb(.06, .14, .06, -.55, .41, .2, P.ink, .02), Rb(.06, .14, .06, -.55, .41, -.2, P.ink, .02), Rb(.18, .03, .62, -.56, .49, 0, '#e5484d', .01), ...[.2, -.2].flatMap(z => [Rb(.04, .05, .14, .62, .27, z, P.glow, .01), Rb(.04, .05, .12, -.62, .29, z, P.tail, .01)]), ...[.4, -.4].flatMap(x => [.3, -.3].flatMap(z => wheelP(.15, x, .15, z, .1, '#d9d9e0')))]);
-kind('carK', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#5b6472'));
-kind('carY', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#ffc531'));
-kind('suvB', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#2c4a8a'));
-kind('ambulance', 'Xe cứu thương', 'ô tô', .66, 1.0, () => [...CAR.van('#ffffff'), Rb(1.24, .06, .69, -.02, .36, 0, '#e5484d', .02), Rb(.06, .2, .69, -.25, .6, 0, '#e5484d', .02), Rb(.2, .06, .69, -.25, .6, 0, '#e5484d', .02), Rb(.36, .08, .2, .2, .87, 0, '#e5484d', .04), Rb(.16, .085, .2, .2, .87, 0, '#2f7bff', .02)]);
-kind('icecream', 'Xe kem', 'ô tô', .7, 1.3, () => [...CAR.van('#ffd0e3'), Rb(1.26, .1, .7, -.02, .4, 0, P.pink, .03), Co(.16, .36, -.2, 1.0, 0, '#e8b56a', 8), Ball(.17, .15, .17, -.2, 1.25, 0, P.pink), Ball(.06, .05, .06, -.2, 1.38, 0, '#e5484d')].map(g => g));
-kind('pkl', 'Mô tô phân khối lớn', 'xe cộ', .34, .58, () => [...wheelP(.15, -.27, .15, 0, .09), ...wheelP(.15, .3, .15, 0, .08), Rb(.5, .2, .2, .05, .33, 0, '#e5484d', .06, 0, 0, -.12), Rb(.24, .13, .19, -.02, .46, 0, '#1d1a22', .05), Rb(.24, .05, .16, -.22, .45, 0, P.ink, .02), Rb(.2, .08, .14, -.34, .48, 0, '#e5484d', .03, 0, 0, .3), Rb(.1, .14, .16, .27, .5, 0, P.glass, .03, 0, 0, .6), Rb(.05, .05, .08, .32, .38, 0, P.glow, .01), Rb(.03, .03, .32, .17, .56, 0, P.ink, .01), Cyl(.025, .3, .27, .27, 0, '#d9d9e0', 6, 0, -.35)]);
-kind('cyclo', 'Xích lô', 'xe cộ', .45, .95, () => [...wheelP(.17, .25, .17, .3, .04), ...wheelP(.17, .25, .17, -.3, .04), ...wheelP(.17, -.4, .17, 0, .04), Rb(.42, .1, .58, .2, .38, 0, '#2f7bff', .04), Rb(.08, .3, .58, .02, .55, 0, '#2f7bff', .04), Rb(.3, .06, .5, .2, .46, 0, '#e5484d', .02), part(new THREE.CylinderGeometry(1, 1, 1, 10, 1, true, Math.PI / 2, Math.PI), '#ffc531', [.18, .6, 0], [Math.PI / 2, 0, 0], [.3, .6, .32]), Rb(.55, .04, .04, -.2, .4, 0, P.ink, .01), Rb(.03, .3, .03, -.38, .55, 0, P.ink, .01), Rb(.14, .04, .1, -.38, .7, 0, P.ink, .02)]);
+kind('carSport', 'Xe thể thao', 'ô tô', .62, .55, () => [Rb(1.25, .22, .62, 0, .24, 0, '#e36338', .1), Rb(.62, .17, .54, -.1, .42, 0, P.glass, .08), Rb(.5, .03, .5, -.12, .51, 0, '#e36338', .02), Rb(.06, .14, .06, -.55, .41, .2, P.ink, .02), Rb(.06, .14, .06, -.55, .41, -.2, P.ink, .02), Rb(.18, .03, .62, -.56, .49, 0, '#e36338', .01), ...[.2, -.2].flatMap(z => [Rb(.04, .05, .14, .62, .27, z, P.glow, .01), Rb(.04, .05, .12, -.62, .29, z, P.tail, .01)]), ...[.4, -.4].flatMap(x => [.3, -.3].flatMap(z => wheelP(.15, x, .15, z, .1, '#dcd2c8')))]);
+kind('carK', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#846d55'));
+kind('carY', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e6b237'));
+kind('suvB', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#3f616c'));
+kind('ambulance', 'Xe cứu thương', 'ô tô', .66, 1.0, () => [...CAR.van('#f8f1e2'), Rb(1.24, .06, .69, -.02, .36, 0, '#e36338', .02), Rb(.06, .2, .69, -.25, .6, 0, '#e36338', .02), Rb(.2, .06, .69, -.25, .6, 0, '#e36338', .02), Rb(.36, .08, .2, .2, .87, 0, '#e36338', .04), Rb(.16, .085, .2, .2, .87, 0, '#55aac6', .02)]);
+kind('icecream', 'Xe kem', 'ô tô', .7, 1.3, () => [...CAR.van('#f4dbd7'), Rb(1.26, .1, .7, -.02, .4, 0, P.pink, .03), Co(.16, .36, -.2, 1.0, 0, '#e4a369', 8), Ball(.17, .15, .17, -.2, 1.25, 0, P.pink), Ball(.06, .05, .06, -.2, 1.38, 0, '#e36338')].map(g => g));
+kind('pkl', 'Mô tô phân khối lớn', 'xe cộ', .34, .58, () => [...wheelP(.15, -.27, .15, 0, .09), ...wheelP(.15, .3, .15, 0, .08), Rb(.5, .2, .2, .05, .33, 0, '#e36338', .06, 0, 0, -.12), Rb(.24, .13, .19, -.02, .46, 0, '#3b2416', .05), Rb(.24, .05, .16, -.22, .45, 0, P.ink, .02), Rb(.2, .08, .14, -.34, .48, 0, '#e36338', .03, 0, 0, .3), Rb(.1, .14, .16, .27, .5, 0, P.glass, .03, 0, 0, .6), Rb(.05, .05, .08, .32, .38, 0, P.glow, .01), Rb(.03, .03, .32, .17, .56, 0, P.ink, .01), Cyl(.025, .3, .27, .27, 0, '#dcd2c8', 6, 0, -.35)]);
+kind('cyclo', 'Xích lô', 'xe cộ', .45, .95, () => [...wheelP(.17, .25, .17, .3, .04), ...wheelP(.17, .25, .17, -.3, .04), ...wheelP(.17, -.4, .17, 0, .04), Rb(.42, .1, .58, .2, .38, 0, '#55aac6', .04), Rb(.08, .3, .58, .02, .55, 0, '#55aac6', .04), Rb(.3, .06, .5, .2, .46, 0, '#e36338', .02), part(new THREE.CylinderGeometry(1, 1, 1, 10, 1, true, Math.PI / 2, Math.PI), '#e6b237', [.18, .6, 0], [Math.PI / 2, 0, 0], [.3, .6, .32]), Rb(.55, .04, .04, -.2, .4, 0, P.ink, .01), Rb(.03, .3, .03, -.38, .55, 0, P.ink, .01), Rb(.14, .04, .1, -.38, .7, 0, P.ink, .02)]);
 // homes
 const tubeHouse = (front, trim) => () => { const W = 1.35, D = 1.6, o = [Rb(W + .3, .08, D + .4, 0, .04, .1, P.lot, .08), Rb(W, 2.55, D, 0, 1.35, -.05, front, .06)];
-  o.push(Rb(W * .8, .7, .05, 0, .45, D / 2 - .02, '#9aa3b2', .03)); for (let k = 0; k < 6; k++) o.push(Rb(W * .78, .02, .06, 0, .15 + k * .11, D / 2 + .01, '#c5ccd6', .005));
-  [1.25, 2.05].forEach(y => { o.push(Rb(W + .04, .07, .4, 0, y - .3, D / 2 + .15, trim, .02), Rb(W * .7, .45, .05, 0, y, D / 2 - .02, P.glass, .03), Rb(W + .04, .2, .03, 0, y - .17, D / 2 + .34, trim, .01), Cyl(.07, .1, -W / 2 + .2, y - .2, D / 2 + .2, '#d9774a', 6), Ball(.09, .07, .09, -W / 2 + .2, y - .1, D / 2 + .2, P.leaf)); });
-  o.push(Rb(W + .04, .12, D + .04, 0, 2.66, -.05, trim, .03), Cyl(.16, .4, .3, 2.92, -.4, '#d9dde3', 10), Rb(.5, .3, .05, -.25, 2.85, D / 2 - .05, '#e5484d', .03)); return o; };
-kind('houseD', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#ffd66b', P.white));
-kind('houseD2', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#9be3c8', '#fff6e6'));
-kind('houseD3', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#ffb3c9', P.white));
-kind('houseE', 'Biệt thự', 'nhà', 1.25, 2.0, () => [Rb(2.4, .08, 2.2, 0, .04, 0, P.lot, .12), Rb(1.9, .8, 1.4, -.15, .48, -.2, P.white, .06), Rb(1.3, .7, 1.25, .2, 1.23, -.25, '#3a3f4a', .06), Rb(1.36, .08, 1.31, .2, 1.62, -.25, P.white, .03), Rb(1.95, .08, 1.45, -.15, .9, -.2, P.white, .03), Rb(1.1, .5, .05, .2, 1.22, .39, P.glass, .03), ...[0, 1, 2, 3, 4, 5].map(k => Rb(.04, .6, .03, -.35 - k * .08, 1.22, .4, P.wood, .01)), Rb(1.1, .55, .05, -.25, .45, .51, P.glass, .03), Rb(.6, .04, .5, .65, .1, .65, '#4fb6e8', .05), Rb(.7, .05, .6, .65, .085, .65, P.white, .05)]);
-kind('houseH', 'Nhà mái ngói', 'nhà', 1.2, 1.9, () => [Rb(2.3, .08, 2.1, 0, .04, 0, P.lot, .12), Rb(1.8, .85, 1.35, 0, .5, -.15, '#f6e3c6', .08), part(new THREE.ConeGeometry(1, 1, 4), '#e2683c', [0, 1.3, -.15], [0, Math.PI / 4, 0], [1.5, .62, 1.12]), Rb(1.9, .1, .5, 0, .9, .72, '#e2683c', .03), ...[-.8, -.27, .27, .8].map(x => Rb(.08, .8, .08, x, .45, .9, P.white, .02)), Rb(.32, .55, .05, 0, .36, .53, '#8a5a3a', .04), ...winF(.34, .3, -.55, .55, .53), ...winF(.34, .3, .55, .55, .53)]);
-kind('houseG', 'Ngôi nhà', 'nhà', 1.15, 2.6, gableHouse('#fff4c2', '#2fa36b', true));
-kind('houseI', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#d9ecff', '#8452d8', false));
-kind('condo', 'Chung cư mini', 'nhà', 1.4, 3.7, () => { const W = 2.3, D = 1.9, o = [Rb(W + .4, .1, D + .4, 0, .05, 0, P.podium, .12), Rb(W, 3.3, D, 0, 1.75, 0, '#f4d7c4', .1)];
+  o.push(Rb(W * .8, .7, .05, 0, .45, D / 2 - .02, '#9ea7ab', .03)); for (let k = 0; k < 6; k++) o.push(Rb(W * .78, .02, .06, 0, .15 + k * .11, D / 2 + .01, '#bfc7c9', .005));
+  [1.25, 2.05].forEach(y => { o.push(Rb(W + .04, .07, .4, 0, y - .3, D / 2 + .15, trim, .02), Rb(W * .7, .45, .05, 0, y, D / 2 - .02, P.glass, .03), Rb(W + .04, .2, .03, 0, y - .17, D / 2 + .34, trim, .01), Cyl(.07, .1, -W / 2 + .2, y - .2, D / 2 + .2, '#d2843f', 6), Ball(.09, .07, .09, -W / 2 + .2, y - .1, D / 2 + .2, P.leaf)); });
+  o.push(Rb(W + .04, .12, D + .04, 0, 2.66, -.05, trim, .03), Cyl(.16, .4, .3, 2.92, -.4, '#ced3d5', 10), Rb(.5, .3, .05, -.25, 2.85, D / 2 - .05, '#e36338', .03)); return o; };
+kind('houseD', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#eec973', P.white));
+kind('houseD2', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#bcd0a1', '#f4e5d7'));
+kind('houseD3', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#f4b1a6', P.white));
+kind('houseE', 'Biệt thự', 'nhà', 1.25, 2.0, () => [Rb(2.4, .08, 2.2, 0, .04, 0, P.lot, .12), Rb(1.9, .8, 1.4, -.15, .48, -.2, P.white, .06), Rb(1.3, .7, 1.25, .2, 1.23, -.25, '#684d32', .06), Rb(1.36, .08, 1.31, .2, 1.62, -.25, P.white, .03), Rb(1.95, .08, 1.45, -.15, .9, -.2, P.white, .03), Rb(1.1, .5, .05, .2, 1.22, .39, P.glass, .03), ...[0, 1, 2, 3, 4, 5].map(k => Rb(.04, .6, .03, -.35 - k * .08, 1.22, .4, P.wood, .01)), Rb(1.1, .55, .05, -.25, .45, .51, P.glass, .03), Rb(.6, .04, .5, .65, .1, .65, '#64c0bd', .05), Rb(.7, .05, .6, .65, .085, .65, P.white, .05)]);
+kind('houseH', 'Nhà mái ngói', 'nhà', 1.2, 1.9, () => [Rb(2.3, .08, 2.1, 0, .04, 0, P.lot, .12), Rb(1.8, .85, 1.35, 0, .5, -.15, '#f1cfb2', .08), part(new THREE.ConeGeometry(1, 1, 4), '#db8132', [0, 1.3, -.15], [0, Math.PI / 4, 0], [1.5, .62, 1.12]), Rb(1.9, .1, .5, 0, .9, .72, '#db8132', .03), ...[-.8, -.27, .27, .8].map(x => Rb(.08, .8, .08, x, .45, .9, P.white, .02)), Rb(.32, .55, .05, 0, .36, .53, '#805a38', .04), ...winF(.34, .3, -.55, .55, .53), ...winF(.34, .3, .55, .55, .53)]);
+kind('houseG', 'Ngôi nhà', 'nhà', 1.15, 2.6, gableHouse('#f5e1b1', '#688342', true));
+kind('houseI', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#d9ecf2', '#ad6b7c', false));
+kind('condo', 'Chung cư mini', 'nhà', 1.4, 3.7, () => { const W = 2.3, D = 1.9, o = [Rb(W + .4, .1, D + .4, 0, .05, 0, P.podium, .12), Rb(W, 3.3, D, 0, 1.75, 0, '#eeceb1', .1)];
   for (let f = 0; f < 4; f++) { const y = .55 + f * .78; o.push(Rb(W + .08, .08, .35, 0, y - .2, D / 2 + .12, P.white, .02), Rb(W + .08, .18, .03, 0, y - .07, D / 2 + .28, P.glass, .01)); for (const x of [-.6, .6]) o.push(Rb(.55, .42, .05, x, y + .1, D / 2 + .01, P.glass, .03)); }
-  o.push(Rb(W + .1, .14, D + .1, 0, 3.45, 0, P.white, .04), Rb(.8, .4, .6, .4, 3.7, -.3, '#d9dde3', .05)); return o; });
+  o.push(Rb(W + .1, .14, D + .1, 0, 3.45, 0, P.white, .04), Rb(.8, .4, .6, .4, 3.7, -.3, '#ced3d5', .05)); return o; });
 // towers
-kind('office3', 'Tháp kính tròn', 'cao ốc', 1.6, 5.4, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .2), Cyl(1.15, 4.5, 0, 2.45, 0, '#bfe0f5', 18)]; for (let y = .9; y < 4.5; y += .55) o.push(Cyl(1.19, .12, 0, .2 + y, 0, P.white, 18)); o.push(Cyl(.75, .4, 0, 4.9, 0, P.white, 16), Cyl(.04, .7, 0, 5.4, 0, P.white, 6), Ball(.09, .09, .09, 0, 5.78, 0, '#e5484d')); return o; });
-kind('office4', 'Cao ốc bậc thang', 'cao ốc', 1.85, 5.2, () => { const o = [Rb(3.1, .2, 3.1, 0, .1, 0, P.podium, .15)]; [[2.5, 2.2, 0], [1.9, 1.4, 2.2], [1.3, 1, 3.6]].forEach(([w, h, y0]) => { o.push(Rb(w, h, w, 0, .2 + y0 + h / 2, 0, '#e8eef5', .1)); for (let y = .45; y < h - .1; y += .5) o.push(Rb(w + .05, .18, w + .05, 0, .2 + y0 + y, 0, '#7fa6d6', .08)); o.push(Rb(w + .12, .1, w + .12, 0, .2 + y0 + h, 0, P.white, .04)); }); o.push(Cyl(.04, .6, 0, 5.1, 0, P.white, 6)); return o; });
-kind('office5', 'Tháp đôi', 'cao ốc', 1.8, 4.9, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .15)]; for (const x of [-.65, .65]) { o.push(Rb(1.05, 4.3, 2.2, x, 2.35, 0, '#4a5a7a', .12), Rb(1.09, .08, 2.24, x, 4.52, 0, P.white, .03)); for (let y = .8; y < 4.4; y += .45) o.push(Rb(1.08, .05, 2.23, x, y, 0, '#8fb3e0', .02)); o.push(Rb(.06, 3.6, .06, x + (x < 0 ? -.53 : .53), 2.4, 1.11, P.pink, .02)); } o.push(Rb(.3, .4, 1.2, 0, 2.8, 0, P.glass, .05), Cyl(.4, .05, .65, 4.6, 0, '#ffc531', 14), Cyl(.25, .055, .65, 4.61, 0, '#4a5a7a', 12)); return o; });
-kind('hotel', 'Khách sạn', 'cao ốc', 1.75, 4.6, () => { const o = [Rb(3, .2, 2.4, 0, .1, 0, P.podium, .15), Rb(2.6, 3.7, 1.6, 0, 2.05, -.1, '#fff1d6', .12)]; for (let y = .9; y < 3.8; y += .5) o.push(Rb(2.66, .06, .3, 0, y, .82, P.white, .02), Rb(2.4, .3, .04, 0, y + .2, .72, P.glass, .02)); o.push(Rb(2.7, .14, 1.7, 0, 3.95, -.1, '#e5484d', .05), Rb(1.6, .45, .12, 0, 4.25, -.1, P.white, .06), Rb(1.3, .28, .13, 0, 4.25, -.1, '#e5484d', .04), Rb(1.4, .6, .4, 0, .5, .85, P.glass, .05), Rb(1.6, .08, .7, 0, .85, 1.0, '#e5484d', .03)); return o; });
+kind('office3', 'Tháp kính tròn', 'cao ốc', 1.6, 5.4, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .2), Cyl(1.15, 4.5, 0, 2.45, 0, '#bcd7e0', 18)]; for (let y = .9; y < 4.5; y += .55) o.push(Cyl(1.19, .12, 0, .2 + y, 0, P.white, 18)); o.push(Cyl(.75, .4, 0, 4.9, 0, P.white, 16), Cyl(.04, .7, 0, 5.4, 0, P.white, 6), Ball(.09, .09, .09, 0, 5.78, 0, '#e36338')); return o; });
+kind('office4', 'Cao ốc bậc thang', 'cao ốc', 1.85, 5.2, () => { const o = [Rb(3.1, .2, 3.1, 0, .1, 0, P.podium, .15)]; [[2.5, 2.2, 0], [1.9, 1.4, 2.2], [1.3, 1, 3.6]].forEach(([w, h, y0]) => { o.push(Rb(w, h, w, 0, .2 + y0 + h / 2, 0, '#e0e8eb', .1)); for (let y = .45; y < h - .1; y += .5) o.push(Rb(w + .05, .18, w + .05, 0, .2 + y0 + y, 0, '#92b3be', .08)); o.push(Rb(w + .12, .1, w + .12, 0, .2 + y0 + h, 0, P.white, .04)); }); o.push(Cyl(.04, .6, 0, 5.1, 0, P.white, 6)); return o; });
+kind('office5', 'Tháp đôi', 'cao ốc', 1.8, 4.9, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .15)]; for (const x of [-.65, .65]) { o.push(Rb(1.05, 4.3, 2.2, x, 2.35, 0, '#516267', .12), Rb(1.09, .08, 2.24, x, 4.52, 0, P.white, .03)); for (let y = .8; y < 4.4; y += .45) o.push(Rb(1.08, .05, 2.23, x, y, 0, '#9dbdc8', .02)); o.push(Rb(.06, 3.6, .06, x + (x < 0 ? -.53 : .53), 2.4, 1.11, P.pink, .02)); } o.push(Rb(.3, .4, 1.2, 0, 2.8, 0, P.glass, .05), Cyl(.4, .05, .65, 4.6, 0, '#e6b237', 14), Cyl(.25, .055, .65, 4.61, 0, '#516267', 12)); return o; });
+kind('hotel', 'Khách sạn', 'cao ốc', 1.75, 4.6, () => { const o = [Rb(3, .2, 2.4, 0, .1, 0, P.podium, .15), Rb(2.6, 3.7, 1.6, 0, 2.05, -.1, '#f4e5d7', .12)]; for (let y = .9; y < 3.8; y += .5) o.push(Rb(2.66, .06, .3, 0, y, .82, P.white, .02), Rb(2.4, .3, .04, 0, y + .2, .72, P.glass, .02)); o.push(Rb(2.7, .14, 1.7, 0, 3.95, -.1, '#e36338', .05), Rb(1.6, .45, .12, 0, 4.25, -.1, P.white, .06), Rb(1.3, .28, .13, 0, 4.25, -.1, '#e36338', .04), Rb(1.4, .6, .4, 0, .5, .85, P.glass, .05), Rb(1.6, .08, .7, 0, .85, 1.0, '#e36338', .03)); return o; });
 // more cars: supercars, muscle, convertible, retro, off-road, limo, city EV, police
-const wheelsXZ = (xs, z, r, w = .1, hub = '#d9d9e0') => xs.flatMap(x => [z, -z].flatMap(zz => wheelP(r, x, r, zz, w, hub)));
-const superKit = (c, wing) => () => [Rb(1.36, .2, .7, 0, .21, 0, c, .08), Rb(.5, .1, .66, .42, .3, 0, c, .05, 0, 0, -.2), Rb(.6, .16, .54, -.08, .37, 0, '#2b2f3a', .07), Rb(.38, .03, .48, -.12, .455, 0, c, .02), Rb(.44, .12, .68, -.46, .32, 0, c, .05), ...[.355, -.355].map(z => Rb(.22, .08, .02, -.2, .27, z, P.ink, .01)), ...[.2, -.2].map(z => Rb(.03, .03, .16, .68, .3, z, P.glow, .01)), Rb(.02, .04, .5, -.69, .32, 0, P.tail, .01), ...(wing ? [Rb(.04, .12, .04, -.6, .44, .22, P.ink, .01), Rb(.04, .12, .04, -.6, .44, -.22, P.ink, .01), Rb(.16, .025, .7, -.62, .51, 0, P.ink, .01)] : []), ...wheelsXZ([.44, -.44], .31, .16, .12, '#3a3f4a')];
-kind('superY', 'Siêu xe', 'ô tô', .66, .55, superKit('#ffc531', true));
-kind('superO', 'Siêu xe', 'ô tô', .66, .5, superKit('#ff7a1a', false));
-kind('superG', 'Siêu xe', 'ô tô', .66, .55, superKit('#7ed321', true));
-kind('muscle', 'Xe cơ bắp', 'ô tô', .7, .62, () => [Rb(1.42, .25, .7, 0, .27, 0, '#2f7bff', .08), Rb(.34, .05, .3, .38, .41, 0, '#2f7bff', .03), Rb(.56, .18, .62, -.12, .48, 0, P.glass, .06), Rb(.5, .03, .6, -.14, .575, 0, '#2f7bff', .02), ...[.07, -.07].map(z => Rb(1.43, .006, .07, 0, .396, z, P.white, .002)), Rb(.14, .03, .7, -.68, .43, 0, '#2f7bff', .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .71, .3, z, P.glow, .01), Rb(.03, .05, .16, -.71, .32, z, P.tail, .01)]), ...wheelsXZ([.46, -.46], .32, .17, .12)]);
+const wheelsXZ = (xs, z, r, w = .1, hub = '#dcd2c8') => xs.flatMap(x => [z, -z].flatMap(zz => wheelP(r, x, r, zz, w, hub)));
+const superKit = (c, wing) => () => [Rb(1.36, .2, .7, 0, .21, 0, c, .08), Rb(.5, .1, .66, .42, .3, 0, c, .05, 0, 0, -.2), Rb(.6, .16, .54, -.08, .37, 0, '#2c3133', .07), Rb(.38, .03, .48, -.12, .455, 0, c, .02), Rb(.44, .12, .68, -.46, .32, 0, c, .05), ...[.355, -.355].map(z => Rb(.22, .08, .02, -.2, .27, z, P.ink, .01)), ...[.2, -.2].map(z => Rb(.03, .03, .16, .68, .3, z, P.glow, .01)), Rb(.02, .04, .5, -.69, .32, 0, P.tail, .01), ...(wing ? [Rb(.04, .12, .04, -.6, .44, .22, P.ink, .01), Rb(.04, .12, .04, -.6, .44, -.22, P.ink, .01), Rb(.16, .025, .7, -.62, .51, 0, P.ink, .01)] : []), ...wheelsXZ([.44, -.44], .31, .16, .12, '#684d32')];
+kind('superY', 'Siêu xe', 'ô tô', .66, .55, superKit('#e6b237', true));
+kind('superO', 'Siêu xe', 'ô tô', .66, .5, superKit('#e47e24', false));
+kind('superG', 'Siêu xe', 'ô tô', .66, .55, superKit('#b1b630', true));
+kind('muscle', 'Xe cơ bắp', 'ô tô', .7, .62, () => [Rb(1.42, .25, .7, 0, .27, 0, '#55aac6', .08), Rb(.34, .05, .3, .38, .41, 0, '#55aac6', .03), Rb(.56, .18, .62, -.12, .48, 0, P.glass, .06), Rb(.5, .03, .6, -.14, .575, 0, '#55aac6', .02), ...[.07, -.07].map(z => Rb(1.43, .006, .07, 0, .396, z, P.white, .002)), Rb(.14, .03, .7, -.68, .43, 0, '#55aac6', .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .71, .3, z, P.glow, .01), Rb(.03, .05, .16, -.71, .32, z, P.tail, .01)]), ...wheelsXZ([.46, -.46], .32, .17, .12)]);
 // a big deep-blue grand-tourer convertible with the top down: long hood, cabin set well back, raked screen, cognac seats.
 // Real proportions (4.85 x 1.90 x 1.35 m, 2.82 m wheelbase, short front and longer rear overhang) drawn in the supercars' toy scale
 kind('gtConv', 'Mui trần GT xanh đậm', 'ô tô', .7, .56, () => {
-  const C = '#1c3566', C2 = '#16294f', SEAT = '#b5764a', IN = '#2b2f3a', L = 1.42, F = L / 2;
+  const C = '#2c464e', C2 = '#22363d', SEAT = '#a87548', IN = '#2c3133', L = 1.42, F = L / 2;
   return [Rb(L, .19, .7, 0, .215, 0, C, .08), Rb(.6, .07, .66, .38, .335, 0, C, .05, 0, 0, -.1),                        // body, and a long hood sloping to the nose
     Rb(.46, .09, .68, -.47, .35, 0, C, .05), Rb(.4, .025, .6, -.47, .4, 0, C2, .02),                                        // rear deck where the soft top folds away
     ...[.335, -.335].map(z => Rb(.5, .07, .03, -.05, .345, z, C, .02)),                                                     // door tops
@@ -358,88 +358,88 @@ kind('gtConv', 'Mui trần GT xanh đậm', 'ô tô', .7, .56, () => {
     Rb(.1, .1, .5, -.25, .37, 0, SEAT, .03), Rb(.03, .04, .14, .1, .4, .14, IN, .01),                                       // little back bench, steering wheel
     Rb(.03, .17, .64, .2, .43, 0, P.glass, .02, 0, 0, .65), Rb(.035, .02, .64, .148, .505, 0, IN, .008),                 // raked windscreen and its header
     ...[.22, -.22].flatMap(z => [Rb(.03, .028, .17, F, .29, z, P.glow, .01), Rb(.03, .024, .2, -F, .33, z, P.tail, .01)]),  // slim lamps
-    Rb(.02, .05, .4, F + .005, .2, 0, '#14141a', .01), ...[.355, -.355].map(z => Rb(.2, .03, .012, .27, .27, z, '#14141a', .006)),   // low intake, side vents
-    ...wheelsXZ([.43, -.4], .31, .17, .12, '#aab0bb')];
+    Rb(.02, .05, .4, F + .005, .2, 0, '#362114', .01), ...[.355, -.355].map(z => Rb(.2, .03, .012, .27, .27, z, '#362114', .006)),   // low intake, side vents
+    ...wheelsXZ([.43, -.4], .31, .17, .12, '#c0ae9c')];
 });
-kind('convert', 'Xe mui trần', 'ô tô', .66, .6, () => [Rb(1.3, .25, .68, 0, .27, 0, '#e5484d', .1), Rb(.55, .02, .58, -.1, .405, 0, '#3a2a24', .01), Rb(.04, .16, .62, .2, .48, 0, P.glass, .02, 0, 0, .4), ...[.14, -.14].map(z => Rb(.14, .2, .2, -.12, .48, z, '#7a4a2a', .04)), Rb(.03, .03, .2, .08, .5, .14, P.ink, .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .66, .3, z, P.glow, .01), Rb(.03, .05, .14, -.66, .32, z, P.tail, .01)]), ...wheelsXZ([.42, -.42], .32, .16, .1)]);
-kind('retro', 'Xe cổ', 'ô tô', .6, .75, () => { const c = '#6fd3c1', cD = '#58bfae'; return [
+kind('convert', 'Xe mui trần', 'ô tô', .66, .6, () => [Rb(1.3, .25, .68, 0, .27, 0, '#e36338', .1), Rb(.55, .02, .58, -.1, .405, 0, '#362c22', .01), Rb(.04, .16, .62, .2, .48, 0, P.glass, .02, 0, 0, .4), ...[.14, -.14].map(z => Rb(.14, .2, .2, -.12, .48, z, '#714b29', .04)), Rb(.03, .03, .2, .08, .5, .14, P.ink, .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .66, .3, z, P.glow, .01), Rb(.03, .05, .14, -.66, .32, z, P.tail, .01)]), ...wheelsXZ([.42, -.42], .32, .16, .1)]);
+kind('retro', 'Xe cổ', 'ô tô', .6, .75, () => { const c = '#85bcba', cD = '#65a29f'; return [
   Rb(1.12, .2, .56, 0, .3, 0, c, .09),                                                   // body
   Rb(.36, .14, .5, .34, .44, 0, c, .07), Rb(.3, .12, .5, -.38, .42, 0, c, .06),          // bonnet and boot, rounded
   Rb(.5, .24, .52, -.06, .55, 0, P.glass, .1), Rb(.46, .05, .5, -.06, .69, 0, c, .04),   // cabin and roof
   ...[.29, -.29].flatMap(z => [.36, -.36].map(x => Rb(.32, .12, .1, x, .36, z, cD, .05))), // fenders over the wheels
   Rb(.6, .04, .08, 0, .2, .29, cD, .02), Rb(.6, .04, .08, 0, .2, -.29, cD, .02),          // running boards
-  ...[.16, -.16].map(z => Cyl(.055, .04, .56, .42, z, '#fff6c8', 10, 0, Math.PI / 2)),    // round headlights
-  Rb(.04, .08, .2, .57, .32, 0, '#d9d9e0', .02),                                          // grille
-  Rb(.05, .04, .58, .59, .2, 0, '#d9d9e0', .02), Rb(.05, .04, .58, -.59, .2, 0, '#d9d9e0', .02), // chrome bumpers
+  ...[.16, -.16].map(z => Cyl(.055, .04, .56, .42, z, '#f6e3b5', 10, 0, Math.PI / 2)),    // round headlights
+  Rb(.04, .08, .2, .57, .32, 0, '#dcd2c8', .02),                                          // grille
+  Rb(.05, .04, .58, .59, .2, 0, '#dcd2c8', .02), Rb(.05, .04, .58, -.59, .2, 0, '#dcd2c8', .02), // chrome bumpers
   ...[.14, -.14].map(z => Rb(.03, .05, .06, -.58, .34, z, P.tail, .01)),
   ...wheelsXZ([.36, -.36], .26, .14, .1, P.white)]; });
-kind('jeep', 'Xe địa hình', 'ô tô', .66, .9, () => [Rb(1.15, .34, .68, 0, .44, 0, '#5f7a3a', .06), Rb(.5, .04, .68, -.15, .86, 0, '#3f522a', .02), ...[.3, -.3].flatMap(z => [Rb(.04, .26, .04, .08, .73, z, P.ink, .01), Rb(.04, .26, .04, -.38, .73, z, P.ink, .01)]), Rb(.04, .22, .6, .14, .72, 0, P.glass, .02, 0, 0, .15), Rb(.34, .1, .5, -.18, .93, 0, '#8a5a3a', .02), Cyl(.17, .1, -.63, .48, 0, P.tire, 10, 0, Math.PI / 2), Rb(.05, .16, .6, .6, .3, 0, P.ink, .02), ...[.22, -.22].map(z => Ball(.05, .05, .03, .58, .5, z, '#fff6c8')), ...wheelsXZ([.36, -.36], .33, .21, .14, '#5a5f6a')]);
-kind('limo', 'Xe limousine', 'ô tô', 1.05, .65, () => [Rb(2.1, .23, .68, 0, .26, 0, '#1d1a22', .08), Rb(1.35, .18, .62, -.08, .46, 0, '#2b2f3a', .06), Rb(1.3, .03, .6, -.1, .555, 0, '#1d1a22', .02), Rb(2.11, .02, .69, 0, .3, 0, '#d9d9e0', .005), ...[.22, -.22].flatMap(z => [Rb(.03, .05, .14, 1.05, .3, z, P.glow, .01), Rb(.03, .05, .14, -1.05, .32, z, P.tail, .01)]), ...wheelsXZ([.7, -.7], .32, .16, .1)]);
+kind('jeep', 'Xe địa hình', 'ô tô', .66, .9, () => [Rb(1.15, .34, .68, 0, .44, 0, '#6b6d3d', .06), Rb(.5, .04, .68, -.15, .86, 0, '#48492b', .02), ...[.3, -.3].flatMap(z => [Rb(.04, .26, .04, .08, .73, z, P.ink, .01), Rb(.04, .26, .04, -.38, .73, z, P.ink, .01)]), Rb(.04, .22, .6, .14, .72, 0, P.glass, .02, 0, 0, .15), Rb(.34, .1, .5, -.18, .93, 0, '#805a38', .02), Cyl(.17, .1, -.63, .48, 0, P.tire, 10, 0, Math.PI / 2), Rb(.05, .16, .6, .6, .3, 0, P.ink, .02), ...[.22, -.22].map(z => Ball(.05, .05, .03, .58, .5, z, '#f6e3b5')), ...wheelsXZ([.36, -.36], .33, .21, .14, '#806952')]);
+kind('limo', 'Xe limousine', 'ô tô', 1.05, .65, () => [Rb(2.1, .23, .68, 0, .26, 0, '#3b2416', .08), Rb(1.35, .18, .62, -.08, .46, 0, '#2c3133', .06), Rb(1.3, .03, .6, -.1, .555, 0, '#3b2416', .02), Rb(2.11, .02, .69, 0, .3, 0, '#dcd2c8', .005), ...[.22, -.22].flatMap(z => [Rb(.03, .05, .14, 1.05, .3, z, P.glow, .01), Rb(.03, .05, .14, -1.05, .32, z, P.tail, .01)]), ...wheelsXZ([.7, -.7], .32, .16, .1)]);
 // easter egg: the author's family car, a boxy olive-green mini SUV on a black roof rack (stock apart from the rack)
 kind('vf3', 'Chiến mã xanh rêu', 'ô tô', .5, .74, () => {
   // drawn in the same chunky toy scale as the other cars (about as tall as the hatchback, big wheels), with the real car's
   // proportions: short and boxy (3.19 m long, 1.62 m tall, 2.08 m wheelbase), short hood, long front door glass, small rear quarter window
-  const L = .95, W = .62, F = L / 2, G = '#74875a', GL = '#8ea36d', K = '#26262b', DK = '#1c1c21', GL2 = '#2f3a44';
+  const L = .95, W = .62, F = L / 2, G = '#7a7b59', GL = '#959769', K = '#422819', DK = '#3b2416', GL2 = '#31393b';
   return [Rb(L, .18, W, 0, .19, 0, K, .05), Rb(L - .02, .22, W - .02, 0, .35, 0, G, .06),                                // black cladding below, green body up to the hood
     Rb(.012, .06, W - .1, F - .005, .29, 0, GL, .01), Rb(.014, .085, W - .04, F, .375, 0, DK, .015),                      // lighter band under a full-width black grille
-    ...[.215, -.215].flatMap(z => [Rb(.014, .068, .14, F + .005, .375, z, '#eef1f4', .016), Ball(.02, .02, .008, F + .012, .372, z + (z > 0 ? -.03 : .03), '#fff6c8')]), Rb(.01, .009, .26, F + .009, .368, 0, '#d9d9e0', .003),
-    Rb(.04, .11, W + .01, F - .015, .17, 0, K, .02), Rb(.008, .04, .14, F + .008, .175, 0, P.white, .005), ...[.24, -.24].map(z => Ball(.014, .014, .008, F + .006, .2, z, '#4a6aa0')),
+    ...[.215, -.215].flatMap(z => [Rb(.014, .068, .14, F + .005, .375, z, '#e3e7e8', .016), Ball(.02, .02, .008, F + .012, .372, z + (z > 0 ? -.03 : .03), '#f6e3b5')]), Rb(.01, .009, .26, F + .009, .368, 0, '#dcd2c8', .003),
+    Rb(.04, .11, W + .01, F - .015, .17, 0, K, .02), Rb(.008, .04, .14, F + .008, .175, 0, P.white, .005), ...[.24, -.24].map(z => Ball(.014, .014, .008, F + .006, .2, z, '#5a7882')),
     Rb(.64, .25, W - .05, -.1, .57, 0, G, .05), Rb(.02, .18, W - .12, .222, .575, 0, GL2, .012, 0, 0, .12),             // cabin with an upright windscreen
     ...[(W - .05) / 2 + .002, -(W - .05) / 2 - .002].flatMap(z => [Rb(.37, .16, .005, -.005, .585, z, GL2, .01), Rb(.14, .14, .005, -.29, .59, z, GL2, .01)]), // long door glass, a thin B-pillar, short rear quarter
     Rb(.005, .15, W - .16, -.422, .59, 0, GL2, .01),
     ...[.24, -.24].map(z => Rb(.58, .018, .018, -.1, .715, z, DK, .005)), ...[-.36, -.18, 0, .16].map(x => Rb(.018, .014, .48, x, .715, 0, DK, .005)),   // the roof rack: a low flat frame
     ...[[.17, .24], [.17, -.24], [-.37, .24], [-.37, -.24]].map(([x, z]) => Rb(.022, .026, .022, x, .705, z, DK, .005)), Rb(.022, .022, .36, .19, .728, 0, DK, .006),
-    ...wheelsXZ([.3, -.3], W / 2 - .05, .16, .1, '#c9ccd3')];
+    ...wheelsXZ([.3, -.3], W / 2 - .05, .16, .1, '#d2c6b9')];
 });
-kind('ev', 'Xe điện mini', 'ô tô', .45, .72, () => [Rb(.82, .32, .58, 0, .3, 0, '#2fb874', .12), Rb(.5, .22, .54, -.04, .56, 0, P.glass, .08), Rb(.46, .04, .52, -.05, .69, 0, P.white, .03), ...[.18, -.18].map(z => Ball(.05, .04, .03, .41, .36, z, '#fff6c8')), ...wheelsXZ([.27, -.27], .27, .12, .08, P.white)]);
-kind('police', 'Xe cảnh sát', 'ô tô', .65, .85, () => [...CAR.sedan('#ffffff'), Rb(1.24, .08, .66, 0, .3, 0, '#2c4a8a', .02), Rb(.36, .08, .2, -.07, .72, 0, '#e5484d', .04), Rb(.16, .085, .2, -.07, .72, 0, '#2f7bff', .02)]);
+kind('ev', 'Xe điện mini', 'ô tô', .45, .72, () => [Rb(.82, .32, .58, 0, .3, 0, '#739346', .12), Rb(.5, .22, .54, -.04, .56, 0, P.glass, .08), Rb(.46, .04, .52, -.05, .69, 0, P.white, .03), ...[.18, -.18].map(z => Ball(.05, .04, .03, .41, .36, z, '#f6e3b5')), ...wheelsXZ([.27, -.27], .27, .12, .08, P.white)]);
+kind('police', 'Xe cảnh sát', 'ô tô', .65, .85, () => [...CAR.sedan('#f8f1e2'), Rb(1.24, .08, .66, 0, .3, 0, '#3f616c', .02), Rb(.36, .08, .2, -.07, .72, 0, '#e36338', .04), Rb(.16, .085, .2, -.07, .72, 0, '#55aac6', .02)]);
 // the chopper, rebuilt: one frame from the back wheel to a raked front fork, so the wheels actually belong to it
 kind('cruiser', 'Mô tô chopper', 'xe cộ', .4, .65, () => { const fx = .44, hx = .2, hy = .58, fy = .13, L2 = Math.hypot(fx - hx, hy - fy), a = Math.atan2(fx - hx, hy - fy);
-  return [...wheelP(.16, -.34, .16, 0, .1), ...wheelP(.13, fx, .13, 0, .06), Rb(.3, .06, .14, -.34, .33, 0, '#1d1a22', .03), Rb(.28, .13, .17, .03, .47, 0, '#1d1a22', .05), Rb(.26, .06, .2, -.17, .4, 0, '#7a4a2a', .03), Rb(.2, .16, .14, -.02, .27, 0, '#9aa3b2', .03),
-    Cyl(.022, L2, (fx + hx) / 2, (fy + hy) / 2, .055, '#d9d9e0', 6, 0, a), Cyl(.022, L2, (fx + hx) / 2, (fy + hy) / 2, -.055, '#d9d9e0', 6, 0, a), Cyl(.025, .32, .1, .42, 0, '#1d1a22', 6, 0, .9), Cyl(.025, .4, -.15, .24, 0, '#1d1a22', 6, 0, Math.PI / 2),
-    Rb(.03, .03, .46, hx - .02, hy + .05, 0, '#d9d9e0', .01), Ball(.05, .05, .05, hx + .07, hy - .06, 0, '#fff6c8'), Cyl(.03, .5, -.2, .17, .12, '#d9d9e0', 6, 0, Math.PI / 2)]; });
+  return [...wheelP(.16, -.34, .16, 0, .1), ...wheelP(.13, fx, .13, 0, .06), Rb(.3, .06, .14, -.34, .33, 0, '#3b2416', .03), Rb(.28, .13, .17, .03, .47, 0, '#3b2416', .05), Rb(.26, .06, .2, -.17, .4, 0, '#714b29', .03), Rb(.2, .16, .14, -.02, .27, 0, '#9ea7ab', .03),
+    Cyl(.022, L2, (fx + hx) / 2, (fy + hy) / 2, .055, '#dcd2c8', 6, 0, a), Cyl(.022, L2, (fx + hx) / 2, (fy + hy) / 2, -.055, '#dcd2c8', 6, 0, a), Cyl(.025, .32, .1, .42, 0, '#3b2416', 6, 0, .9), Cyl(.025, .4, -.15, .24, 0, '#3b2416', 6, 0, Math.PI / 2),
+    Rb(.03, .03, .46, hx - .02, hy + .05, 0, '#dcd2c8', .01), Ball(.05, .05, .05, hx + .07, hy - .06, 0, '#f6e3b5'), Cyl(.03, .5, -.2, .17, .12, '#dcd2c8', 6, 0, Math.PI / 2)]; });
 // riders: anything with two (or three) wheels that is moving on the street has someone on it, helmet on
-const riderKit = (sx, sy, hx, hy, shirt, helmet, lean = 0, skin = P.skin, pants = '#3a4a6a') => {
+const riderKit = (sx, sy, hx, hy, shirt, helmet, lean = 0, skin = P.skin, pants = '#425358') => {
   const o = [], sh = [sx + .03 + lean * .1, sy + .28];
   for (const z of [.075, -.075]) o.push(Rb(.2, .07, .075, sx + .09, sy + .04, z, pants, .02), Rb(.07, .2, .07, sx + .19, sy - .06, z * 1.1, pants, .02), Rb(.1, .04, .07, sx + .22, sy - .17, z * 1.1, P.tire, .01));
-  o.push(Rb(.13, .24, .19, sx + .02 + lean * .06, sy + .17, 0, shirt, .05, 0, 0, -lean), Ball(.065, .07, .065, sh[0] + .02 + lean * .06, sy + .38, 0, skin), Ball(.078, .062, .078, sh[0] + .01 + lean * .06, sy + .415, 0, helmet), Rb(.03, .04, .1, sh[0] + .08 + lean * .06, sy + .39, 0, '#2b2438', .01));
+  o.push(Rb(.13, .24, .19, sx + .02 + lean * .06, sy + .17, 0, shirt, .05, 0, 0, -lean), Ball(.065, .07, .065, sh[0] + .02 + lean * .06, sy + .38, 0, skin), Ball(.078, .062, .078, sh[0] + .01 + lean * .06, sy + .415, 0, helmet), Rb(.03, .04, .1, sh[0] + .08 + lean * .06, sy + .39, 0, '#3b2316', .01));
   for (const z of [.1, -.1]) { const dx = hx - sh[0], dy = hy - sh[1], L = Math.hypot(dx, dy); o.push(Rb(L, .05, .05, sh[0] + dx / 2, sh[1] + dy / 2, z, shirt, .02, 0, 0, Math.atan2(dy, dx))); }
   return o;
 };
-kind('scooterR', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#e5484d')(), ...riderKit(-.08, .33, .21, .43, '#2f7bff', P.white)]);
-kind('scooterR2', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#2fb874')(), ...riderKit(-.08, .33, .21, .43, '#ffc531', '#e5484d', 0, P.skin2)]);
+kind('scooterR', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#e36338')(), ...riderKit(-.08, .33, .21, .43, '#55aac6', P.white)]);
+kind('scooterR2', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#739346')(), ...riderKit(-.08, .33, .21, .43, '#e6b237', '#e36338', 0, P.skin2)]);
 kind('scooterMR', 'Xe máy giao hàng MoMo', 'xe cộ', .3, .85, () => [...KINDS.scooterM._parts(), ...riderKit(-.04, .33, .21, .43, P.pink, P.pink)]);
-kind('pklR', 'Mô tô phân khối lớn', 'xe cộ', .34, .85, () => [...KINDS.pkl._parts(), ...riderKit(-.2, .48, .17, .56, '#1d1a22', '#e5484d', .45, P.skin, '#1d1a22')]);
-kind('cruiserR', 'Mô tô chopper', 'xe cộ', .4, .9, () => [...KINDS.cruiser._parts(), ...riderKit(-.2, .43, .16, .64, '#7a4a2a', '#1d1a22', -.1, P.skin2, '#3a4a6a')]);
+kind('pklR', 'Mô tô phân khối lớn', 'xe cộ', .34, .85, () => [...KINDS.pkl._parts(), ...riderKit(-.2, .48, .17, .56, '#3b2416', '#e36338', .45, P.skin, '#3b2416')]);
+kind('cruiserR', 'Mô tô chopper', 'xe cộ', .4, .9, () => [...KINDS.cruiser._parts(), ...riderKit(-.2, .43, .16, .64, '#714b29', '#3b2416', -.1, P.skin2, '#425358')]);
 // the cyclo driver pedals: sits on the saddle behind the passenger, feet on the pedals by the back wheel, hands on the bar
 const seg = (x1, y1, x2, y2, z, w, c) => { const dx = x2 - x1, dy = y2 - y1; return Rb(Math.hypot(dx, dy) + w * .6, w, w, (x1 + x2) / 2, (y1 + y2) / 2, z, c, w * .3, 0, 0, Math.atan2(dy, dx)); };
-kind('cycloR', 'Xích lô', 'xe cộ', .45, 1.25, () => { const sx = -.38, sy = .74, pants = '#3a4a6a', shirt = '#f4f1ea';
+kind('cycloR', 'Xích lô', 'xe cộ', .45, 1.25, () => { const sx = -.38, sy = .74, pants = '#425358', shirt = '#ede9de';
   const o = [...KINDS.cyclo._parts(), seg(-.38, .7, -.4, .17, 0, .04, P.ink), seg(-.4, .17, -.1, .38, 0, .035, P.ink), Rb(.04, .04, .52, -.04, .76, 0, P.ink, .01), Cyl(.05, .05, -.4, .17, .1, P.ink, 8, Math.PI / 2), Cyl(.05, .05, -.4, .17, -.1, P.ink, 8, Math.PI / 2)];
   [[.08, -.3, .27, -.42, .1], [-.08, -.22, .4, -.48, .24]].forEach(([z, kx, ky, fx, fy]) => o.push(seg(sx, sy, kx, ky + .2, z, .075, pants), seg(kx, ky + .2, fx, fy, z, .07, pants), Rb(.1, .04, .07, fx + .03, fy - .02, z, P.tire, .01)));
-  o.push(Rb(.14, .26, .2, sx + .05, sy + .17, 0, shirt, .05, 0, 0, -.35), Ball(.065, .07, .065, sx + .14, sy + .39, 0, P.skin2), part(new THREE.ConeGeometry(1, 1, 8), '#c9a15a', [sx + .14, sy + .45, 0], [0, 0, 0], [.13, .08, .13]));
+  o.push(Rb(.14, .26, .2, sx + .05, sy + .17, 0, shirt, .05, 0, 0, -.35), Ball(.065, .07, .065, sx + .14, sy + .39, 0, P.skin2), part(new THREE.ConeGeometry(1, 1, 8), '#c28550', [sx + .14, sy + .45, 0], [0, 0, 0], [.13, .08, .13]));
   for (const z of [.1, -.1]) o.push(seg(sx + .1, sy + .27, -.06, .76, z, .05, shirt));
   return o; });
 // giant MoMo things: as big as the Primary tower, set in the middle ring
 kind('walletM', 'Ví MoMo khổng lồ', 'MoMo khổng lồ', 2.3, 5.2, () => { const o = [Rb(5, .3, 3.2, 0, .15, 0, P.podium, .3)];
-  o.push(Rb(4.2, 3.6, 1.1, 0, 2.1, -.2, P.pink, .45), Rb(4.24, .12, 1.14, 0, 2.1, -.2, '#d93a7d', .05));            // the wallet, standing up, with its seam
-  o.push(Rb(2.8, 1.6, .12, -.3, 4.15, -.3, P.white, .12), Rb(2.8, .3, .13, -.3, 4.5, -.3, P.pink, .04), Rb(.6, .4, .14, -1.2, 3.95, -.3, '#ffc531', .08)); // a card sticking out
-  o.push(Rb(1.5, 1.2, .2, 1.1, 2.6, .45, '#ffd0e3', .3), Cyl(.18, .14, 1.7, 2.6, .55, '#ffc531', 14, Math.PI / 2));     // the clasp
+  o.push(Rb(4.2, 3.6, 1.1, 0, 2.1, -.2, P.pink, .45), Rb(4.24, .12, 1.14, 0, 2.1, -.2, '#7e2c0f', .05));            // the wallet, standing up, with its seam
+  o.push(Rb(2.8, 1.6, .12, -.3, 4.15, -.3, P.white, .12), Rb(2.8, .3, .13, -.3, 4.5, -.3, P.pink, .04), Rb(.6, .4, .14, -1.2, 3.95, -.3, '#e6b237', .08)); // a card sticking out
+  o.push(Rb(1.5, 1.2, .2, 1.1, 2.6, .45, '#f4dbd7', .3), Cyl(.18, .14, 1.7, 2.6, .55, '#e6b237', 14, Math.PI / 2));     // the clasp
   o.push(Rb(1.5, 1.5, .1, -.85, 1.8, .38, P.white, .3));                                                               // the MoMo badge: a white tile
   [[-1.15, 2.05], [-.55, 2.05], [-1.15, 1.5], [-.55, 1.5]].forEach(([x, y]) => o.push(Rb(.42, .42, .1, x, y, .42, P.momo, .12)));
-  [[1.9, .9], [-1.9, 1.1], [1.3, -1.2], [-1.4, -1.1], [2.1, -.3]].forEach(([x, z], k) => o.push(Cyl(.42, .14, x, .37 + (k % 2) * .14, z, '#ffc531', 14), Cyl(.3, .15, x, .38 + (k % 2) * .14, z, '#ffb000', 14)));
+  [[1.9, .9], [-1.9, 1.1], [1.3, -1.2], [-1.4, -1.1], [2.1, -.3]].forEach(([x, z], k) => o.push(Cyl(.42, .14, x, .37 + (k % 2) * .14, z, '#e6b237', 14), Cyl(.3, .15, x, .38 + (k % 2) * .14, z, '#d59d1a', 14)));
   return o; });
 // the piggy bank, kept simple like a real one: a round body, big soft ears, dot eyes, a flat snout, four stubby legs
 const PIGSPH = new THREE.SphereGeometry(1, 28, 20), PIGEAR = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () => { const pk = '#ff9ec4', pkD = '#f58ab5', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
+kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () => { const pk = '#f2a497', pkD = '#ee9284', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
   o.push(part(PIGSPH, pk, [0, 2.6, 0], [0, 0, 0], [2.5, 2.25, 2.3]));                                                        // body
   [[-1.1, -1.05], [-1.1, 1.05], [1.1, -1.05], [1.1, 1.05]].forEach(([x, z]) => o.push(Cyl(.46, .75, x, .66, z, pkD, 16, 0, 0, .5)));  // stubby legs
-  [1, -1].forEach(sd => o.push(part(PIGEAR, pk, [.85, 4.25, sd * 1.2], [sd * -.4, 0, -.45], [.62, 1.0, .38]), part(PIGEAR, '#ffb8d4', [.95, 4.2, sd * 1.2], [sd * -.4, 0, -.45], [.48, .8, .3])));  // big soft ears, tipped forward                    // big soft ears
+  [1, -1].forEach(sd => o.push(part(PIGEAR, pk, [.85, 4.25, sd * 1.2], [sd * -.4, 0, -.45], [.62, 1.0, .38]), part(PIGEAR, '#f4b4aa', [.95, 4.2, sd * 1.2], [sd * -.4, 0, -.45], [.48, .8, .3])));  // big soft ears, tipped forward                    // big soft ears
   o.push(Cyl(.85, .32, 2.42, 2.3, 0, pkD, 22, 0, Math.PI / 2), Cyl(.78, .34, 2.44, 2.3, 0, pk, 22, 0, Math.PI / 2));                   // flat round snout
   [.3, -.3].forEach(z => o.push(Cyl(.15, .14, 2.64, 2.32, z, pkD, 12, 0, Math.PI / 2)));                                              // nostrils, little bumps
-  [.95, -.95].forEach(z => o.push(part(PIGSPH, '#1d1a22', [2.02, 3.25, z], [0, 0, 0], [.15, .17, .15])));                             // dot eyes
+  [.95, -.95].forEach(z => o.push(part(PIGSPH, '#3b2416', [2.02, 3.25, z], [0, 0, 0], [.15, .17, .15])));                             // dot eyes
   // coin slot set into the top of the body: a soft rim, a dark slit, and a coin half-way in
-  o.push(part(PIGSPH, pkD, [-.3, 4.78, 0], [0, 0, 0], [.72, .1, .26]), Rb(1.0, .1, .13, -.3, 4.8, 0, '#5a1a3a', .04),
-    Cyl(.56, .12, -.3, 4.98, 0, '#ffc531', 20, Math.PI / 2), Cyl(.42, .13, -.3, 4.98, 0, '#ffb000', 20, Math.PI / 2));
+  o.push(part(PIGSPH, pkD, [-.3, 4.78, 0], [0, 0, 0], [.72, .1, .26]), Rb(1.0, .1, .13, -.3, 4.8, 0, '#52231b', .04),
+    Cyl(.56, .12, -.3, 4.98, 0, '#e6b237', 20, Math.PI / 2), Cyl(.42, .13, -.3, 4.98, 0, '#d59d1a', 20, Math.PI / 2));
   { const tor = new THREE.TorusGeometry(.26, .085, 8, 16, Math.PI * 1.6); o.push(part(tor, pkD, [-2.62, 2.95, 0], [0, 0, 1.2], [1, 1, 1])); tor.dispose(); } // a little curly tail on its back
   // the MoMo logo on both flanks: a magenta tile that follows the curve of the body, "mo / mo" in white strokes on top
   const A = 2.5 * 1.012, Bv = 2.25 * 1.012, C = 2.3 * 1.012, Y0 = 2.6, cx = -.35, cy = 2.78;
@@ -459,14 +459,14 @@ kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () =
 // keep one: swallowed, it comes out the other side of the ball (twice; the third time it stays). Last in the list, so the
 // numbers the multiplayer server gives the other kinds stay the same
 { const Tor = (R, t, arc, x, y, z, c, rz = 0) => { const g = new THREE.TorusGeometry(R, t, 6, LITE ? 8 : 12, arc); const p = part(g, c, [x, y, z], [0, 0, rz], [1, 1, 1]); g.dispose(); return p; };
-  const glass = '#8fe0e6', deep = '#3fb8c4';
+  const glass = '#9bcfcd', deep = '#569d9b';
   kind('klein', 'Lọ của Klein', 'hội meme', .15, .5, () => [Sp(.12, .13, .12, 0, .13, 0, glass), Cyl(.055, .025, 0, .014, 0, deep, 10),
     Cyl(.03, .09, 0, .275, 0, glass, 10, 0, 0, .08), Cyl(.03, .1, 0, .37, 0, glass, 8), Tor(.07, .027, Math.PI, -.07, .42, 0, glass), Cyl(.027, .22, -.14, .31, 0, glass, 8),
     Tor(.045, .027, Math.PI / 2, -.095, .2, 0, glass, Math.PI), Ball(.03, .03, .03, -.098, .158, 0, deep),
-    Ball(.022, .05, .014, .085, .15, .07, '#ffffff'), Ball(.01, .03, .008, .022, .37, .02, '#ffffff'), Rb(.006, .05, .07, .122, .11, 0, '#ff7aa8', .004)]); }
+    Ball(.022, .05, .014, .085, .15, .07, '#f8f1e2'), Ball(.01, .03, .008, .022, .37, .02, '#f8f1e2'), Rb(.006, .05, .07, .122, .11, 0, '#ef8d7e', .004)]); }
 // the Ship of Theseus: a little wooden ship afloat on a pond, its planks old and new (is it still the same ship?). Swallowed, it is
 // built again where it stood, out of new planks
-{ const old = '#7a5232', mid = '#a8743f', nu = '#e0b77a', sail = '#fff6e6';
+{ const old = '#714f31', mid = '#9b693e', nu = '#dca778', sail = '#f4e5d7';
   kind('theseus', 'Con tàu của Theseus', 'hội meme', .42, .78, () => [Rb(.8, .07, .26, 0, .115, 0, old, .02), Rb(.86, .07, .3, 0, .185, 0, nu, .02), Rb(.9, .07, .33, 0, .255, 0, mid, .02),
     Rb(.32, .072, .333, -.2, .255, 0, nu, .02), Rb(.24, .072, .303, .24, .185, 0, old, .02),
     Cyl(.03, .26, .47, .36, 0, mid, 6, 0, -.5), Ball(.045, .045, .045, .53, .48, 0, nu), Cyl(.03, .2, -.47, .34, 0, old, 6, 0, .6),
@@ -478,7 +478,7 @@ kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () =
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3, a, a + 1, a + 2, a + 1, a + 3, a + 2); }   // (both faces, so it shows from any side)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; };
   const S = (u0, u1, c) => { const g = strip(u0, u1), p = part(g, c, [0, 0, 0], [0, 0, 0], [1, 1, 1]); g.dispose(); return p; };
-  kind('mobius', 'Dải Möbius', 'hội meme', .24, .64, () => [Cyl(.16, .08, 0, .04, 0, '#c9ccd6', 10), Cyl(.11, .03, 0, .095, 0, '#9aa0ab', 10), Cyl(.02, .12, 0, .16, 0, '#9aa0ab', 6),
+  kind('mobius', 'Dải Möbius', 'hội meme', .24, .64, () => [Cyl(.16, .08, 0, .04, 0, '#c2c8ca', 10), Cyl(.11, .03, 0, .095, 0, '#b5a08b', 10), Cyl(.02, .12, 0, .16, 0, '#b5a08b', 6),
     S(0, Math.PI, P.pink), S(Math.PI, Math.PI * 2, P.yellow)]); }
 KINDS.walletM.landmark = KINDS.pigM.landmark = true;
 KINDS.primary.landmark = KINDS.momo.landmark = true;
@@ -529,7 +529,7 @@ function settleFloaters(dt) {
   }
 }
 /* --- building the city for one game --- */
-const ZONE_FILL = {start: '#8cc457', down: '#d3c9b6', market: '#e6d0a4', houses: '#9ac667', park: '#85c152', campus: '#b9d797', yard: '#90c65f', edge: '#80b652', momo: '#e6dac8'};
+const ZONE_FILL = {start: '#b1b456', down: '#ccbcad', market: '#e1bb9a', houses: '#b4b764', park: '#aeb152', campus: '#cccd97', yard: '#b3b65d', edge: '#a2a454', momo: '#decab9'};
 // pre: a city planned elsewhere (the multiplayer server sends one); without it a new one is planned here
 function buildCity(pre) {
   floaters.clear();
@@ -578,9 +578,9 @@ function makeGround(lay) {
     const x = cellX(c), z = cellX(r); parts.push(rsq(x, z, w, rad, y, col));
     D4.forEach(([a, b]) => { if (!isR(r + a, c + b)) return; parts.push(flat(x + b * S / 4, z + a * S / 4, b ? S / 2 : w, a ? S / 2 : w, y, col)); });
   };
-  for (let i = 0; i < NC * NC; i++) if (road[i]) { const r = i / NC | 0, c = i % NC; shape(r, c, KBW, .7, Y1, '#bdb6a6'); shape(r, c, SWW, .62, Y2, '#e0dbcd'); shape(r, c, ASW, .06, Y3, '#6f7585'); }
+  for (let i = 0; i < NC * NC; i++) if (road[i]) { const r = i / NC | 0, c = i % NC; shape(r, c, KBW, .7, Y1, '#b9b2a2'); shape(r, c, SWW, .62, Y2, '#d7d0c0'); shape(r, c, ASW, .06, Y3, '#997d62'); }
   // kerb stones: a low raised strip all along the edge of the tarmac (each arm's two sides, and each side with no arm)
-  const KH = .14, KW = .16, kerb = (x, z, w, d) => parts.push(part(PRIM.box, '#d9d3c4', [x, KH / 2, z], [0, 0, 0], [w, KH, d]));
+  const KH = .14, KW = .16, kerb = (x, z, w, d) => parts.push(part(PRIM.box, '#d1cab9', [x, KH / 2, z], [0, 0, 0], [w, KH, d]));
   for (let i = 0; i < NC * NC; i++) {
     if (!road[i]) continue;
     const r = i / NC | 0, c = i % NC, x = cellX(c), z = cellX(r), A = ASW / 2, E = S / 2, inBlockCorner = (a, b) => isR(r + a, c) && isR(r, c + b) && isR(r + a, c + b);
@@ -591,7 +591,7 @@ function makeGround(lay) {
     });
   }
   // roundabout islands where a 2x2 of street meets
-  blocks.forEach(([r, c]) => { const x = cellX(c) + S / 2, z = cellX(r) + S / 2; parts.push(rsq(x, z, 1.7, .5, Y4, '#bdb6a6'), rsq(x, z, 1.55, .45, Y4 + .01, '#e0dbcd'), rsq(x, z, 1.2, .35, Y5, '#79b63c')); });
+  blocks.forEach(([r, c]) => { const x = cellX(c) + S / 2, z = cellX(r) + S / 2; parts.push(rsq(x, z, 1.7, .5, Y4, '#b9b2a2'), rsq(x, z, 1.55, .45, Y4 + .01, '#d7d0c0'), rsq(x, z, 1.2, .35, Y5, '#9da044')); });
   // markings, MoMo City style: dashed centre lines on plain streets; one zebra crossing on each arm leaving a junction
   // (two junctions side by side share a single crossing on the edge between them); round a 2x2 roundabout, a dashed
   // lane ring about its island, and crossings on the roads leading out of it
@@ -599,13 +599,13 @@ function makeGround(lay) {
   blocks.forEach(([br, bc], k) => { for (const [dr, dc] of [[0, 0], [0, 1], [1, 0], [1, 1]]) blockOf[cid(br + dr, bc + dc)] = k; });
   const deg = i => { const r = i / NC | 0, c = i % NC; return D4.filter(([a, b]) => isR(r + a, c + b)).length; };
   const isJ = i => blockOf[i] >= 0 || deg(i) >= 3;
-  const zebra = (x, z, a, b, at) => { for (let q = 0; q < 5; q++) { const o = -1 + q * .5; parts.push(flat(x + (b ? b * at : o), z + (a ? a * at : o), b ? .5 : .24, a ? .5 : .24, Y4, '#ffffff')); } };
+  const zebra = (x, z, a, b, at) => { for (let q = 0; q < 5; q++) { const o = -1 + q * .5; parts.push(flat(x + (b ? b * at : o), z + (a ? a * at : o), b ? .5 : .24, a ? .5 : .24, Y4, '#f8f1e2')); } };
   for (let i = 0; i < NC * NC; i++) {
     if (!road[i]) continue;
     const r = i / NC | 0, c = i % NC, x = cellX(c), z = cellX(r);
     D4.forEach(([a, b]) => {
       if (!isR(r + a, c + b)) return; const j = cid(r + a, c + b);
-      if (!isJ(i)) { for (const t of [.55, 1.55]) parts.push(flat(x + b * t, z + a * t, b ? .6 : .12, a ? .6 : .12, Y4, '#ffffff')); return; }   // a plain street: centre dashes
+      if (!isJ(i)) { for (const t of [.55, 1.55]) parts.push(flat(x + b * t, z + a * t, b ? .6 : .12, a ? .6 : .12, Y4, '#f8f1e2')); return; }   // a plain street: centre dashes
       if (!isJ(j)) zebra(x, z, a, b, 1.65);                                                    // leaving the junction onto a plain street
       else if (blockOf[i] >= 0 && blockOf[i] === blockOf[j]) return;                           // inside a roundabout: the ring below
       else if (i < j) zebra(x, z, a, b, 2);                                                    // junction next to junction: one crossing, on the shared edge
@@ -615,7 +615,7 @@ function makeGround(lay) {
   // each side, and the lane line round the island as L-shaped corners. Measured so nothing touches:
   // island kerb to 0.85, lane line on the street centres at 2, tarmac edge at 3.3
   blocks.forEach(([r, c]) => {
-    const cx = cellX(c) + S / 2, cz = cellX(r) + S / 2, h = S / 2, W = '#ffffff';
+    const cx = cellX(c) + S / 2, cz = cellX(r) + S / 2, h = S / 2, W = '#f8f1e2';
     for (const s2 of [-1, 1]) {
       for (let k = 0; k < 8; k++) { const t = s2 * (1.08 + k * .3);                                     // the four crossings: island -> pavement
         parts.push(flat(cx, cz + t, .44, .13, Y4, W), flat(cx + t, cz, .13, .44, Y4, W)); }
@@ -628,13 +628,13 @@ function makeGround(lay) {
     }
   });
   // ponds, and the plazas round MoMo and Primary
-  (city.ponds || []).forEach(([x, z]) => parts.push(disc(x, z, 1.55, 1.25, Y1, '#c8c2b4', .3), disc(x, z, 1.4, 1.1, Y2, '#5fa8d0', .3), disc(x, z, 1.2, .9, Y3, '#7cc3e8', .3)));
-  const mc = cellX(lay.M0) + S / 2; parts.push(disc(mc, mc, 3.9, 3.9, Y1, '#ffffff'), disc(mc, mc, 3.7, 3.7, Y2, '#ffd0e3'));
-  (city.plazas || []).forEach(cells => { const i = cells[0], x = cellX(i % NC) + S / 2, z = cellX(i / NC | 0) + S / 2; parts.push(rsq(x, z, 7.4, 1.2, Y1, '#f3e9da'), rsq(x, z, 6, 1, Y2, '#ffe3ef')); });
+  (city.ponds || []).forEach(([x, z]) => parts.push(disc(x, z, 1.55, 1.25, Y1, '#c2bcad', .3), disc(x, z, 1.4, 1.1, Y2, '#709ead', .3), disc(x, z, 1.2, .9, Y3, '#92bcca', .3)));
+  const mc = cellX(lay.M0) + S / 2; parts.push(disc(mc, mc, 3.9, 3.9, Y1, '#f8f1e2'), disc(mc, mc, 3.7, 3.7, Y2, '#f4dbd7'));
+  (city.plazas || []).forEach(cells => { const i = cells[0], x = cellX(i % NC) + S / 2, z = cellX(i / NC | 0) + S / 2; parts.push(rsq(x, z, 7.4, 1.2, Y1, '#f2e5d9'), rsq(x, z, 6, 1, Y2, '#f4dbd7')); });
   const ground = new THREE.Mesh(merge(parts), LITE ? MAT : GROUND_MAT); ground.receiveShadow = !LITE;
   // the city stands on a thick slab of earth, like a diorama on a table
   const slab = new THREE.Mesh(rboxGeo(L + .8, 2.4, L + .8, 1.2).clone(), MAT);
-  { const g = slab.geometry, pos = g.attributes.position, nor = (g.computeVertexNormals(), g.attributes.normal), col = new Float32Array(pos.count * 3), cT = lin('#7cb455'), cS = lin('#a07a56'), cG = lin('#6aa346');
+  { const g = slab.geometry, pos = g.attributes.position, nor = (g.computeVertexNormals(), g.attributes.normal), col = new Float32Array(pos.count * 3), cT = lin('#a1a356'), cS = lin('#957153'), cG = lin('#8e904b');
     for (let k = 0; k < pos.count; k++) { const y = pos.getY(k), cc = nor.getY(k) > .55 ? cT : y > .9 ? cG : cS; col[k * 3] = cc.r; col[k * 3 + 1] = cc.g; col[k * 3 + 2] = cc.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
   slab.position.y = -1.2; slab.receiveShadow = !LITE;
@@ -669,12 +669,12 @@ function makeScenery() {
   const face = (ax, az, bx, bz, cx, cz, ha, hb, hc) => {
     const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3, L0 = landAt(mx, mz), h = (ha + hb + hc) / 3, steep = Math.max(ha, hb, hc) - Math.min(ha, hb, hc);
     const [wN, wS, wE, wW] = L0.w, r = Math.random();
-    if (h < -.6) c.set('#5fa8d0');
-    else if (wE > .4 && L0.lk < 1.3 && h < 1) c.set(r < .5 ? '#f1e3c4' : '#eadbb8');                // sandy shore
-    else if (h > 22 + L0.n * 4) c.set('#ffffff');                                                 // snow
-    else if (wW > .55 && h > .5 && h < 15) c.set(steep > 1.2 ? '#7fb352' : Math.round(h / 1.6) % 2 ? '#c8e47c' : '#8fd05e'); // rice terraces: ripe and young rice in steps
-    else if (h > 12 || steep > 4) c.set(r < .5 ? '#a49a90' : '#958b80');                          // rock
-    else c.set(r < .33 ? '#86bd5c' : r < .66 ? '#7cb455' : '#90c464');
+    if (h < -.6) c.set('#709ead');
+    else if (wE > .4 && L0.lk < 1.3 && h < 1) c.set(r < .5 ? '#ebdab2' : '#e4d2aa');                // sandy shore
+    else if (h > 22 + L0.n * 4) c.set('#f8f1e2');                                                 // snow
+    else if (wW > .55 && h > .5 && h < 15) c.set(steep > 1.2 ? '#9ea154' : Math.round(h / 1.6) % 2 ? '#d5d881' : '#bcc05c'); // rice terraces: ripe and young rice in steps
+    else if (h > 12 || steep > 4) c.set(r < .5 ? '#af9982' : '#a58c72');                          // rock
+    else c.set(r < .33 ? '#abae5a' : r < .66 ? '#a1a356' : '#b2b562');
     c.convertSRGBToLinear(); pos.push(ax, ha, az, bx, hb, bz, cx, hc, cz);
     for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b);
   };
@@ -687,14 +687,14 @@ function makeScenery() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
   { const terr = new THREE.Mesh(g, LITE ? MAT : GROUND_MAT); terr.receiveShadow = !LITE; grp.add(terr); TERR = terr; }
   // the lake's surface and a far ground plane under everything
-  const water = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({color: lin('#7cc3e8')}));
+  const water = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({color: lin('#92bcca')}));
   water.rotation.x = -Math.PI / 2; water.scale.set(LAKE.a * 1.5, LAKE.b * 1.5, 1); water.position.set(LAKE.x, -.35, 0); grp.add(water);
-  const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({color: lin('#7cb455')}));
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({color: lin('#a1a356')}));
   far.rotation.x = -Math.PI / 2; far.position.y = -2; grp.add(far);
   // trees, bushes and rocks on the land, merged into one mesh
   const parts = [], place = (geo, x, y, z, sc, ry) => { const p = geo.clone(); _m4.compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s3.set(sc, sc, sc)); p.applyMatrix4(_m4); Object.keys(p.attributes).forEach(k => { if (k !== 'position' && k !== 'color') p.deleteAttribute(k); }); parts.push(p); };
-  const rock = merge([Sp(1, .7, 1.1, 0, .3, 0, '#a49a90', true), Sp(.6, .5, .6, .8, .2, .3, '#958b80', true)]);
-  const boat = merge([Bx(1.6, .3, .6, 0, .15, 0, '#c98b5a'), Bx(.08, 1.2, .08, 0, .8, 0, '#9a6a44'), Bx(.05, .9, .7, .1, .85, 0, '#ffffff', 0, 0, .1)]);
+  const rock = merge([Sp(1, .7, 1.1, 0, .3, 0, '#af9982', true), Sp(.6, .5, .6, .8, .2, .3, '#a58c72', true)]);
+  const boat = merge([Bx(1.6, .3, .6, 0, .15, 0, '#c28550'), Bx(.08, 1.2, .08, 0, .8, 0, '#8f6642'), Bx(.05, .9, .7, .1, .85, 0, '#f8f1e2', 0, 0, .1)]);
   let placed = 0, tries = 0; const want = LITE ? 110 : 520;
   while (placed < want && tries++ < want * 8) {
     // most trees close to town, where you actually see them
@@ -737,7 +737,7 @@ function makeScenery() {
       const a2 = a + (Rn() - .5) * .18, r2 = r * (.6 + Rn() * .07); Q.push(V(Math.cos(a2) * r2, .44 + Rn() * .06, Math.sin(a2) * r2));
       const a3 = a2 + (Rn() - .5) * .15, r3 = r * (.27 + Rn() * .05); T.push(V(Math.cos(a3) * r3, .8 + Rn() * .05, Math.sin(a3) * r3));
     }
-    const A = V((Rn() - .5) * .06, 1, (Rn() - .5) * .06), cR = lin(rockC), cS = lin('#ffffff');
+    const A = V((Rn() - .5) * .06, 1, (Rn() - .5) * .06), cR = lin(rockC), cS = lin('#f8f1e2');
     const tri = (cc, a, b, c3) => { const nn = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c3, a)), m = V((a.x + b.x + c3.x) / 3, 0, (a.z + b.z + c3.z) / 3); (nn.dot(m) < 0 ? [a, c3, b] : [a, b, c3]).forEach(v => { pos2.push(v.x, v.y, v.z); cols.push(cc.r, cc.g, cc.b); }); };
     for (let k = 0; k < seg; k++) {
       const k2 = (k + 1) % seg; tri(cR, Pp[k], Pp[k2], Q[k2]); tri(cR, Pp[k], Q[k2], Q[k]);
@@ -748,7 +748,7 @@ function makeScenery() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos2, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     _m4.compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, rot), _s3.set(Rr, Hh, Rr)); g.applyMatrix4(_m4); parts.push(g);
   };
-  const ROCK = ['#8a94a8', '#949eb1', '#808b9f', '#9099ab'];
+  const ROCK = ['#889498', '#9aa5a9', '#7f8b8f', '#8d989b'];
   // [x, z, radius, height, rock colour, snow]: a staggered range in the north, peaks behind the lake, a few on the far sides
   const MOUNTS = [[-70, -IN - 30, 17, 26, 0, 0], [-34, -IN - 52, 26, 44, 2, 1], [-4, -IN - 26, 15, 22, 1, 0], [30, -IN - 46, 24, 40, 3, 1], [64, -IN - 28, 16, 25, 0, 0], [100, -IN - 50, 22, 34, 2, 1], [-104, -IN - 44, 20, 30, 1, 1],
     [IN + 66, -36, 17, 26, 0, 0], [IN + 78, 14, 22, 36, 2, 1], [IN + 60, 56, 14, 20, 3, 0], [-IN - 46, 72, 15, 22, 3, 0], [-IN - 64, -24, 18, 28, 0, 1], [40, IN + 70, 16, 22, 1, 0]];
@@ -769,7 +769,7 @@ scene.add(makeScenery());
 
 /* ---------------- rolling balls: the player and the rival Caches share one model ---------------- */
 const UPV = new THREE.Vector3(0, 1, 0), BALLGEO = new THREE.IcosahedronGeometry(1, 2);
-const RIVALS = [['Cache Xanh', '#32beff', '#1f97cf'], ['Cache Vàng', '#ffb52e', '#e0921a'], ['Cache Tím', '#8f7cf5', '#6a58d6'], ['Cache Lá', '#2fb874', '#1f8f57']];
+const RIVALS = [['Cache Xanh', '#52cdc9', '#429d9a'], ['Cache Vàng', '#e68835', '#ce701d'], ['Cache Tím', '#93c3d4', '#6c9fb0'], ['Cache Lá', '#739346', '#577132']];
 // each rival keeps to a size band relative to you, all game long: two are usually prey, one is about your size,
 // one is the bully. They still grow by eating, but no faster than their band, and when food runs out they are
 // topped up slowly towards it, so late in the game there is always something to hunt and something to dodge
@@ -782,10 +782,10 @@ const relOf = rv => { const q = rv.r / B.r; if (MP.on) return q <= 1 / SWALLOW_Q
 function makeBall(color, dark) {
   const ballG = new THREE.Group(), rollG = new THREE.Group(); ballG.add(rollG); world.add(ballG);
   // a faceted sphere with a few white "data dots" so the rolling reads even before anything sticks
-  const dots = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => Sp(.2, .2, .2, x * .9, y * .9, z * .9, '#ffffff', true));
-  const mat = stdMat({vertexColors: true, emissive: new THREE.Color('#000000')});
+  const dots = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => Sp(.2, .2, .2, x * .9, y * .9, z * .9, '#f8f1e2', true));
+  const mat = stdMat({vertexColors: true, emissive: new THREE.Color('#25160e')});
   const core = new THREE.Mesh(merge([part(BALLGEO, color, [0, 0, 0], [0, 0, 0], [1, 1, 1]), ...dots]), mat); core.castShadow = !LITE; rollG.add(core);
-  const blob = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({color: lin('#2b2438'), transparent: true, opacity: .2, depthWrite: false}));
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({color: lin('#3b2316'), transparent: true, opacity: .2, depthWrite: false}));
   blob.rotation.x = -Math.PI / 2; blob.visible = LITE; world.add(blob); // only without real shadows
   return {ballG, rollG, core, mat, blob, color, dark, x: 0, z: 0, vx: 0, vz: 0, r: R0, rT: R0, items: [], tweens: [], eaten: 0, cats: {}, biggest: null, tier: 0, inv: 0, dash: 0, alive: true};
 }
@@ -942,13 +942,13 @@ function seekDir(dt) {
 }
 const seekVec = () => { if (CTL !== 'tap' || !seek.on) return null; const tx = seek.o ? seek.o.x : seek.x, tz = seek.o ? seek.o.z : seek.z, dx = tx - B.x, dz = tz - B.z, d = Math.hypot(dx, dz); return d > .01 ? [dx / d, dz / d] : null; };
 // the target marker: a pink ring on the ground round the target
-const mark = new THREE.Mesh(new THREE.RingGeometry(.78, 1, 36), new THREE.MeshBasicMaterial({color: lin('#f95396'), transparent: true, opacity: .9, depthWrite: false}));
+const mark = new THREE.Mesh(new THREE.RingGeometry(.78, 1, 36), new THREE.MeshBasicMaterial({color: lin('#b8431a'), transparent: true, opacity: .9, depthWrite: false}));
 mark.rotation.x = -Math.PI / 2; mark.renderOrder = 2; world.add(mark); let markT = 0;
 function updateMark(dt) {
   mark.visible = CTL === 'tap' && seek.on && G.mode === 'play'; if (!mark.visible) return;
   markT += dt; const o = seek.o, r = o ? sizeOf(o) * 1.15 + .25 : .35 + B.r * .25, k = Math.min(1, markT / .15);
   mark.position.set(o ? o.x : seek.x, .14, o ? o.z : seek.z); mark.scale.setScalar(r * (k < 1 ? .4 + .6 * k : 1 + Math.sin(markT * 9) * .06));
-  mark.material.color.copy(o ? lin('#f95396') : lin('#ffffff'));
+  mark.material.color.copy(o ? lin('#b8431a') : lin('#f8f1e2'));
 }
 // aim assist (touch only): bend the heading a little towards the best edible thing just ahead
 function assist(wx, wz) {
@@ -1140,11 +1140,11 @@ function hitWall(axis, sg, vn) {
   const now = performance.now(); if (now - wallT < 250) return; wallT = now;
   const r = B.r, w = 4 + r * 6, h = 1.4 + r * 2.6, g = new THREE.Group(), strong = Math.min(1, vn / (3 + r));
   const mat = c => new THREE.MeshBasicMaterial({color: lin(c), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide});
-  const panel = new THREE.Mesh(WALL_GEO, mat('#f95396')); panel.scale.set(w, h, 1); panel.position.y = h / 2; g.add(panel);
+  const panel = new THREE.Mesh(WALL_GEO, mat('#b8431a')); panel.scale.set(w, h, 1); panel.position.y = h / 2; g.add(panel);
   const lines = [];
-  for (let k = 1; k <= 3; k++) { const l = new THREE.Mesh(WALL_GEO, mat('#ffffff')); l.scale.set(w, .05 + r * .02, 1); l.position.set(0, h * k / 4, .01); g.add(l); lines.push(l); }
-  for (let k = -2; k <= 2; k++) { const l = new THREE.Mesh(WALL_GEO, mat('#ffffff')); l.scale.set(.05 + r * .02, h, 1); l.position.set(k * w / 5, h / 2, .01); g.add(l); lines.push(l); }
-  const rip = new THREE.Mesh(RIP_GEO, mat('#ffffff')); rip.position.set(0, r, .02); g.add(rip);
+  for (let k = 1; k <= 3; k++) { const l = new THREE.Mesh(WALL_GEO, mat('#f8f1e2')); l.scale.set(w, .05 + r * .02, 1); l.position.set(0, h * k / 4, .01); g.add(l); lines.push(l); }
+  for (let k = -2; k <= 2; k++) { const l = new THREE.Mesh(WALL_GEO, mat('#f8f1e2')); l.scale.set(.05 + r * .02, h, 1); l.position.set(k * w / 5, h / 2, .01); g.add(l); lines.push(l); }
+  const rip = new THREE.Mesh(RIP_GEO, mat('#f8f1e2')); rip.position.set(0, r, .02); g.add(rip);
   if (axis === 0) { g.position.set(sg * EDGE, 0, B.z); g.rotation.y = Math.PI / 2; } else g.position.set(B.x, 0, sg * EDGE);
   world.add(g); wallFx.push({g, panel, lines, rip, t: 0, r, strong});
   sfx.wall(strong); buzz(Math.round(10 + strong * 20)); G.shake = Math.max(G.shake, .08 + strong * .14);
@@ -1171,7 +1171,7 @@ let koT = 0;
 function knockout(rv) {
   sfx.chomp(); buzz([40, 30, 40, 30, 80]);
   G.slow = 1.2; G.punch = .5; G.shake = .25;
-  shockwave(B.x, B.z, rv.color, B.r); setTimeout(() => shockwave(B.x, B.z, '#ffffff', B.r * .8), 120);
+  shockwave(B.x, B.z, rv.color, B.r); setTimeout(() => shockwave(B.x, B.z, '#f8f1e2', B.r * .8), 120);
   floatLabel(pick(['Ơ kìa!', 'Ván sau nhé!', 'Hẹn gặp lại!', 'Thua rồi~']), false, true);
   const ko = $('#ko'); clearTimeout(koT);
   ko.style.setProperty('--c', rv.color); ko.style.setProperty('--d', rv.dark);
@@ -1240,7 +1240,7 @@ function fxBump(rv, nx, nz) {
   const now = G.clock; if (now - (rv.bumpAt || -9) < .45) return; rv.bumpAt = now;
   const px = B.x + nx * B.r, pz = B.z + nz * B.r, [x, y] = screenOf(px, B.r * .7, pz);
   sfx.thud(Math.min(1.5, rv.r / B.r)); buzz(15);
-  if (!CALM) fxSpawn('bop', `<svg viewBox="0 0 100 100"><path d="M50 4L60 32 90 18 72 44 98 56 66 62 74 94 50 72 26 94 34 62 2 56 28 44 10 18 40 32Z" fill="#ffb52e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg><b>${pick(['BỐP!', 'BỊCH!', 'UỲNH!'])}</b>`, x, y, 84, 520);
+  if (!CALM) fxSpawn('bop', `<svg viewBox="0 0 100 100"><path d="M50 4L60 32 90 18 72 44 98 56 66 62 74 94 50 72 26 94 34 62 2 56 28 44 10 18 40 32Z" fill="#e68835" stroke="#f8f1e2" stroke-width="5" stroke-linejoin="round"/></svg><b>${pick(['BỐP!', 'BỊCH!', 'UỲNH!'])}</b>`, x, y, 84, 520);
 }
 function fxSwallow(rv) {
   hurtFlash('big');
@@ -1667,21 +1667,21 @@ function edgeDots(list) {
 }
 // how dangerous a rival is, told by shape, picture and word as well as by colour: [word, picture, outline of the mark, ring on the ground]
 const GLYPH = {
-  skull: '<path d="M12 4c-4.6 0-7.6 3-7.6 6.8 0 2.4 1.1 4 2.9 5V19c0 .7.5 1.2 1.2 1.2h7c.7 0 1.2-.5 1.2-1.2v-3.2c1.8-1 2.9-2.6 2.9-5C19.6 7 16.6 4 12 4z" fill="#fff"/><circle cx="9" cy="11.2" r="1.9" fill="#1d1a22"/><circle cx="15" cy="11.2" r="1.9" fill="#1d1a22"/><path d="M10.6 17.4v2.6M13.4 17.4v2.6" stroke="#1d1a22" stroke-width="1.3"/>',
-  warn: '<path d="M12 6.2v7.4" stroke="#1d1a22" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.9" fill="#1d1a22"/>',
-  eat: '<path d="M12 12l7.4-4.6A8.7 8.7 0 1 0 19.4 16.600z" fill="#fff"/><circle cx="12.4" cy="7.4" r="1.4" fill="#1d1a22"/>',
-  teeth: '<path d="M4 6h16v3.200l-2.700 3.300L14.700 9.200 12 12.500 9.300 9.200 6.700 12.500 4 9.200zM4 18.500h16v-2.200l-2.700-3-2.600 3-2.700-3-2.700 3-2.600-3-2.700 3z" fill="#fff"/>',
-  bolt: '<path d="M13.600 3L6 13.600h4.600L9.400 21 18 10.400h-5.200z" fill="#fff"/>'
+  skull: '<path d="M12 4c-4.6 0-7.6 3-7.6 6.8 0 2.4 1.1 4 2.9 5V19c0 .7.5 1.2 1.2 1.2h7c.7 0 1.2-.5 1.2-1.2v-3.2c1.8-1 2.9-2.6 2.9-5C19.6 7 16.6 4 12 4z" fill="#f8f1e2"/><circle cx="9" cy="11.2" r="1.9" fill="#3b2416"/><circle cx="15" cy="11.2" r="1.9" fill="#3b2416"/><path d="M10.6 17.4v2.6M13.4 17.4v2.6" stroke="#3b2416" stroke-width="1.3"/>',
+  warn: '<path d="M12 6.2v7.4" stroke="#3b2416" stroke-width="3.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.9" fill="#3b2416"/>',
+  eat: '<path d="M12 12l7.4-4.6A8.7 8.7 0 1 0 19.4 16.600z" fill="#f8f1e2"/><circle cx="12.4" cy="7.4" r="1.4" fill="#3b2416"/>',
+  teeth: '<path d="M4 6h16v3.200l-2.700 3.300L14.700 9.200 12 12.500 9.300 9.200 6.700 12.500 4 9.200zM4 18.500h16v-2.200l-2.700-3-2.600 3-2.700-3-2.700 3-2.600-3-2.700 3z" fill="#f8f1e2"/>',
+  bolt: '<path d="M13.600 3L6 13.600h4.600L9.400 21 18 10.400h-5.200z" fill="#f8f1e2"/>'
 };
 const MARK = {round: '<circle cx="20" cy="20" r="17"/>', stop: '<path d="M13 3h14l10 10v14L27 37H13L3 27V13z"/>', tri: '<path d="M20 3.500L37.500 35h-35z"/>'};
 const LEVEL = {
-  deadly: ['CHẠY!', 'skull', 'stop', '#e5484d'], danger: ['NÉ!', 'warn', 'tri', '#ffb020'], prey: ['ĂN ĐƯỢC', 'eat', 'round', '#2fb874'],
-  bite: ['CẮN!', 'teeth', 'round', '#3f8fed'], duel: ['LƯỚT CẮN', 'bolt', 'round', '#3f8fed'], even: ['', '', '', '']
+  deadly: ['CHẠY!', 'skull', 'stop', '#e36338'], danger: ['NÉ!', 'warn', 'tri', '#e58129'], prey: ['ĂN ĐƯỢC', 'eat', 'round', '#739346'],
+  bite: ['CẮN!', 'teeth', 'round', '#5ea5bc'], duel: ['LƯỚT CẮN', 'bolt', 'round', '#5ea5bc'], even: ['', '', '', '']
 };
 const SHORT = {prey: 'ĂN', duel: 'LƯỚT'};   // under the marks on the screen edge
 function tagFill(tag, lv, edge, name, size) {   // phones
   const key = lv + edge + name + size; if (tag._t === key) return; tag._t = key; const [word, pic, mark, col] = LEVEL[lv], s = document.createElement('span'), g = pic && GLYPH[pic];
-  tag.innerHTML = !g ? '' : edge ? `<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><g fill="${col}" stroke="#fff" stroke-width="3" stroke-linejoin="round">${MARK[mark]}</g><g transform="translate(${mark === 'tri' ? '9.2 11.4) scale(.9' : '8 8'})">${g}</g></svg>` : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${g}</svg><b>${word}</b>`;
+  tag.innerHTML = !g ? '' : edge ? `<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><g fill="${col}" stroke="#f8f1e2" stroke-width="3" stroke-linejoin="round">${MARK[mark]}</g><g transform="translate(${mark === 'tri' ? '9.2 11.4) scale(.9' : '8 8'})">${g}</g></svg>` : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${g}</svg><b>${word}</b>`;
   s.textContent = edge ? (g ? SHORT[lv] || word : size) : g ? name : `${name}, ${size}`; tag.appendChild(s); tag.style.setProperty('--k', col || 'var(--c)');
 }
 // a ring on the ground round each rival in sight, in the colour of its level; the ones to run from throb
@@ -1813,7 +1813,7 @@ const sparkLayer = document.createElement('div'); sparkLayer.className = 'sparkf
 const STAR = 'M12 0C12.9 6.6 17.4 11.1 24 12C17.4 12.9 12.9 17.4 12 24C11.1 17.4 6.6 12.9 0 12C6.6 11.1 11.1 6.6 12 0Z';
 function sparkle(x, y, light, spread = 22, rise = 0) {
   if (CALM || sparkLayer.childElementCount > 90) return;
-  const cols = light ? ['#f95396', '#f95396', '#32beff'] : ['#ffffff', '#ffffff', '#ffe3ef'], sz = 7 + Math.random() * 11, el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const cols = light ? ['#b8431a', '#b8431a', '#52cdc9'] : ['#f8f1e2', '#f8f1e2', '#f4dbd7'], sz = 7 + Math.random() * 11, el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   el.setAttribute('viewBox', '0 0 24 24'); el.setAttribute('width', sz); el.setAttribute('height', sz);
   el.innerHTML = `<path d="${STAR}" fill="${pick(cols)}"/>`; sparkLayer.appendChild(el);
   const x0 = x + (Math.random() - .5) * spread - sz / 2, y0 = y + (Math.random() - .5) * spread * .7 - sz / 2, dx = (Math.random() - .5) * 26, dy = rise ? -rise * rnd(.5, 1) : 18 + Math.random() * 34, r = (Math.random() - .5) * 120, t = 650 + Math.random() * 500;
@@ -1859,20 +1859,20 @@ const MINI = {
   lock: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
 const ICON = {
-  drag: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff0f6"/><circle cx="20" cy="20" r="9" fill="none" stroke="#f95396" stroke-width="2.5" stroke-dasharray="3 4"/><circle cx="26" cy="15" r="5" fill="#f95396"/></svg>',
-  eat: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff0f6"/><circle cx="17" cy="22" r="9" fill="#f95396"/><rect x="25" y="9" width="8" height="8" rx="2" fill="#32beff" transform="rotate(20 29 13)"/><rect x="7" y="8" width="6" height="6" rx="1.5" fill="#2fb874"/></svg>',
-  rival: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff0f6"/><circle cx="14" cy="23" r="6" fill="#32beff"/><circle cx="25" cy="18" r="9" fill="#f95396"/><path d="M8 12l3 3M11 12l-3 3" stroke="#1d1a22" stroke-width="2" stroke-linecap="round"/></svg>',
-  gift: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff0f6"/><rect x="11" y="17" width="18" height="13" rx="2" fill="#f95396"/><rect x="9" y="13" width="22" height="5" rx="1.5" fill="#f95396"/><rect x="18.5" y="13" width="3" height="17" fill="#fff"/><path d="M20 13c-3-5-8-4-6-1 1 1 4 1 6 1zm0 0c3-5 8-4 6-1-1 1-4 1-6 1z" fill="#a50064"/></svg>'
+  drag: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f5ecd6"/><circle cx="20" cy="20" r="9" fill="none" stroke="#b8431a" stroke-width="2.5" stroke-dasharray="3 4"/><circle cx="26" cy="15" r="5" fill="#b8431a"/></svg>',
+  eat: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f5ecd6"/><circle cx="17" cy="22" r="9" fill="#b8431a"/><rect x="25" y="9" width="8" height="8" rx="2" fill="#52cdc9" transform="rotate(20 29 13)"/><rect x="7" y="8" width="6" height="6" rx="1.5" fill="#739346"/></svg>',
+  rival: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f5ecd6"/><circle cx="14" cy="23" r="6" fill="#52cdc9"/><circle cx="25" cy="18" r="9" fill="#b8431a"/><path d="M8 12l3 3M11 12l-3 3" stroke="#3b2416" stroke-width="2" stroke-linecap="round"/></svg>',
+  gift: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f5ecd6"/><rect x="11" y="17" width="18" height="13" rx="2" fill="#b8431a"/><rect x="9" y="13" width="22" height="5" rx="1.5" fill="#b8431a"/><rect x="18.5" y="13" width="3" height="17" fill="#f8f1e2"/><path d="M20 13c-3-5-8-4-6-1 1 1 4 1 6 1zm0 0c3-5 8-4 6-1-1 1-4 1-6 1z" fill="#7a2f10"/></svg>'
 };
 // the crest of Cache Invalidation: an endless loop of light in a cut diamond. Its pink half breaks up into pixels (the cache
 // being cleared), a star flares where the loop crosses, and a few small stars sit round it
-const INF_EM = '<svg class="infEm" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 46 24 24 46 2 24Z" fill="#1d1a22" stroke="#f95396" stroke-width="2.2" stroke-linejoin="round"/>'
-  + '<path d="M24 2v3.2M24 42.8V46M2 24h3.2M42.8 24H46" stroke="#f95396" stroke-width="2.2" stroke-linecap="round"/>'
-  + '<g transform="matrix(.78 0 0 .78 5.28 5.28)"><circle cx="19" cy="11.5" r=".9" fill="#fffaf0"/><circle cx="29" cy="36.5" r=".9" fill="#fffaf0"/><circle cx="30.5" cy="10.5" r=".65" fill="#f95396"/><circle cx="17" cy="37" r=".65" fill="#f95396"/>'
-  + '<path fill="#fffaf0" fill-rule="evenodd" d="M24 24C20 15 7.5 15 7.5 24S20 33 24 24ZM24 24C21 28.2 11.6 28.2 11.6 24S21 19.8 24 24Z"/>'
-  + '<path fill="#f95396" d="M24 24C26.5 29 29.8 31 32.6 31.2V27.6C29.8 27.4 27 26.2 24 24ZM24 24C26.5 19 29.8 17 32.6 16.8V20.4C29.8 20.6 27 21.8 24 24Z"/>'
-  + '<g class="px" fill="#f95396"><rect x="33.8" y="16.4" width="3" height="3"/><rect x="37.9" y="18.7" width="2.4" height="2.4"/><rect x="33.8" y="28.6" width="3" height="3"/><rect x="37.9" y="26.9" width="2.4" height="2.4"/><rect x="40.6" y="23" width="1.9" height="1.9"/></g>'
-  + '<path class="fl" fill="#fffaf0" d="M24 17.6 24.8 23.2 30.4 24 24.8 24.8 24 30.4 23.2 24.8 17.6 24 23.2 23.2Z"/></g></svg>';
+const INF_EM = '<svg class="infEm" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 46 24 24 46 2 24Z" fill="#3b2416" stroke="#b8431a" stroke-width="2.2" stroke-linejoin="round"/>'
+  + '<path d="M24 2v3.2M24 42.8V46M2 24h3.2M42.8 24H46" stroke="#b8431a" stroke-width="2.2" stroke-linecap="round"/>'
+  + '<g transform="matrix(.78 0 0 .78 5.28 5.28)"><circle cx="19" cy="11.5" r=".9" fill="#f5ecd6"/><circle cx="29" cy="36.5" r=".9" fill="#f5ecd6"/><circle cx="30.5" cy="10.5" r=".65" fill="#b8431a"/><circle cx="17" cy="37" r=".65" fill="#b8431a"/>'
+  + '<path fill="#f5ecd6" fill-rule="evenodd" d="M24 24C20 15 7.5 15 7.5 24S20 33 24 24ZM24 24C21 28.2 11.6 28.2 11.6 24S21 19.8 24 24Z"/>'
+  + '<path fill="#b8431a" d="M24 24C26.5 29 29.8 31 32.6 31.2V27.6C29.8 27.4 27 26.2 24 24ZM24 24C26.5 19 29.8 17 32.6 16.8V20.4C29.8 20.6 27 21.8 24 24Z"/>'
+  + '<g class="px" fill="#b8431a"><rect x="33.8" y="16.4" width="3" height="3"/><rect x="37.9" y="18.7" width="2.4" height="2.4"/><rect x="33.8" y="28.6" width="3" height="3"/><rect x="37.9" y="26.9" width="2.4" height="2.4"/><rect x="40.6" y="23" width="1.9" height="1.9"/></g>'
+  + '<path class="fl" fill="#f5ecd6" d="M24 17.6 24.8 23.2 30.4 24 24.8 24.8 24 30.4 23.2 24.8 17.6 24 23.2 23.2Z"/></g></svg>';
 const fmtBig = m => m.toLocaleString('vi-VN', {maximumFractionDigits: 1});
 function title() {
   ringsOff();
@@ -1965,7 +1965,7 @@ function counterBite(rv) {
   shoutAt(rv.x, rv.r * 2.2, rv.z, rv.pers === 'tease' ? pick(['Thôi không chơi với cậu nữa!', 'Hứ! Giận rồi!', 'Đau mà!']) : pick(['Ui da!', 'Dám cắn tao hả?', 'Á! Chạy thôi!']));
   floatLabel(`Trả đũa! + ${got.toLocaleString('vi-VN', {maximumFractionDigits: 1})} m`, true, true);
   if (!CALM) { const [x, y] = screenOf(rv.x, rv.r, rv.z), [, y2] = screenOf(rv.x, rv.r * 2, rv.z), w = Math.max(84, Math.min(190, Math.abs(y - y2) * 2.2));
-    const el = fxSpawn('bite big counter', JAWS('#f95396'), x, y, w, 520); el.style.setProperty('--th', Math.round(w * .16) + 'px'); for (let k = 0; k < 9; k++) sparkle(x, y, false, 70, 30); }
+    const el = fxSpawn('bite big counter', JAWS('#b8431a'), x, y, w, 520); el.style.setProperty('--th', Math.round(w * .16) + 'px'); for (let k = 0; k < 9; k++) sparkle(x, y, false, 70, 30); }
   callout('TRẢ ĐŨA!', 'gold', true); sfx.bite(); buzz([30, 20, 50]); G.punch = .25; G.shake = .3; rageUI();
 }
 /* ---------------- missions: three little goals a game (one easy, one medium, one hard), dealt like cards before the
@@ -2175,7 +2175,7 @@ function missDeal(then) {
   });
   at(700 + n * 260 + 450, ready);
 }
-const QBOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="cat"><path d="M8 13V7.6l2.3 2.1h3.4L16 7.6V13" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10.6" cy="11.2" r=".9" fill="currentColor"/><circle cx="13.4" cy="11.2" r=".9" fill="currentColor"/></g><g class="dust"><circle cx="8" cy="6" r="1.3"/><circle cx="12" cy="4.2" r="1.6"/><circle cx="16" cy="6" r="1.3"/></g><path d="M4.5 12.5h15v8h-15z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="lid" d="M3 9.5h18v3H3z" fill="#fff" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const QBOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="cat"><path d="M8 13V7.6l2.3 2.1h3.4L16 7.6V13" fill="#f8f1e2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10.6" cy="11.2" r=".9" fill="currentColor"/><circle cx="13.4" cy="11.2" r=".9" fill="currentColor"/></g><g class="dust"><circle cx="8" cy="6" r="1.3"/><circle cx="12" cy="4.2" r="1.6"/><circle cx="16" cy="6" r="1.3"/></g><path d="M4.5 12.5h15v8h-15z" fill="#f8f1e2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="lid" d="M3 9.5h18v3H3z" fill="#f8f1e2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 // the end of the run: shake each Schrödinger box, then open it
 function openBoxes() {
   document.querySelectorAll('.qrow').forEach((r, k) => {
@@ -2311,11 +2311,11 @@ function cityShot() {
     pts.forEach(([x, z, r], i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; let tx = b[0] - a[0], tz = b[1] - a[1]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
       const w = .35 + r * .3; pos.push(x - tz * w, .09, z + tx * w, x + tz * w, .09, z - tx * w); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.setDrawRange(0, 0);
-    const trail = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: lin('#f95396'), transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -2}));
+    const trail = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color: lin('#b8431a'), transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -2}));
     trail.renderOrder = 2; scene.add(trail); G.cine.trail = trail; G.cine.nIdx = idx.length;
     const dot = new THREE.Mesh(new THREE.CircleGeometry(.6 + pts[0][2] * .4, 20), new THREE.MeshBasicMaterial({color: 0xffffff, fog: false, depthWrite: false})); dot.rotation.x = -Math.PI / 2; dot.position.set(pts[0][0], .1, pts[0][1]); dot.renderOrder = 3; scene.add(dot); G.cine.dot = dot;
   }
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.5 + B.r * .25, .5 + B.r * .25, 1, 16, 1, true), new THREE.MeshBasicMaterial({color: lin('#f95396'), transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide}));
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.5 + B.r * .25, .5 + B.r * .25, 1, 16, 1, true), new THREE.MeshBasicMaterial({color: lin('#b8431a'), transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide}));
   beam.position.set(B.x, 0, B.z); scene.add(beam); G.cine.beam = beam;
   const tag = document.createElement('div'); tag.className = 'cineTag'; tag.textContent = 'Bạn, ' + fmtM(B.rT); document.body.appendChild(tag); G.cine.tag = tag;
   G.cine.skip = e => { if (G.cine && !G.cine.done) { e.preventDefault(); G.cine.t = Math.max(G.cine.t, CINE_HOLD + CINE_FLY + CINE_LOOK); } };
@@ -2506,10 +2506,10 @@ const EXE_OUT = 8;                                                           // 
 function exEvBuild() {
   const g = new THREE.Group(), lam = c => new THREE.MeshLambertMaterial({color: lin(c)});
   const tri = new THREE.CylinderGeometry(.22, .22, .03, 3); tri.rotateX(-Math.PI / 2); tri.rotateY(Math.PI / 2);
-  const warn = new THREE.Mesh(tri, lam('#ff3b30')); warn.position.y = .17; g.add(warn); g.userData.warn = warn;
-  const lamp = new THREE.MeshBasicMaterial({color: lin('#ffb020')}), bx = new THREE.BoxGeometry(.11, .09, .11);
+  const warn = new THREE.Mesh(tri, lam('#e66237')); warn.position.y = .17; g.add(warn); g.userData.warn = warn;
+  const lamp = new THREE.MeshBasicMaterial({color: lin('#e58129')}), bx = new THREE.BoxGeometry(.11, .09, .11);
   g.userData.lamps = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => { const l = new THREE.Mesh(bx, lamp); l.userData.p = [a, b]; g.add(l); return l; });
-  const smokeM = new THREE.MeshBasicMaterial({color: lin('#6f7684'), transparent: true, opacity: .6, depthWrite: false}), sg = new THREE.IcosahedronGeometry(.13, 0);
+  const smokeM = new THREE.MeshBasicMaterial({color: lin('#987d61'), transparent: true, opacity: .6, depthWrite: false}), sg = new THREE.IcosahedronGeometry(.13, 0);
   g.userData.smoke = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(sg, smokeM.clone()); m.userData.ph = i / 4; g.add(m); return m; });
   const drv = new THREE.Mesh(KINDS.personB.geo, MAT); drv.rotation.y = Math.PI / 2; g.add(drv); g.userData.drv = drv;
   g.visible = false; return g;
@@ -2565,7 +2565,7 @@ function exSirenBegin() {
       const r2 = r - dr, q2 = q - dc; if (!inG(r2, q2) || !city.lay.road[cid(r2, q2)]) break;
       const o = pick(cars), m = o.mov; Object.assign(m, {cell: cid(r, q), from: cid(r2, q2), to: prev, u: 0, cur: m.sp * 1.7, emg: true, lane: .66, laneT: .3, ot: null}); placeCar(o); setInst(o);
       const lamp = c => new THREE.Mesh(new THREE.BoxGeometry(.12, .07, .1), new THREE.MeshBasicMaterial({color: lin(c)}));
-      const E = {o, red: lamp('#ff2d2d'), blue: lamp('#2d7bff'), beep: 0, at: () => [o.x, o.z],
+      const E = {o, red: lamp('#e66134'), blue: lamp('#54aac6'), beep: 0, at: () => [o.x, o.z],
         step(dt) {
           const g = E.g, on = (E.t * 6 | 0) % 2; g.position.set(o.x, o.k.h * o.sc + .04, o.z); g.rotation.y = o.ry; E.red.visible = !!on; E.blue.visible = !on;
           const fx = m.fx, fz = m.fz;
@@ -2638,7 +2638,7 @@ function exMobBegin() {
 }
 
 // 5. the ice-cream van pulls in at the kerb, plays its tune, and people nearby queue up for a cone
-const EX_CONE = (() => { const c = new THREE.Mesh(new THREE.ConeGeometry(.045, .12, 7), new THREE.MeshLambertMaterial({color: lin('#e3b06a')})); c.rotation.x = Math.PI; const t = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshLambertMaterial({color: lin('#ff8fbd')})); t.position.y = .07; c.add(t); return c; })();
+const EX_CONE = (() => { const c = new THREE.Mesh(new THREE.ConeGeometry(.045, .12, 7), new THREE.MeshLambertMaterial({color: lin('#dfa16a')})); c.rotation.x = Math.PI; const t = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshLambertMaterial({color: lin('#f19a8d')})); t.position.y = .07; c.add(t); return c; })();
 function exIceBegin() {
   if (EX.d > 70) return false;
   const vs = city.cars.filter(o => o.alive && o.k.id === 'icecream' && !o.mov.yield && exNear(o.x, o.z) && exStraight(o.mov.cell) && o.mov.from !== o.mov.to && o.mov.u > .1 && o.mov.u < .6 && exPeople(o.x, o.z, 7, 1).length); if (!vs.length) return false;   // only where someone could want a cone
@@ -3003,7 +3003,7 @@ function results() {
    The whole city as the camera sees it right now (with the pink path you rolled), how big you got, your rank, and a QR code
    back to the game. Drawn on a 1080x1350 canvas (a 4:5 post); shared straight from the phone where it can, else saved. */
 const SHARE_URL = 'https://cache-lan.onrender.com/', SHARE_HOST = 'cache-lan.onrender.com';
-const RANK_COL = {S: ['#f95396', '#d93a7d'], A: ['#3f8fed', '#2c6fc4'], B: ['#b7b0c8', '#958ea8'], C: ['#b7b0c8', '#958ea8'], D: ['#4a4552', '#2f2b36']};
+const RANK_COL = {S: ['#b8431a', '#7e2c0f'], A: ['#5ea5bc', '#4d8395'], B: ['#bcb0b3', '#b09a83'], C: ['#bcb0b3', '#b09a83'], D: ['#735537', '#543e28']};
 function shotCity(w, h) {
   const ss = LITE ? 1 : 1.5, W = Math.round(w * ss), Hh = Math.round(h * ss), rt = new THREE.WebGLRenderTarget(W, Hh); rt.texture.encoding = THREE.sRGBEncoding;
   // its own framing: the whole city filling this wider frame, seen from the same side as the end shot
@@ -3032,9 +3032,9 @@ const loadImg = src => new Promise(res => { const i = new Image(); i.onload = ()
 async function shareCard(S) {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]); } catch (e) {}
   const W = 1080, Hc = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc; const x = cv.getContext('2d');
-  const F = (w, s) => `${w} ${s}px Lexend, system-ui, -apple-system, "Segoe UI", sans-serif`, INK = '#1d1a22', MUTED = '#757080', PINK = '#f95396', MOMO = '#a50064';
+  const F = (w, s) => `${w} ${s}px "Paytone One", "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', MOMO = '#7a2f10';
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  x.fillStyle = '#fffaf0'; x.fillRect(0, 0, W, Hc);
+  x.fillStyle = '#f5ecd6'; x.fillRect(0, 0, W, Hc);
   // header: the event's lockup on the left, the game's name on the right
   const logo = await loadImg(TD_LOCK); if (logo) { const lh = 64; x.drawImage(logo, 60, 44, logo.width * lh / logo.height, lh); }
   x.textBaseline = 'alphabetic'; x.font = F(900, 52); const wL = x.measureText('Lăn').width;
@@ -3044,31 +3044,31 @@ async function shareCard(S) {
   const sx = 40, sy = 140, sw = W - 80, sh = 620, shot = shotCity(sw, sh);
   x.save(); rr(sx, sy, sw, sh, 40); x.clip(); x.drawImage(shot, sx, sy, sw, sh);
   { const [mx, my] = shot.me, px = sx + mx, py = sy + my;                  // a pin where you ended up
-    x.fillStyle = 'rgba(29,26,34,.25)'; x.beginPath(); x.ellipse(px, py + 2, 16, 7, 0, 0, 7); x.fill();
-    x.fillStyle = PINK; x.strokeStyle = '#fff'; x.lineWidth = 6; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - 8, py - 18, px - 26, py - 30, px - 26, py - 50); x.arc(px, py - 50, 26, Math.PI, 0); x.bezierCurveTo(px + 26, py - 30, px + 8, py - 18, px, py); x.closePath(); x.stroke(); x.fill();
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(px, py - 50, 10, 0, 7); x.fill();
-    x.font = F(800, 30); const t = 'Bạn', tw = x.measureText(t).width; rr(px - tw / 2 - 18, py - 132, tw + 36, 48, 24); x.fillStyle = '#fff'; x.fill(); x.fillStyle = INK; x.textAlign = 'center'; x.fillText(t, px, py - 97); x.textAlign = 'left'; }
+    x.fillStyle = 'rgba(59,35,22,.25)'; x.beginPath(); x.ellipse(px, py + 2, 16, 7, 0, 0, 7); x.fill();
+    x.fillStyle = PINK; x.strokeStyle = '#f8f1e2'; x.lineWidth = 6; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - 8, py - 18, px - 26, py - 30, px - 26, py - 50); x.arc(px, py - 50, 26, Math.PI, 0); x.bezierCurveTo(px + 26, py - 30, px + 8, py - 18, px, py); x.closePath(); x.stroke(); x.fill();
+    x.fillStyle = '#f8f1e2'; x.beginPath(); x.arc(px, py - 50, 10, 0, 7); x.fill();
+    x.font = F(800, 30); const t = 'Bạn', tw = x.measureText(t).width; rr(px - tw / 2 - 18, py - 132, tw + 36, 48, 24); x.fillStyle = '#f8f1e2'; x.fill(); x.fillStyle = INK; x.textAlign = 'center'; x.fillText(t, px, py - 97); x.textAlign = 'left'; }
   x.restore();
   if (!S.dead) { x.font = F(700, 30); const t = 'Đường lăn của bạn', tw = x.measureText(t).width; rr(sx + 24, sy + sh - 78, tw + 82, 54, 27); x.fillStyle = 'rgba(255,250,240,.94)'; x.fill();
     x.fillStyle = PINK; x.beginPath(); x.arc(sx + 56, sy + sh - 51, 11, 0, 7); x.fill(); x.fillStyle = INK; x.textAlign = 'left'; x.fillText(t, sx + 80, sy + sh - 40); }
   // rank tile and size
   const [c1, c2] = RANK_COL[S.rank] || RANK_COL.C, ty = 800;
   rr(60, ty + 12, 196, 196, 50); x.fillStyle = c2; x.fill(); rr(60, ty, 196, 196, 50); x.fillStyle = c1; x.fill();
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = F(900, 128); x.fillText(S.rank, 158, ty + 145);
+  x.fillStyle = '#f8f1e2'; x.textAlign = 'center'; x.font = F(900, 128); x.fillText(S.rank, 158, ty + 145);
   x.textAlign = 'left'; x.fillStyle = INK; x.font = F(900, 118); x.fillText(fmtBig(S.m) + ' m', 296, ty + 112);
   if (S.title) { x.font = F(800, 34); let t = '✦ ' + S.title; while (x.measureText(t).width > W - 400 && t.length > 4) t = t.slice(0, -2) + '…'; const tw = x.measureText(t).width;
-    rr(296, ty + 146, tw + 48, 60, 30); x.fillStyle = '#2b2438'; x.fill(); x.fillStyle = '#fff'; x.fillText(t, 320, ty + 188); }
+    rr(296, ty + 146, tw + 48, 60, 30); x.fillStyle = '#3b2316'; x.fill(); x.fillStyle = '#f8f1e2'; x.fillText(t, 320, ty + 188); }
   else { x.fillStyle = MUTED; x.font = F(600, 36); let line = S.line; while (x.measureText(line).width > W - 356 && line.length > 4) line = line.slice(0, -2) + '…'; x.fillText(line, 300, ty + 172); }
   // three little facts
   const chips = [S.eaten && `${S.eaten} món đã nuốt`, S.combo > 1 && `Combo x${S.combo}`, S.biggest && `To nhất: ${S.biggest}`].filter(Boolean); x.font = F(700, 31); let cx = 60; const cy = 1040;
-  for (const t of chips) { const w = x.measureText(t).width + 48; if (cx + w > W - 60) break; rr(cx, cy, w, 62, 31); x.fillStyle = '#f1e9dc'; x.fill(); x.fillStyle = INK; x.fillText(t, cx + 24, cy + 42); cx += w + 14; }
+  for (const t of chips) { const w = x.measureText(t).width + 48; if (cx + w > W - 60) break; rr(cx, cy, w, 62, 31); x.fillStyle = '#f0e5db'; x.fill(); x.fillStyle = INK; x.fillText(t, cx + 24, cy + 42); cx += w + 14; }
   // footer: an invitation and the QR code back to the game
-  x.fillStyle = '#eadfcd'; x.fillRect(60, 1134, W - 120, 3);
+  x.fillStyle = '#e2cebd'; x.fillRect(60, 1134, W - 120, 3);
   x.fillStyle = INK; x.font = F(800, 44); x.fillText('Bạn lăn được bao xa?', 60, 1196);
   x.fillStyle = MUTED; x.font = F(600, 29); x.fillText('Quét mã để chơi, ' + SHARE_HOST, 60, 1238);
   x.fillStyle = MOMO; x.font = F(700, 26); x.fillText('MoMo TechDay 2026, techday.momo.vn', 60, 1274);
   if (typeof qrcode === 'function') { const q = qrcode(0, 'M'); q.addData(SHARE_URL); q.make(); const n = q.getModuleCount(), cell = Math.floor(118 / n), qs = cell * n, qx = W - 60 - qs - 10, qy = 1160;
-    rr(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fillStyle = '#fff'; x.fill(); x.fillStyle = INK;
+    rr(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fillStyle = '#f8f1e2'; x.fill(); x.fillStyle = INK;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * cell, qy + r * cell, cell, cell); }
   return cv;
 }

@@ -10,8 +10,8 @@ const infOn = () => INF && !MP.on;
 const INF_WAVE = 20, INF_R0 = .5, INF_GRACE = 4;    // seconds a wave; you start at 2.5 m; no shrinking for the first seconds
 const INF_MIN = R0;                                  // back to 1.5 m, the size every Cache is born with: evicted
 // the extra bots: [name, colour, darker, kind, size against yours, wave it joins in]
-const BOTS = [['Cache Cam', '#ff8a3d', '#d9681f', 'hunter', 1.4, 2], ['Cache Ngọc', '#19c2b0', '#10958a', 'thief', .97, 3],
-  ['Cache Than', '#5b6475', '#3f4656', 'hunter', 1.75, 6], ['Cache Nâu', '#b07a45', '#8a5a2c', 'hunter', 1.4, 7]];
+const BOTS = [['Cache Cam', '#e88f41', '#c86f22', 'hunter', 1.4, 2], ['Cache Ngọc', '#3b9390', '#2b706e', 'thief', .97, 3],
+  ['Cache Than', '#866e56', '#41494b', 'hunter', 1.75, 6], ['Cache Nâu', '#a37043', '#80532c', 'hunter', 1.4, 7]];
 const infT = () => Math.max(0, DUR - G.t);           // seconds survived (G.t keeps counting down past zero in this mode)
 const infFmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 // how fast you shrink: a share of your size each second. It rises every wave, and with your size, so you level off

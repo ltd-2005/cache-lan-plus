@@ -6,7 +6,7 @@
    in the past, between two reports from the server, so they move smoothly.
    ============================================================================================ */
 const MP_PROTO = 1, MP_LAG = .15, MP_SEND = .066, MP_FACTOR = 1 / 500;
-const MP_COL = [['#f95396', '#a50064'], ['#32beff', '#1f97cf'], ['#ffb52e', '#e0921a'], ['#2fb874', '#1f8f57']];   // a colour for each seat
+const MP_COL = [['#b8431a', '#7a2f10'], ['#52cdc9', '#429d9a'], ['#e68835', '#ce701d'], ['#739346', '#577132']];   // a colour for each seat
 Object.assign(MP, {ws: null, stage: '', seats: [], you: -1, host: -1, code: '', token: '', balls: [], ops: [], seq: 0, life: 1, dealT: 15, dead: 0, off: null, clock: 0, cityNext: false});
 // where the server is, or null where multiplayer cannot work (the copy on claude.ai may not open connections)
 function mpUrl() {
@@ -236,14 +236,14 @@ function mpMenu(err = '', code = '') {
 }
 function mpWaiting() { panel(`<h2>Đang kết nối</h2><p id="mpWait" role="status">Đang tìm server…</p><button class="go alt" id="mpStop" type="button">Thôi</button>`); $('#mpStop').onclick = () => { mpQuit(); mpMenu(); }; }
 const mpLink = () => (location.hostname === SHARE_HOST || !/^http/.test(location.protocol) ? SHARE_URL : location.origin + location.pathname) + '#p=' + MP.code;
-function mpQR() { if (typeof qrcode !== 'function') return ''; const q = qrcode(0, 'M'); q.addData(mpLink()); q.make(); const n = q.getModuleCount(); let p = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`; return `<svg class="mpQR" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Mã QR vào phòng ${MP.code}"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" rx="2" fill="#fff"/><path d="${p}" fill="#1d1a22"/></svg>`; }
+function mpQR() { if (typeof qrcode !== 'function') return ''; const q = qrcode(0, 'M'); q.addData(mpLink()); q.make(); const n = q.getModuleCount(); let p = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`; return `<svg class="mpQR" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Mã QR vào phòng ${MP.code}"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" rx="2" fill="#f8f1e2"/><path d="${p}" fill="#3b2416"/></svg>`; }
 const mpCodeRow = label => `<div class="mpCodeRow">${mpQR()}<div><small>${label}</small><strong>${MP.code}</strong><button class="go out" id="mpShare" type="button">${MINI.share}<span class="lbl">Gửi link</span></button></div></div>`;
 function mpShare(text) { const bt = $('#mpShare'); if (bt) bt.onclick = async () => { const url = mpLink(), lb = $('#mpShare .lbl'); try { if (navigator.share && !DESK) { await navigator.share({title: 'Cache Lăn', text, url}); return; } await navigator.clipboard.writeText(url); lb.textContent = 'Đã chép link'; } catch (e) { if (e.name !== 'AbortError') lb.textContent = 'Đọc mã cho bạn bè nhé'; } }; }
 function mpLobby() {
   MP.stage = 'lobby'; const host = MP.host === MP.you, n = MP.seats.filter(s => s && !s.bot).length; $('#hud').classList.add('off'); $('#tags').hidden = true; { const mb = $('#missBar'); if (mb) mb.hidden = true; document.body.classList.remove('hasMiss'); }
   panel(`<p class="ctx">${MP.pub ? 'Ghép ngẫu nhiên' : 'Phòng chơi'}</p>
     ${MP.pub ? '<h2>Đang tìm người chơi</h2>' : `${mpCodeRow('Mã phòng')}`}
-    <div class="mpSeats">${[0, 1, 2, 3].map(k => { const s = MP.seats[k]; return s && !s.bot ? mpRow(MP_COL[k][0], mpEsc(s.name), k === MP.you ? 'bạn' : k === MP.host && !MP.pub ? 'chủ phòng' : '') : mpRow('#dcd6e8', 'Còn trống', 'máy chơi thay'); }).join('')}</div>
+    <div class="mpSeats">${[0, 1, 2, 3].map(k => { const s = MP.seats[k]; return s && !s.bot ? mpRow(MP_COL[k][0], mpEsc(s.name), k === MP.you ? 'bạn' : k === MP.host && !MP.pub ? 'chủ phòng' : '') : mpRow('#d8cccf', 'Còn trống', 'máy chơi thay'); }).join('')}</div>
     ${MP.pub ? '<p class="mpAuto" id="mpAuto" role="status"></p>' : host ? `<button class="go" id="mpGo" type="button">${n > 1 ? `Bắt đầu với ${n} người` : 'Chơi với máy'}</button>` : `<p class="mpAuto" role="status">Chờ ${mpEsc((MP.seats[MP.host] || {}).name || 'chủ phòng')} bắt đầu…</p>`}
     <button class="linkbtn" id="mpOut" type="button">Rời phòng</button>`);
   $('#mpOut').onclick = () => { mpQuit(); mpMenu(); }; if ($('#mpGo')) $('#mpGo').onclick = () => { ac(); $('#mpGo').disabled = true; mpTell({t: 'start'}); };
