@@ -108,8 +108,8 @@ const Ball = (rx, ry, rz, x, y, z, c) => { const m = Math.max(rx, ry, rz); retur
 /* ---------------- what the city is made of ----------------
    s: footprint radius (swallow test + collision), h: height, cat: group name for the results screen.
    Models face +z (doors, shop fronts) and vehicles drive towards +x */
-const P = {pink: '#b8431a', momo: '#7a2f10', white: '#f8f1e2', cream: '#f4e5d7', ink: '#3b2316', grey: '#ae9780', dark: '#705c48', leaf: '#869f63', leaf2: '#95af71', leafD: '#6a804c', trunk: '#805a38', wood: '#c28653', glass: '#aed7e4', glassD: '#93bcca', sand: '#ebdab2', orange: '#e88f41', yellow: '#e6b237', cyan: '#459e9b', blue: '#55aac6', red: '#e36338', skin: '#eebd93', skin2: '#c28957', hair: '#362c22', tire: '#312c2d', glow: '#f0d189', tail: '#eb815e', podium: '#e6d5c7', lot: '#e0cab7'};
-const ROOFS = ['#e55d30', '#e0771c', '#cb4d39', '#5097af', '#d55541', '#ad6b7c'];
+const P = {pink: '#b8431a', momo: '#7a2f10', white: '#f8f1e2', cream: '#f4e5d7', ink: '#3b2316', grey: '#ae9780', dark: '#705c48', leaf: '#869f63', leaf2: '#95af71', leafD: '#6a804c', trunk: '#805a38', wood: '#c28653', glass: '#86a8a0', glassD: '#6b8a84', sand: '#ebdab2', orange: '#e88f41', yellow: '#e6b237', cyan: '#459e9b', blue: '#55aac6', red: '#e36338', skin: '#eebd93', skin2: '#c28957', hair: '#362c22', tire: '#312c2d', glow: '#f0d189', tail: '#eb815e', podium: '#e6d5c7', lot: '#e0cab7'};
+const ROOFS = ['#9a4a22', '#b8431a', '#6b4a35', '#4f5d2a', '#8a3a1e', '#7a5a3a'];   // 70s: rust, brown and olive shingles
 function kind(id, label, cat, s, h, build) { KINDS[id] = {id, label, cat, s, h, geo: merge(build()), _parts: build}; }
 
 // small things
@@ -264,20 +264,23 @@ const CAR = {
   truck: m => [Rb(.13 * K, .1 * K, .2 * K, .15 * K, .08 * K, 0, m, .03 * K), ...cabin(m, .15, .16, .12, .065, .19), Rb(.28 * K, .2 * K, .21 * K, -.065 * K, .15 * K, 0, '#f3c59d', .025 * K), Rb(.27 * K, .025 * K, .2 * K, -.065 * K, .257 * K, 0, m, .01 * K), Rb(.2 * K, .05 * K, .005 * K, -.065 * K, .16 * K, .107 * K, P.pink, .01 * K), ...lights(.216, -.206, .09, .07), ...wheels4([-.16, -.05, .15], .055)],
   pickup: m => [Rb(.36 * K, .08 * K, .2 * K, 0, .075 * K, 0, m, .03 * K), ...cabin(m, .06, .155, .13, .075, .19), Rb(.16 * K, .01 * K, .17 * K, -.09 * K, .118 * K, 0, '#735537', .004 * K), ...[.093, -.093].map(z => Rb(.17 * K, .05 * K, .014 * K, -.09 * K, .14 * K, z * K, m, .005 * K)), Rb(.014 * K, .05 * K, .2 * K, -.172 * K, .14 * K, 0, m, .005 * K), Rb(.07 * K, .07 * K, .07 * K, -.07 * K, .158 * K, .03 * K, '#af7949', .01 * K), ...lights(.181, -.181, .085), ...wheels4([-.11, .11], .055)]
 };
+const CHROME = '#d9d4c4', STRIPE = '#f1e3c0';
+const trim70 = (len, y, wd) => [[.5, 1], [-.5, -1]].map(([h]) => Rb(.014 * K, .02 * K, (wd + .02) * K, (h * len + Math.sign(h) * .006) * K, (y - .035) * K, 0, CHROME, .005 * K)).concat([Rb(len * .86 * K, .016 * K, (wd + .008) * K, 0, y * K, 0, STRIPE, .004 * K)]);
+['hatch', 'sedan', 'suv'].forEach(k => { const f = CAR[k], d = {hatch: [.28, .085, .19], sedan: [.36, .08, .19], suv: [.33, .105, .2]}[k]; CAR[k] = m => [...f(m), ...trim70(d[0], d[1] + .01, d[2])]; });
 kind('carR', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e36338'));
-kind('carB', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#55aac6'));
-kind('carW', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#ede9de'));
+kind('carB', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#2f8a86'));
+kind('carW', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#e8d9b0'));
 kind('carG', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#739346'));
 kind('taxi', 'Taxi MoMo', 'ô tô', .65, .85, () => [...CAR.sedan(P.pink), Rb(.22, .1, .14, -.07, .72, 0, P.white, .04), Rb(.16, .04, .145, -.07, .72, 0, P.pink, .015)]);
 kind('van', 'Xe tải nhỏ', 'ô tô', .78, .95, () => CAR.truck('#e68835'));
 kind('pickup', 'Xe bán tải', 'ô tô', .65, .65, () => CAR.pickup('#e47e24'));
-kind('minivan', 'Xe van', 'ô tô', .66, .85, () => CAR.van('#93c3d4'));
+kind('minivan', 'Xe van', 'ô tô', .66, .85, () => CAR.van('#e8a317'));
 kind('bus', 'Xe buýt', 'xe buýt', 1.35, 1.15, () => [Rb(2.5, .7, .8, 0, .5, 0, '#e6b237', .14), Rb(2.46, .3, .82, -.02, .7, 0, P.glass, .1), Rb(2.4, .08, .74, 0, .9, 0, P.white, .06), Rb(.06, .34, .6, 1.24, .66, 0, P.glass, .03), Rb(1.6, .06, .83, -.2, .42, 0, P.pink, .02), Rb(.5, .14, .4, -.5, .99, 0, P.white, .05), ...[.3, -.3].flatMap(z => [Rb(.04, .08, .1, 1.26, .3, z, P.glow, .02), Rb(.04, .08, .1, -1.26, .3, z, P.tail, .02)]), ...[.8, -.8].flatMap(x => [.4, -.4].flatMap(z => wheelP(.18, x, .18, z, .08)))]);
 // homes: MoMo City's chapter 2/3 house styles at street scale
 const SCL = 2.9, sc = v => v * SCL;
 const yard = () => Rb(sc(.86), .08, sc(.82), 0, .04, 0, P.lot, .12);
 const winF = (w, h, x, y, z, ry = 0) => [Rb(w + .06, h + .06, .04, x, y, z, P.white, .02, ry), Rb(w, h, .05, x + (ry ? .012 : 0), y, z + (ry ? 0 : .012), P.glass, .02, ry)];
-const gableHouse = (wall, roof, tall) => () => { const bh = sc(tall ? .58 : .42), W = sc(.58), D = sc(.52); return [yard(), Rb(W, bh, D, 0, bh / 2 + .08, -.1, wall, .1), Gb(W + .2, .75, D + .28, 0, bh + .08, -.1, roof), Rb(.24, .6, .24, .4, bh + .55, -.45, roof, .05), Rb(.34, .58, .05, -.35, .37, D / 2 - .08, '#805a38', .04), ...winF(.36, .32, .35, bh * .55, D / 2 - .09), ...(tall ? winF(.36, .28, -.35, bh * .8, D / 2 - .09) : []), Rb(.5, .05, .3, -.35, .1, D / 2 + .08, P.podium, .03)]; };
+const gableHouse = (wall, roof, tall) => () => { const bh = sc(tall ? .58 : .42), W = sc(.58), D = sc(.52); return [yard(), Rb(W, bh, D, 0, bh / 2 + .08, -.1, wall, .1), Gb(W + .2, .75, D + .28, 0, bh + .08, -.1, roof), Rb(.24, .6, .24, .4, bh + .55, -.45, roof, .05), Rb(.03, .9, .03, -.3, bh + .75, -.1, '#cfc7b8', .01), Rb(.5, .03, .03, -.3, bh + 1.05, -.1, '#cfc7b8', .01), Rb(.4, .03, .03, -.3, bh + .88, -.1, '#cfc7b8', .01), Rb(.34, .58, .05, -.35, .37, D / 2 - .08, '#805a38', .04), ...winF(.36, .32, .35, bh * .55, D / 2 - .09), ...(tall ? winF(.36, .28, -.35, bh * .8, D / 2 - .09) : []), Rb(.5, .05, .3, -.35, .1, D / 2 + .08, P.podium, .03)]; };
 kind('houseA', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#f8f1e2', ROOFS[0], false));
 kind('houseB', 'Nhà hai tầng', 'nhà', 1.15, 2.6, gableHouse('#f4e5d7', ROOFS[3], true));
 kind('houseC', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#f4dbd7', ROOFS[4], false));
@@ -3032,7 +3035,7 @@ const loadImg = src => new Promise(res => { const i = new Image(); i.onload = ()
 async function shareCard(S) {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]); } catch (e) {}
   const W = 1080, Hc = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc; const x = cv.getContext('2d');
-  const F = (w, s) => `${w} ${s}px "Paytone One", "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', MOMO = '#7a2f10';
+  const F = (w, s) => `${w} ${s}px "Space Mono", "IBM Plex Mono", ui-monospace, monospace`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', MOMO = '#7a2f10';
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
   x.fillStyle = '#f5ecd6'; x.fillRect(0, 0, W, Hc);
   // header: the event's lockup on the left, the game's name on the right
