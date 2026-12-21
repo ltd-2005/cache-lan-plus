@@ -966,8 +966,11 @@ function assist(wx, wz) {
   const x = wx * .7 + best[0] * .3, z = wz * .7 + best[1] * .3, m = Math.hypot(x, z) || 1; return [x / m, z / m];
 }
 const comboWin = () => G.touch ? 1.35 : 1.05;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { input.keys.add(k); e.preventDefault(); } if (k === ' ' && G.mode === 'play') { dash(); e.preventDefault(); } });
-addEventListener('keyup', e => input.keys.delete(e.key.toLowerCase()));
+// physical key (e.code) so WASD works on any layout or IME; each key is tracked on its own, so holding W and adding D steers northeast
+const MOVE_CODES = {KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ArrowUp: 'arrowup', ArrowDown: 'arrowdown', ArrowLeft: 'arrowleft', ArrowRight: 'arrowright'};
+const moveKey = e => MOVE_CODES[e.code] || (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase()) ? e.key.toLowerCase() : null);
+addEventListener('keydown', e => { const m = moveKey(e); if (m) { input.keys.add(m); e.preventDefault(); } if (e.key === ' ' && G.mode === 'play') { dash(); e.preventDefault(); } });
+addEventListener('keyup', e => { const m = moveKey(e); if (m) input.keys.delete(m); });
 addEventListener('blur', () => input.keys.clear());   // no stuck keys after switching windows
 // keyboard shortcuts for testing on a computer: Enter starts or replays, P or Esc pauses and resumes
 addEventListener('keydown', e => {
@@ -1309,7 +1312,7 @@ function physics(e, wx, wz, dt, playing) {
   const fever = e.isPlayer && e.fever > 0, dashing = e.dash > 0;
   const maxV = (2.4 + e.r * 1.55) * (fever ? 1.35 : 1) * (e.isPlayer ? 1 : e.goal && e.goal.chase ? (e.pers === 'tease' ? (G.t > DUR - TIM_EARLY ? 1 : .94) : .97) : .88) * (dashing ? 2.3 : 1) * (INF && !e.isPlayer ? G.infSpd || 1 : 1), acc = (7 + e.r * 3.5) * (fever ? 1.3 : 1);
   e.vx += wx * acc * dt; e.vz += wz * acc * dt;
-  if (e.isPlayer && G.touch && (wx || wz) && !dashing) { // on touch, sideways drift dies quickly so turns are tight
+  if (e.isPlayer && (G.touch || input.keys.size) && (wx || wz) && !dashing) { // on touch or keyboard, sideways drift dies quickly so turns (W then +D = northeast) keep their speed
     const along = e.vx * wx + e.vz * wz, px = e.vx - wx * along, pz = e.vz - wz * along, k = Math.min(1, dt * 5);
     e.vx -= px * k; e.vz -= pz * k; if (along < 0) { e.vx -= wx * along * k; e.vz -= wz * along * k; }
     e.vx += wx * acc * dt * .35; e.vz += wz * acc * dt * .35;
