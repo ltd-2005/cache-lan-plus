@@ -26,19 +26,19 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff0f6'/%3E%3Crect x='6' y='40' width='9' height='9' rx='2' fill='%2332beff' transform='rotate(-18 10 44)'/%3E%3Crect x='47' y='10' width='10' height='7' rx='2' fill='%232fb874' transform='rotate(24 52 13)'/%3E%3Ccircle cx='32' cy='33' r='20' fill='%23f95396'/%3E%3Cpath d='M35 18L25 35h7l-3 12 11-18h-7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Work+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: a booth game, loud and warm, played in 60 seconds on a phone, set in 1974
    IDEA Katamari in a 70s city: a burnt-orange Cache rolls up everything smaller than itself
    PICTURE the 3D city filling the screen in harvest gold, avocado and teal, the ball and its lumpy load centre stage
    COLOUR retro print: cream paper, chocolate ink, burnt orange #b8431a (white on it 5.6:1), harvest gold, avocado, teal; no gradients
-   TYPE Paytone One for titles and numbers, Work Sans for text
+   TYPE monospace everywhere: Space Mono bold for titles and readouts, IBM Plex Mono for text
    LAYOUT phone: slim HUD card on top, full-screen city, drag anywhere to roll; three-stripe band on every panel */
 :root{color-scheme:light;--ink:#3b2316;--muted:#6b4a35;--pink:#b8431a;--momo:#7a2f10;--pinkE:#7e2c0f;--cyan:#2a8f8a;--blue:#2f7a8c;--green:#5e7020;--gold:#e8a317;--red:#a8321a;--cream:#f6eedc;--paper:#f6eedc;--stripe1:#d9541e;--stripe2:#e8a317;--stripe3:#5e7020}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:#e9d3a0;color:var(--ink);font:600 16px/1.35 "Work Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+body{margin:0;background:#e9d3a0;color:var(--ink);font:500 15px/1.4 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .card{background:var(--cream);border:3px solid #ebc260;border-radius:18px;box-shadow:0 4px 0 #dba830,0 10px 24px rgba(59,35,22,.14)}
@@ -646,7 +646,7 @@ body:has(.deal) #tags,body:has(.deal) .seek{visibility:hidden}
 @media (max-height:600px){.panel p.tagline{display:none}.tiles{margin-top:10px;gap:6px}.tile{min-height:40px}.panel .go{margin-top:9px}}
 
 /* ---- 70s retro print layer ---- */
-h1,h2,.sz b,.tm,.count,.rank strong,.rank .L,.stats b,.toast span,.go,.combo b,.kot b,.pin{font-family:"Paytone One","Work Sans",sans-serif;font-weight:400;font-synthesis:none}
+h1,h2,.sz b,.tm,.count,.rank strong,.rank .L,.stats b,.toast span,.go,.combo b,.kot b,.pin{font-family:"Space Mono","IBM Plex Mono",ui-monospace,monospace;font-weight:700;font-synthesis:none;letter-spacing:-.02em}
 .go{letter-spacing:.01em}
 .card{border:3px solid var(--ink);border-radius:20px;background:var(--paper);box-shadow:4px 5px 0 var(--ink)}
 .panel{position:relative;overflow-x:hidden;padding-top:34px}
@@ -667,4 +667,25 @@ h1,h2,.sz b,.tm,.count,.rank strong,.rank .L,.stats b,.toast span,.go,.combo b,.
 .pin.big{background:var(--pink);color:var(--paper)}
 .quiz button{background:#fbf5e6;border:2px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+
+/* ---- 70s retro-tech layer: monospace, keycaps, console readouts ---- */
+body,button,input,select,textarea,.panel p,.steps div{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+h1{font-size:clamp(28px,8.4vw,38px);letter-spacing:-.04em;text-transform:uppercase}
+h2{font-size:21px;text-transform:uppercase}
+.panel p{font-size:14px}
+.card,.panel,.cardBox img{border-radius:6px}
+.panel{border-radius:8px}
+.go,.tile,.tog,.quiz button,.stats div,.hbtn,.pin,.exLink,.lbTabs,.lbTabs button,.mpField input,.mpill,.ctl .seg button,.tut .skip,.toast,.hint{border-radius:5px!important}
+.go{text-transform:uppercase;letter-spacing:.06em;font-size:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 0 var(--ink)}
+.go.alt,.go.out{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(59,35,22,.12),0 4px 0 var(--ink)}
+.go:active,.go.pressed{box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 1px 0 var(--ink)}
+.stats small,.sz small,.ctx,.toast b{text-transform:uppercase;letter-spacing:.05em}
+.hud,.ph .tm,.ph .sz{background:#2a170d;color:#ffb000;border:2px solid var(--ink);box-shadow:2px 3px 0 var(--ink)}
+.hud .tm,.hud .sz b,.ph .sz b{color:#ffb000;text-shadow:0 0 4px rgba(255,176,0,.45)}
+.hud .sz small{color:#e8a317}
+.tm.hurry{color:#ff7a4d!important}
+.hud .sz .bar,.ph .sz .bar{background:#5a3a22}
+.hud .sz .bar i,.ph .sz .bar i{background:#ffb000}
+#tmRing{stroke:#ffb000}.tm svg circle:first-child{stroke:#5a3a22}
+.panel::before{height:14px}
 </style>
