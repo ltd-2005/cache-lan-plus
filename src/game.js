@@ -1,14 +1,31 @@
 /* ============================================================================================
-   CACHE LĂN - a Katamari-style booth game. A tiny pink Cache rolls through a low-poly Cache City
-   and swallows everything smaller than itself. 60 seconds, drag to roll, grow as big as you can.
+   BOWL OVER - a Katamari-style game. A bowling ball rolls through a low-poly city and swallows
+   everything smaller than itself. 60 seconds, drag to roll, grow as big as you can.
    ============================================================================================ */
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d) { try { const v = localStorage.getItem('cachelan-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('cachelan-' + k, JSON.stringify(v)); } catch (e) {} }
 };
+/* ---------------- languages ---------------- */
+// Every text in the code is English and goes through T() just before it is shown, so a new language takes effect at once.
+// The other languages come from src/lang.txt, put here by tools/build.py: [English, vi, fr, zh, ja, es, pt] per row.
+const L10N = /*LANG*/[];
+const LANGS = [['en', 'EN', 'English'], ['vi', 'VI', 'Tiếng Việt'], ['fr', 'FR', 'Français'], ['zh', '中文', '简体中文'], ['ja', '日本語', '日本語'], ['es', 'ES', 'Español'], ['pt', 'PT', 'Português']];
+const LANG_TAG = {en: 'en-GB', vi: 'vi-VN', fr: 'fr-FR', zh: 'zh-CN', ja: 'ja-JP', es: 'es-ES', pt: 'pt-BR'};
+let LANG = 'en', DICT = new Map();
+const T = (s, ...a) => { const t = DICT.get(s) ?? s; return a.length ? t.replace(/\{(\d)\}/g, (_, i) => a[i]) : t; };
+const LOCALE = () => LANG_TAG[LANG];
+function setLang(id) {
+  const k = Math.max(0, LANGS.findIndex(l => l[0] === id)); LANG = LANGS[k][0]; DICT = new Map(k ? L10N.map(r => [r[0], r[k]]) : []); store.set('lang', LANG);
+  const root = document.documentElement; root.lang = LANG === 'zh' ? 'zh-Hans' : LANG; document.title = T('Bowl Over');
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.querySelectorAll('[data-ta]').forEach(e => e.setAttribute('aria-label', T(e.dataset.ta)));
+  for (const [v, t] of [['tEat', 'EDIBLE'], ['tBite', 'BITE!'], ['tDash', 'DASH-BITE'], ['tDodge', 'DODGE!'], ['tRun', 'RUN!']]) root.style.setProperty('--' + v, JSON.stringify(T(t)));   // the words on the rivals' tags (.rtag in head.html)
+  const h = $('#hint span'); if (h) h.textContent = T(matchMedia('(hover: hover) and (pointer: fine)').matches ? 'WASD / arrows to roll, Space to dash' : 'Touch and drag to roll');
+}
+setLang(store.get('lang', 'en'));
 if (location.hash === '#reset') ['best', 'seen', 'titled'].forEach(k => { try { localStorage.removeItem('cachelan-' + k); } catch (e) {} });
-if (!window.THREE) { document.body.insertAdjacentHTML('beforeend', '<div class="err">Không tải được thư viện 3D. Kiểm tra mạng rồi tải lại trang nhé.</div>'); throw new Error('three missing'); }
+if (!window.THREE) { document.body.insertAdjacentHTML('beforeend', `<div class="err">${T('Could not load the 3D library. Check your connection and reload the page.')}</div>`); throw new Error('three missing'); }
 
 const LITE = (() => { if (location.hash === '#lite') return true; if (location.hash === '#full') return false; const v = store.get('gfx', null); if (v) return v === 'lite'; return (navigator.deviceMemory || 8) <= 4; })();
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -16,11 +33,12 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------------- tuning ---------------- */
 let DUR = 60;                   // seconds per run (a multiplayer match sets its own)
 const CAP = LITE ? 36 : 64;     // most objects kept visibly stuck to the ball
-const TIERS = [                 // [radius, name, what it unlocks]
-  [.3, 'Cache tí hon', 'trà sữa, nón, mèo'], [.4, 'Cỡ ghế đá', 'ghế, xe máy, cây'], [.75, 'Cỡ ô tô', 'ô tô, ki-ốt'],
-  [1.44, 'Cỡ ngôi nhà', 'nhà, xe buýt'], [2.25, 'Cỡ cao ốc', 'cao ốc'], [3, 'Cỡ tháp Primary', 'tháp Primary'],
-  [4, 'Cỡ toà Trung Tâm', 'toà nhà Trung Tâm'], [5.5, 'Nuốt cả thành phố!', '']];
+const TIERS = [                 // [radius, name, what it unlocks, the same in short]
+  [.3, 'Tiny ball', 'bubble tea, cones, cats', 'cats'], [.4, 'Bench size', 'benches, scooters, trees', 'scooters'], [.75, 'Car size', 'cars, kiosks', 'cars'],
+  [1.44, 'House size', 'houses, buses', 'houses'], [2.25, 'Office block size', 'office blocks', 'office blocks'], [3, 'Primary Tower size', 'the Primary Tower', 'the Primary Tower'],
+  [4, 'Central Tower size', 'the Central Tower', 'the Central Tower'], [5.5, 'Swallow the whole city!', '', 'the whole city']];
 const RANK = {S: 35, A: 25, B: 9};       // metres
+const rankOf = m => m >= RANK.S ? 'S' : m >= RANK.A ? 'A' : m >= RANK.B ? 'B' : 'C';
 
 /* ---------------- renderer, scene, camera ---------------- */
 const canvas = $('#gl');
@@ -112,63 +130,63 @@ const ROOFS = ['#9a4a22', '#b8431a', '#6b4a35', '#4f5d2a', '#8a3a1e', '#7a5a3a']
 function kind(id, label, cat, s, h, build) { KINDS[id] = {id, label, cat, s, h, geo: merge(build()), _parts: build}; }
 
 // small things
-kind('cup', 'Ly trà sữa', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#edcfb4', 10, 0, 0, .045), Cyl(.05, .035, 0, .025, 0, '#543d28', 10), Cyl(.064, .03, 0, .175, 0, P.white, 10), Cyl(.012, .14, .02, .24, 0, P.pink, 6, 0, .25)]);
-kind('cone', 'Nón giao thông', 'đồ lặt vặt', .1, .26, () => [Rb(.2, .035, .2, 0, .018, 0, P.orange, .03), Co(.085, .22, 0, .14, 0, P.orange, 10), Cyl(.058, .04, 0, .13, 0, P.white, 10, 0, 0, .066)]);
-kind('coin', 'Đồng xu', 'đồ lặt vặt', .1, .2, () => [Cyl(.095, .035, 0, .1, 0, P.pink, 16, Math.PI / 2), Cyl(.07, .04, 0, .1, 0, '#f4dbd7', 16, Math.PI / 2), Rb(.05, .05, .044, 0, .1, 0, P.white, .015)]);
-kind('flowerP', 'Chậu hoa', 'cây cối', .1, .26, () => [Cyl(.075, .1, 0, .05, 0, '#d2843f', 8, 0, 0, .055), Ball(.075, .06, .075, 0, .14, 0, P.leaf), Ball(.035, .035, .035, .03, .2, .02, P.pink), Ball(.03, .03, .03, -.04, .19, -.02, P.yellow)]);
-kind('flowerY', 'Khóm hoa', 'cây cối', .1, .22, () => [Ball(.09, .07, .09, 0, .06, 0, P.leaf2), Ball(.035, .035, .035, .03, .13, .02, P.yellow), Ball(.03, .03, .03, -.04, .12, -.03, P.white), Ball(.03, .03, .03, 0, .12, .05, '#ef8d7e'), Ball(.028, .028, .028, -.05, .11, .04, '#dba0af')]);
-kind('banhmi', 'Ổ bánh mì', 'đồ ăn vặt', .12, .1, () => [Ball(.13, .05, .055, 0, .05, 0, '#e4a369'), Rb(.16, .02, .03, 0, .09, 0, '#bc7538', .01), Ball(.09, .015, .04, 0, .075, .035, '#95af71')]);
-kind('can', 'Lon nước', 'đồ ăn vặt', .07, .12, () => [Cyl(.035, .1, 0, .05, 0, P.red, 12), Cyl(.036, .02, 0, .06, 0, P.white, 12), Cyl(.032, .012, 0, .105, 0, '#dcd2c8', 12)]);
-kind('duck', 'Vịt cao su', 'đồ lặt vặt', .08, .14, () => [Ball(.07, .055, .055, 0, .055, 0, P.yellow), Ball(.042, .042, .042, .04, .12, 0, P.yellow), Rb(.045, .018, .035, .085, .115, 0, P.orange, .008), Ball(.008, .008, .008, .07, .135, .025, P.ink), Ball(.008, .008, .008, .07, .135, -.025, P.ink)]);
-kind('hydrant', 'Trụ cứu hoả', 'đồ lặt vặt', .1, .3, () => [Rb(.16, .035, .16, 0, .018, 0, '#bc5735', .03), Cyl(.06, .2, 0, .13, 0, P.red, 12, 0, 0, .068), Ball(.064, .05, .064, 0, .23, 0, P.red), Cyl(.025, .16, 0, .15, 0, '#bc5735', 8, 0, Math.PI / 2), Cyl(.02, .03, 0, .28, 0, '#bc5735', 8)]);
-kind('bin', 'Thùng rác', 'đồ lặt vặt', .15, .34, () => [Rb(.24, .28, .24, 0, .14, 0, '#739346', .05), Rb(.27, .05, .27, 0, .3, 0, '#577132', .05), Rb(.08, .025, .04, 0, .34, 0, '#577132', .01), Rb(.12, .06, .01, 0, .18, .125, P.white, .02)]);
-kind('mailbox', 'Hòm thư', 'đồ lặt vặt', .12, .5, () => [Cyl(.025, .3, 0, .15, 0, P.dark, 8), Rb(.16, .14, .22, 0, .37, 0, P.blue, .04), Rb(.165, .02, .1, 0, .35, .06, P.white, .008), Rb(.17, .03, .23, 0, .45, 0, '#4992aa', .03)]);
-kind('lamp', 'Cột đèn', 'đồ lặt vặt', .12, 1.4, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.3, 0, .68, 0, P.grey, 8, 0, 0, .042), Rb(.34, .06, .12, .12, 1.32, 0, P.grey, .03), Rb(.2, .02, .08, .17, 1.285, 0, '#f6e1b2', .01)]);
-kind('tlight', 'Đèn giao thông', 'đồ lặt vặt', .12, 1.3, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.05, 0, .55, 0, P.grey, 8), Rb(.14, .38, .14, 0, 1.15, 0, P.tire, .04), Ball(.04, .04, .02, 0, 1.27, .07, '#ec8867'), Ball(.04, .04, .02, 0, 1.15, .07, '#e6b237'), Ball(.04, .04, .02, 0, 1.03, .07, '#8db751')]);
-kind('cat', 'Mèo', 'thú cưng', .14, .26, () => [Ball(.12, .085, .08, 0, .1, 0, '#e68835'), Ball(.07, .065, .065, .11, .19, 0, '#e68835'), Co(.025, .05, .12, .26, .03, '#e68835', 4), Co(.025, .05, .12, .26, -.03, '#e68835', 4), Cyl(.016, .16, -.15, .16, 0, '#e68835', 6, 0, .55), Ball(.01, .01, .01, .17, .2, .025, P.ink), Ball(.01, .01, .01, .17, .2, -.025, P.ink)]);
-kind('dog', 'Cún', 'thú cưng', .18, .34, () => [Ball(.15, .1, .09, 0, .17, 0, P.white), Ball(.08, .075, .075, .15, .27, 0, P.white), Ball(.03, .05, .02, .15, .26, .07, '#c28957'), Ball(.03, .05, .02, .15, .26, -.07, '#c28957'), Cyl(.03, .1, .1, .05, .05, P.white, 6), Cyl(.03, .1, -.1, .05, .05, P.white, 6), Cyl(.03, .1, .1, .05, -.05, P.white, 6), Cyl(.03, .1, -.1, .05, -.05, P.white, 6), Ball(.025, .025, .025, .23, .27, 0, P.ink), Cyl(.015, .1, -.16, .22, 0, P.white, 6, 0, .7)]);
+kind('cup', 'Bubble tea', 'snacks', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#edcfb4', 10, 0, 0, .045), Cyl(.05, .035, 0, .025, 0, '#543d28', 10), Cyl(.064, .03, 0, .175, 0, P.white, 10), Cyl(.012, .14, .02, .24, 0, P.pink, 6, 0, .25)]);
+kind('cone', 'Traffic cone', 'clutter', .1, .26, () => [Rb(.2, .035, .2, 0, .018, 0, P.orange, .03), Co(.085, .22, 0, .14, 0, P.orange, 10), Cyl(.058, .04, 0, .13, 0, P.white, 10, 0, 0, .066)]);
+kind('coin', 'Coin', 'clutter', .1, .2, () => [Cyl(.095, .035, 0, .1, 0, P.pink, 16, Math.PI / 2), Cyl(.07, .04, 0, .1, 0, '#f4dbd7', 16, Math.PI / 2), Rb(.05, .05, .044, 0, .1, 0, P.white, .015)]);
+kind('flowerP', 'Flower pot', 'plants', .1, .26, () => [Cyl(.075, .1, 0, .05, 0, '#d2843f', 8, 0, 0, .055), Ball(.075, .06, .075, 0, .14, 0, P.leaf), Ball(.035, .035, .035, .03, .2, .02, P.pink), Ball(.03, .03, .03, -.04, .19, -.02, P.yellow)]);
+kind('flowerY', 'Flower patch', 'plants', .1, .22, () => [Ball(.09, .07, .09, 0, .06, 0, P.leaf2), Ball(.035, .035, .035, .03, .13, .02, P.yellow), Ball(.03, .03, .03, -.04, .12, -.03, P.white), Ball(.03, .03, .03, 0, .12, .05, '#ef8d7e'), Ball(.028, .028, .028, -.05, .11, .04, '#dba0af')]);
+kind('banhmi', 'Banh mi', 'snacks', .12, .1, () => [Ball(.13, .05, .055, 0, .05, 0, '#e4a369'), Rb(.16, .02, .03, 0, .09, 0, '#bc7538', .01), Ball(.09, .015, .04, 0, .075, .035, '#95af71')]);
+kind('can', 'Soda can', 'snacks', .07, .12, () => [Cyl(.035, .1, 0, .05, 0, P.red, 12), Cyl(.036, .02, 0, .06, 0, P.white, 12), Cyl(.032, .012, 0, .105, 0, '#dcd2c8', 12)]);
+kind('duck', 'Rubber duck', 'clutter', .08, .14, () => [Ball(.07, .055, .055, 0, .055, 0, P.yellow), Ball(.042, .042, .042, .04, .12, 0, P.yellow), Rb(.045, .018, .035, .085, .115, 0, P.orange, .008), Ball(.008, .008, .008, .07, .135, .025, P.ink), Ball(.008, .008, .008, .07, .135, -.025, P.ink)]);
+kind('hydrant', 'Fire hydrant', 'clutter', .1, .3, () => [Rb(.16, .035, .16, 0, .018, 0, '#bc5735', .03), Cyl(.06, .2, 0, .13, 0, P.red, 12, 0, 0, .068), Ball(.064, .05, .064, 0, .23, 0, P.red), Cyl(.025, .16, 0, .15, 0, '#bc5735', 8, 0, Math.PI / 2), Cyl(.02, .03, 0, .28, 0, '#bc5735', 8)]);
+kind('bin', 'Trash can', 'clutter', .15, .34, () => [Rb(.24, .28, .24, 0, .14, 0, '#739346', .05), Rb(.27, .05, .27, 0, .3, 0, '#577132', .05), Rb(.08, .025, .04, 0, .34, 0, '#577132', .01), Rb(.12, .06, .01, 0, .18, .125, P.white, .02)]);
+kind('mailbox', 'Mailbox', 'clutter', .12, .5, () => [Cyl(.025, .3, 0, .15, 0, P.dark, 8), Rb(.16, .14, .22, 0, .37, 0, P.blue, .04), Rb(.165, .02, .1, 0, .35, .06, P.white, .008), Rb(.17, .03, .23, 0, .45, 0, '#4992aa', .03)]);
+kind('lamp', 'Lamp post', 'clutter', .12, 1.4, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.3, 0, .68, 0, P.grey, 8, 0, 0, .042), Rb(.34, .06, .12, .12, 1.32, 0, P.grey, .03), Rb(.2, .02, .08, .17, 1.285, 0, '#f6e1b2', .01)]);
+kind('tlight', 'Traffic light', 'clutter', .12, 1.3, () => [Rb(.12, .06, .12, 0, .03, 0, P.grey, .02), Cyl(.03, 1.05, 0, .55, 0, P.grey, 8), Rb(.14, .38, .14, 0, 1.15, 0, P.tire, .04), Ball(.04, .04, .02, 0, 1.27, .07, '#ec8867'), Ball(.04, .04, .02, 0, 1.15, .07, '#e6b237'), Ball(.04, .04, .02, 0, 1.03, .07, '#8db751')]);
+kind('cat', 'Cat', 'pets', .14, .26, () => [Ball(.12, .085, .08, 0, .1, 0, '#e68835'), Ball(.07, .065, .065, .11, .19, 0, '#e68835'), Co(.025, .05, .12, .26, .03, '#e68835', 4), Co(.025, .05, .12, .26, -.03, '#e68835', 4), Cyl(.016, .16, -.15, .16, 0, '#e68835', 6, 0, .55), Ball(.01, .01, .01, .17, .2, .025, P.ink), Ball(.01, .01, .01, .17, .2, -.025, P.ink)]);
+kind('dog', 'Dog', 'pets', .18, .34, () => [Ball(.15, .1, .09, 0, .17, 0, P.white), Ball(.08, .075, .075, .15, .27, 0, P.white), Ball(.03, .05, .02, .15, .26, .07, '#c28957'), Ball(.03, .05, .02, .15, .26, -.07, '#c28957'), Cyl(.03, .1, .1, .05, .05, P.white, 6), Cyl(.03, .1, -.1, .05, .05, P.white, 6), Cyl(.03, .1, .1, .05, -.05, P.white, 6), Cyl(.03, .1, -.1, .05, -.05, P.white, 6), Ball(.025, .025, .025, .23, .27, 0, P.ink), Cyl(.015, .1, -.16, .22, 0, P.white, 6, 0, .7)]);
 const personKit = (shirt, skin, hair, pants = P.dark) => () => [Cyl(.035, .2, 0, .1, .045, pants, 8), Cyl(.035, .2, 0, .1, -.045, pants, 8), Rb(.06, .03, .05, .02, .015, .045, P.tire, .012), Rb(.06, .03, .05, .02, .015, -.045, P.tire, .012), Rb(.13, .21, .17, 0, .3, 0, shirt, .05), Ball(.07, .075, .07, 0, .47, 0, skin), Ball(.075, .045, .075, -.01, .52, 0, hair), Cyl(.025, .17, 0, .31, .1, shirt, 6, .25), Cyl(.025, .17, 0, .31, -.1, shirt, 6, -.25), Ball(.022, .022, .022, 0, .22, .12, skin), Ball(.022, .022, .022, 0, .22, -.12, skin)];
-kind('personP', 'Bạn áo hồng', 'bạn đi ké', .16, .56, personKit(P.pink, P.skin, P.hair));
-kind('personB', 'Bạn áo xanh', 'bạn đi ké', .16, .56, personKit('#52cdc9', P.skin2, P.hair, '#425358'));
-kind('personY', 'Bạn áo vàng', 'bạn đi ké', .16, .56, personKit(P.yellow, P.skin, '#714b29', '#756166'));
+kind('personP', 'Pink shirt', 'passengers', .16, .56, personKit(P.pink, P.skin, P.hair));
+kind('personB', 'Blue shirt', 'passengers', .16, .56, personKit('#52cdc9', P.skin2, P.hair, '#425358'));
+kind('personY', 'Yellow shirt', 'passengers', .16, .56, personKit(P.yellow, P.skin, '#714b29', '#756166'));
 // more people: a few everyday ones, and some meme-ish characters (all made up, nobody in particular)
 const VOICE = {
-  memeMilkTea: ['Đừng làm đổ trân châu của tui!', 'Full topping đó nha!'], memeTiktok: ['Đang quay trend mà!', 'Cho lên xu hướng với!'], memeSleepy: ['Cho ngủ thêm 5 phút…', 'Zzz…'],
-  memeShopping: ['Chốt đơn! Chốt đơn!', 'Freeship cho bạn nè!'], grandma: ['Cháu ơi chậm thôi!', 'Bà đi chợ mà!'],
-  catQ: ['Meo… hay không meo?', 'Mở hộp ra mới biết!', 'Vừa sống vừa… meo!'], klein: ['Tớ không có bên trong đâu!', 'Đổ nước vào thì… chảy đi đâu?'], theseus: ['Thay hết ván rồi, vẫn là tớ chứ?', 'Ván mới thơm mùi gỗ!'], mobius: ['Tớ chỉ có một mặt!', 'Đi mãi vẫn về chỗ cũ!'],
-  memeUncle: ['Uống trà đá không cháu?', 'Từ từ, bụng chú to lắm!'], memeDino: ['Graooo!', 'Khủng long cũng biết sợ!'], memeBanana: ['Chuối chưa chín đâu!', 'Đừng bóc tớ!'],
-  memeSelfie: ['Khoan, cho chụp cái đã!', 'Góc này lên hình đẹp!'], memeGym: ['Tay to không sợ!', 'Để anh nâng thử xem!'], memeDeadline: ['Deadline dí sát rồi!', 'Sếp ơi em làm xong rồi!'], memeDab: ['Dab cái nhẹ!', 'Né đẹp chưa?'],
-  dog: ['Gâu gâu!'], dogBlack: ['Gâu gâu!', 'Grừ…'], dogSpot: ['Gâu!'], dogCorgi: ['Gâu gâu!', 'Chân ngắn chạy không kịp!'], cat: ['Meo~', 'Méo!'], catBlack: ['Meo~'], catGrey: ['Méo!'],
-  chicken: ['Ò ó o!', 'Cục ta cục tác!'], chick: ['Chiếp chiếp!'], pigeon: ['Gù gù~'], rabbit: ['Thỏ chạy đây!'], pig: ['Ụt ịt!'], goat: ['Beee~'], cow: ['Bòooo~'], buffalo: ['Ummmo~', 'Trâu chậm thôi mà!']
+  memeMilkTea: ["Don't spill my boba!", "It's fully loaded!"], memeTiktok: ["I'm filming a trend!", 'Make me go viral!'], memeSleepy: ['Five more minutes…', 'Zzz…'],
+  memeShopping: ['Sold! Sold!', 'Free shipping for you!'], grandma: ['Slow down, dear!', "I'm off to the market!"],
+  catQ: ['Meow… or no meow?', 'Open the box to find out!', 'Alive and… meow!'], klein: ['I have no inside!', 'Pour water in… where does it go?'], theseus: ['All new planks. Still me?', 'Mmm, new-wood smell!'], mobius: ['I only have one side!', 'Round and round, back again!'],
+  memeUncle: ['Iced tea, kid?', 'Easy, mind the belly!'], memeDino: ['Raaawr!', 'Dinosaurs get scared too!'], memeBanana: ["I'm not ripe yet!", "Don't peel me!"],
+  memeSelfie: ['Wait, one more photo!', 'This is my good side!'], memeGym: ['These arms fear nothing!', 'Let me lift that!'], memeDeadline: ['The deadline is here!', "Boss, it's done!"], memeDab: ['Time to dab!', 'Smooth dodge, huh?'],
+  dog: ['Woof woof!'], dogBlack: ['Woof woof!', 'Grr…'], dogSpot: ['Woof!'], dogCorgi: ['Woof woof!', "Short legs, can't run!"], cat: ['Meow~', 'Mrow!'], catBlack: ['Meow~'], catGrey: ['Mrow!'],
+  chicken: ['Cock-a-doodle-doo!', 'Cluck cluck!'], chick: ['Cheep cheep!'], pigeon: ['Coo coo~'], rabbit: ['Bunny on the run!'], pig: ['Oink oink!'], goat: ['Beee~'], cow: ['Moo~'], buffalo: ['Mmmuh~', 'Buffaloes take it slow!']
 };
 const legs4 = (L, W, h, r, c, y0 = 0) => [[L, W], [L, -W], [-L, W], [-L, -W]].map(([x, z]) => Cyl(r, h, x, y0 + h / 2, z, c, 6));   // four legs for animals
 const facing = (x, y, z, r, c) => Cyl(.002, r * 2.2, x, y, z, c, 6, 0, -Math.PI / 2, r);   // a little cone pointing forward (+x): snouts, beaks
-kind('personG', 'Bạn áo xanh lá', 'bạn đi ké', .16, .56, personKit('#739346', P.skin, P.hair, '#425358'));
-kind('personR', 'Bạn áo đỏ', 'bạn đi ké', .16, .56, personKit(P.red, P.skin2, '#3b2316', '#705c48'));
-kind('personNon', 'Cô đội nón lá', 'bạn đi ké', .16, .62, () => [...personKit(P.white, P.skin, P.hair, '#edcfb4')(), Co(.14, .1, 0, .575, 0, '#ebdab2', 12), Cyl(.003, .1, .05, .5, 0, '#c28957', 4, 0, .5)]);
-kind('personOld', 'Ông cụ tập thể dục', 'bạn đi ké', .16, .56, () => [...personKit('#f8f1e2', '#e3b68d', '#dcd2c8', '#805a38')(), Rb(.1, .008, .016, .07, .5, 0, P.ink, .004)]);
-kind('memeUncle', 'Chú ba lỗ bụng bia', 'hội meme', .18, .56, () => [
+kind('personG', 'Green shirt', 'passengers', .16, .56, personKit('#739346', P.skin, P.hair, '#425358'));
+kind('personR', 'Red shirt', 'passengers', .16, .56, personKit(P.red, P.skin2, '#3b2316', '#705c48'));
+kind('personNon', 'Lady in a leaf hat', 'passengers', .16, .62, () => [...personKit(P.white, P.skin, P.hair, '#edcfb4')(), Co(.14, .1, 0, .575, 0, '#ebdab2', 12), Cyl(.003, .1, .05, .5, 0, '#c28957', 4, 0, .5)]);
+kind('personOld', 'Grandpa exercising', 'passengers', .16, .56, () => [...personKit('#f8f1e2', '#e3b68d', '#dcd2c8', '#805a38')(), Rb(.1, .008, .016, .07, .5, 0, P.ink, .004)]);
+kind('memeUncle', 'Beer-belly uncle', 'memes', .18, .56, () => [
   Cyl(.034, .18, 0, .09, .05, P.skin, 8), Cyl(.034, .18, 0, .09, -.05, P.skin, 8), Rb(.075, .02, .06, .02, .01, .05, '#55aac6', .008), Rb(.075, .02, .06, .02, .01, -.05, '#55aac6', .008),
   Rb(.15, .09, .19, 0, .22, 0, '#5693a8', .03), Ball(.13, .13, .13, .03, .32, 0, P.white), Ball(.06, .05, .09, .12, .29, 0, P.skin),
   Cyl(.03, .17, 0, .33, .13, P.skin, 6, .3), Cyl(.03, .17, 0, .33, -.13, P.skin, 6, -.3), Cyl(.022, .07, .03, .23, .16, '#e6b237', 8),
   Ball(.072, .075, .072, 0, .5, 0, P.skin), Ball(.075, .03, .075, -.015, .495, 0, '#362b21'), Rb(.016, .012, .07, .07, .475, 0, '#362b21', .004)]);
-kind('memeDino', 'Bạn mặc đồ khủng long', 'hội meme', .2, .66, () => [
+kind('memeDino', 'Dinosaur costume', 'memes', .2, .66, () => [
   Cyl(.05, .14, 0, .07, .065, '#85a459', 8), Cyl(.05, .14, 0, .07, -.065, '#85a459', 8), Ball(.13, .17, .12, 0, .3, 0, '#85a459'), Ball(.07, .13, .09, .07, .29, 0, '#e4e7a0'),
   Cyl(.07, .26, -.18, .2, 0, '#85a459', 8, 0, 1.15, .015), Cyl(.016, .07, .12, .37, .07, '#85a459', 6, 0, -1.2), Cyl(.016, .07, .12, .37, -.07, '#85a459', 6, 0, -1.2),
   Ball(.13, .085, .09, .08, .54, 0, '#85a459'), Rb(.1, .014, .14, .15, .5, 0, P.white, .005), Ball(.024, .024, .024, .1, .6, .055, P.white), Ball(.024, .024, .024, .1, .6, -.055, P.white),
   Ball(.012, .012, .012, .12, .605, .058, P.ink), Ball(.012, .012, .012, .12, .605, -.058, P.ink), ...[-.06, 0, .06].map(x => Co(.025, .05, x - .03, .64, 0, '#637d40', 4))]);
-kind('memeBanana', 'Bạn mặc đồ quả chuối', 'hội meme', .16, .66, () => [
+kind('memeBanana', 'Banana costume', 'memes', .16, .66, () => [
   Cyl(.03, .14, 0, .07, .045, P.dark, 8), Cyl(.03, .14, 0, .07, -.045, P.dark, 8), Ball(.1, .15, .1, 0, .24, 0, '#eabd54'), Ball(.092, .14, .092, .025, .39, 0, '#eabd54'), Ball(.065, .09, .065, .055, .53, 0, '#eabd54'),
   Cyl(.016, .07, .08, .63, 0, '#714b29', 6, 0, -.5), Ball(.02, .06, .055, .105, .4, 0, P.skin), Ball(.008, .008, .008, .122, .415, .022, P.ink), Ball(.008, .008, .008, .122, .415, -.022, P.ink),
   Cyl(.022, .15, .01, .33, .1, '#eabd54', 6, .5), Cyl(.022, .15, .01, .33, -.1, '#eabd54', 6, -.5), Ball(.03, .06, .03, -.02, .16, 0, '#cf9b22')]);
-kind('memeSelfie', 'Thánh sống ảo', 'hội meme', .16, .7, () => [...personKit('#ef8d7e', P.skin, '#3b2316', P.white)(), Rb(.02, .026, .13, .068, .48, 0, P.ink, .006),
+kind('memeSelfie', 'Selfie addict', 'memes', .16, .7, () => [...personKit('#ef8d7e', P.skin, '#3b2316', P.white)(), Rb(.02, .026, .13, .068, .48, 0, P.ink, .006),
   Cyl(.008, .34, .06, .44, .2, P.grey, 6, -.45), Rb(.012, .08, .045, .09, .6, .27, P.ink, .005)]);
-kind('memeGym', 'Anh gym tay to', 'hội meme', .19, .58, () => [Cyl(.04, .2, 0, .1, .05, '#425358', 8), Cyl(.04, .2, 0, .1, -.05, '#425358', 8), Rb(.06, .03, .05, .02, .015, .05, P.white, .012), Rb(.06, .03, .05, .02, .015, -.05, P.white, .012),
+kind('memeGym', 'Gym bro', 'memes', .19, .58, () => [Cyl(.04, .2, 0, .1, .05, '#425358', 8), Cyl(.04, .2, 0, .1, -.05, '#425358', 8), Rb(.06, .03, .05, .02, .015, .05, P.white, .012), Rb(.06, .03, .05, .02, .015, -.05, P.white, .012),
   Rb(.15, .22, .26, 0, .32, 0, P.ink, .06), Ball(.06, .045, .08, .07, .38, 0, P.skin2), Ball(.055, .1, .055, 0, .33, .17, P.skin2), Ball(.055, .1, .055, 0, .33, -.17, P.skin2), Ball(.05, .05, .05, 0, .46, .15, P.skin2), Ball(.05, .05, .05, 0, .46, -.15, P.skin2),
   Cyl(.025, .08, .03, .22, .19, '#e88f41', 8), Ball(.068, .07, .068, 0, .52, 0, P.skin2), Ball(.07, .03, .07, -.01, .57, 0, P.ink)]);
-kind('memeDeadline', 'Dân văn phòng chạy deadline', 'hội meme', .17, .56, () => [...personKit(P.white, P.skin, P.hair, '#425358')(), Rb(.012, .13, .03, .068, .32, 0, P.red, .004),
+kind('memeDeadline', 'Office worker on a deadline', 'memes', .17, .56, () => [...personKit(P.white, P.skin, P.hair, '#425358')(), Rb(.012, .13, .03, .068, .32, 0, P.red, .004),
   Rb(.16, .012, .12, .12, .28, 0, '#ae9780', .004), Rb(.012, .1, .12, .065, .33, 0, '#459e9b', .004), Ball(.012, .02, .012, .06, .52, .065, '#aed7e4')]);
-kind('memeDab', 'Bạn đang dab', 'hội meme', .17, .6, () => [Cyl(.035, .2, 0, .1, .045, P.dark, 8), Cyl(.035, .2, 0, .1, -.045, P.dark, 8), Rb(.06, .03, .05, .02, .015, .045, P.tire, .012), Rb(.06, .03, .05, .02, .015, -.045, P.tire, .012),
+kind('memeDab', 'Dabbing kid', 'memes', .17, .6, () => [Cyl(.035, .2, 0, .1, .045, P.dark, 8), Cyl(.035, .2, 0, .1, -.045, P.dark, 8), Rb(.06, .03, .05, .02, .015, .045, P.tire, .012), Rb(.06, .03, .05, .02, .015, -.045, P.tire, .012),
   Rb(.13, .21, .17, 0, .3, 0, '#dba0af', .05), Ball(.07, .075, .07, .02, .45, .03, P.skin), Ball(.075, .045, .075, .01, .5, .03, P.hair), Rb(.012, .04, .08, .09, .47, .03, '#ec8867', .006),
   Cyl(.025, .22, .02, .5, .19, '#dba0af', 6, -.95), Cyl(.025, .16, .06, .44, .05, '#dba0af', 6, -1.45), Ball(.022, .022, .022, .03, .58, .27, P.skin)]);
 
@@ -181,23 +199,23 @@ const girlKit = ({top, skirt = null, pants = '#425358', skin = P.skin, hair = P.
   Ball(.066, .07, .066, 0, .51, 0, skin), Ball(.07, .045, .07, -.012, .553, 0, hair), Rb(.02, .028, .12, .052, .556, 0, hair, .01),
   ...(style === 'long' ? [Rb(.05, .2, .13, -.05, .45, 0, hair, .04)] : style === 'pony' ? [Ball(.035, .035, .035, -.075, .54, 0, hair), Cyl(.025, .14, -.09, .46, 0, hair, 6, 0, .25)]
     : style === 'bun' ? [Ball(.042, .042, .042, -.02, .61, 0, hair)] : style === 'twin' ? [Ball(.036, .036, .036, -.01, .6, .055, hair), Ball(.036, .036, .036, -.01, .6, -.055, hair)] : [])];
-kind('girlY', 'Bạn váy vàng', 'bạn đi ké', .16, .6, () => girlKit({top: P.white, skirt: P.yellow, style: 'long', shoes: P.white}));
-kind('girlB', 'Bạn áo xanh buộc tóc', 'bạn đi ké', .16, .6, () => girlKit({top: '#52cdc9', pants: '#425358', hair: '#714b29', style: 'pony'}));
-kind('girlAoDai', 'Cô áo dài trắng', 'bạn đi ké', .16, .6, () => [...girlKit({top: P.white, pants: P.white, style: 'long', shoes: '#c28653'}), Rb(.13, .14, .16, 0, .25, 0, P.white, .04),
+kind('girlY', 'Yellow dress', 'passengers', .16, .6, () => girlKit({top: P.white, skirt: P.yellow, style: 'long', shoes: P.white}));
+kind('girlB', 'Ponytail jogger', 'passengers', .16, .6, () => girlKit({top: '#52cdc9', pants: '#425358', hair: '#714b29', style: 'pony'}));
+kind('girlAoDai', 'White ao dai', 'passengers', .16, .6, () => [...girlKit({top: P.white, pants: P.white, style: 'long', shoes: '#c28653'}), Rb(.13, .14, .16, 0, .25, 0, P.white, .04),
   Rb(.012, .2, .13, .062, .13, 0, P.white, .006), Rb(.012, .2, .13, -.062, .13, 0, P.white, .006)]);
-kind('grandma', 'Bà ngoại đi chợ', 'bạn đi ké', .17, .56, () => [...girlKit({top: '#9b757f', pants: '#3f3638', skin: '#e3b68d', hair: '#dcd2c8', style: 'bun'}),
+kind('grandma', 'Grandma off to market', 'passengers', .17, .56, () => [...girlKit({top: '#9b757f', pants: '#3f3638', skin: '#e3b68d', hair: '#dcd2c8', style: 'bun'}),
   Cyl(.05, .07, .02, .23, .16, '#c28653', 8), Cyl(.004, .08, .02, .29, .16, '#805a38', 4, 0, 0), Ball(.025, .02, .02, .03, .27, .16, P.leaf)]);
-kind('memeMilkTea', 'Cô nàng trà sữa full topping', 'hội meme', .17, .62, () => [...girlKit({top: '#e2b13e', pants: '#5a7882', hair: '#714b29', style: 'bun', shoes: P.white}), Ball(.06, .05, .05, -.07, .46, 0, '#d1a131'),
+kind('memeMilkTea', 'Bubble tea fan', 'memes', .17, .62, () => [...girlKit({top: '#e2b13e', pants: '#5a7882', hair: '#714b29', style: 'bun', shoes: P.white}), Ball(.06, .05, .05, -.07, .46, 0, '#d1a131'),
   Cyl(.055, .19, .05, .3, .17, '#edcfb4', 10, 0, 0, .043), ...[[.07, .23, .17], [.04, .24, .2], [.05, .23, .14]].map(([x, y, z]) => Ball(.015, .015, .015, x, y, z, '#45311f')), Cyl(.06, .025, .05, .4, .17, P.white, 10), Cyl(.01, .12, .06, .47, .17, P.pink, 6, 0, .2)]);
-kind('memeTiktok', 'Bạn nhảy TikTok', 'hội meme', .2, .66, () => [...girlKit({top: '#dba0af', skirt: P.white, hair: P.ink, style: 'twin', shoes: '#dba0af'}).filter((p, i) => i < 6 || i > 9),
+kind('memeTiktok', 'TikTok dancer', 'memes', .2, .66, () => [...girlKit({top: '#dba0af', skirt: P.white, hair: P.ink, style: 'twin', shoes: '#dba0af'}).filter((p, i) => i < 6 || i > 9),
   Cyl(.022, .17, .01, .5, .12, '#dba0af', 6, -.5), Cyl(.022, .17, .01, .5, -.12, '#dba0af', 6, .5), Ball(.02, .02, .02, .01, .58, .16, P.skin), Ball(.02, .02, .02, .01, .58, -.16, P.skin),
   Cyl(.008, .5, .32, .25, 0, P.grey, 6), ...Array.from({length: 10}, (_, k) => Ball(.012, .012, .012, .32, .56 + Math.sin(k * .628) * .08, Math.cos(k * .628) * .08, '#f6e3b5')), Rb(.008, .07, .04, .32, .56, 0, P.ink, .004)]);
-kind('memeSleepy', 'Bạn ngủ gật ôm gối', 'hội meme', .17, .6, () => [...girlKit({top: '#aed7e4', pants: '#aed7e4', hair: '#533d29', style: 'long', shoes: '#f4dbd7'}), Rb(.08, .13, .17, .09, .35, 0, P.white, .05),
+kind('memeSleepy', 'Sleepyhead with a pillow', 'memes', .17, .6, () => [...girlKit({top: '#aed7e4', pants: '#aed7e4', hair: '#533d29', style: 'long', shoes: '#f4dbd7'}), Rb(.08, .13, .17, .09, .35, 0, P.white, .05),
   ...[[.03, .4, .08], [-.03, .33, -.06], [.02, .2, .06]].map(([x, y, z]) => Ball(.012, .012, .012, .062 + x * 0, y, z, P.white)), Rb(.012, .03, .14, .062, .54, 0, '#dba0af', .01), Rb(.004, .006, .03, .066, .505, .025, P.ink), Rb(.004, .006, .03, .066, .505, -.025, P.ink)]);
-kind('memeShopping', 'Chị chốt đơn live', 'hội meme', .19, .6, () => [...girlKit({top: P.red, skirt: P.red, hair: '#3b2316', style: 'long', shoes: P.ink}), Rb(.03, .018, .13, .03, .585, 0, P.ink, .006),
+kind('memeShopping', 'Live-stream seller', 'memes', .19, .6, () => [...girlKit({top: P.red, skirt: P.red, hair: '#3b2316', style: 'long', shoes: P.ink}), Rb(.03, .018, .13, .03, .585, 0, P.ink, .006),
   ...[[.02, .19, .17, P.pink], [-.04, .17, .19, P.yellow], [.03, .18, -.17, '#52cdc9']].map(([x, y, z, c]) => Rb(.09, .1, .03, x, y, z, c, .01)), Rb(.012, .06, .035, .09, .36, -.12, P.ink, .004)]);
 // Schrödinger's cat: a sealed box with a hazard label, and a cat peeking out that is half alive (orange, open eyes) and half not (pale, X eyes)
-kind('catQ', 'Mèo của Schrödinger', 'hội meme', .16, .34, () => [Rb(.26, .2, .24, 0, .1, 0, '#c28653', .012), Rb(.28, .03, .26, 0, .215, 0, '#9c6c43', .01), Rb(.006, .2, .03, .131, .1, 0, '#9c6c43', .003),
+kind('catQ', "Schrödinger's cat", 'memes', .16, .34, () => [Rb(.26, .2, .24, 0, .1, 0, '#c28653', .012), Rb(.28, .03, .26, 0, .215, 0, '#9c6c43', .01), Rb(.006, .2, .03, .131, .1, 0, '#9c6c43', .003),
   Rb(.006, .12, .12, .133, .1, .05, '#e6b237', .006), Ball(.013, .013, .004, .137, .1, .05, P.ink), ...[0, 2.09, 4.19].map(a => Ball(.019, .019, .004, .137, .1 + Math.sin(a) * .031, .05 + Math.cos(a) * .031, P.ink)),
   Rb(.006, .06, .02, .133, .115, -.07, P.ink, .003), Ball(.013, .013, .004, .137, .066, -.07, P.ink),
   Ball(.075, .075, .045, .03, .29, .037, '#e68835'), Ball(.075, .075, .045, .03, .29, -.037, '#c6dbe2'), Co(.03, .06, .03, .375, .05, '#e68835', 4), Co(.03, .06, .03, .375, -.05, '#c6dbe2', 4),
@@ -206,50 +224,50 @@ kind('catQ', 'Mèo của Schrödinger', 'hội meme', .16, .34, () => [Rb(.26, .
 // pets and animals (they face +x and wander round their patch)
 const dogKit = (c, ear, extra = () => []) => () => [Ball(.15, .1, .09, 0, .17, 0, c), Ball(.08, .075, .075, .15, .27, 0, c), Ball(.03, .05, .02, .15, .26, .07, ear), Ball(.03, .05, .02, .15, .26, -.07, ear),
   ...legs4(.1, .05, .1, .03, c), Ball(.025, .025, .025, .23, .27, 0, P.ink), Cyl(.015, .1, -.16, .22, 0, c, 6, 0, .7), ...extra()];
-kind('dogBlack', 'Cún mực', 'thú cưng', .18, .34, dogKit('#3b2316', '#3b2316', () => [Ball(.012, .008, .012, .2, .31, .03, '#ce701d'), Ball(.012, .008, .012, .2, .31, -.03, '#ce701d')]));
-kind('dogSpot', 'Cún đốm', 'thú cưng', .18, .34, dogKit(P.white, P.ink, () => [[.04, .25, .05], [-.06, .24, -.04], [-.02, .2, .085], [.08, .14, -.08]].map(([x, y, z]) => Ball(.03, .025, .025, x, y, z, P.ink))));
-kind('dogCorgi', 'Cún corgi', 'thú cưng', .17, .3, () => [Ball(.17, .085, .09, 0, .13, 0, '#d67724'), Ball(.08, .06, .075, .06, .1, 0, P.white), Ball(.075, .07, .07, .17, .21, 0, '#d67724'), Ball(.045, .035, .04, .22, .18, 0, P.white),
+kind('dogBlack', 'Black dog', 'pets', .18, .34, dogKit('#3b2316', '#3b2316', () => [Ball(.012, .008, .012, .2, .31, .03, '#ce701d'), Ball(.012, .008, .012, .2, .31, -.03, '#ce701d')]));
+kind('dogSpot', 'Spotted dog', 'pets', .18, .34, dogKit(P.white, P.ink, () => [[.04, .25, .05], [-.06, .24, -.04], [-.02, .2, .085], [.08, .14, -.08]].map(([x, y, z]) => Ball(.03, .025, .025, x, y, z, P.ink))));
+kind('dogCorgi', 'Corgi', 'pets', .17, .3, () => [Ball(.17, .085, .09, 0, .13, 0, '#d67724'), Ball(.08, .06, .075, .06, .1, 0, P.white), Ball(.075, .07, .07, .17, .21, 0, '#d67724'), Ball(.045, .035, .04, .22, .18, 0, P.white),
   Co(.035, .08, .15, .3, .045, '#d67724', 4), Co(.035, .08, .15, .3, -.045, '#d67724', 4), ...legs4(.1, .05, .06, .028, P.white), Ball(.02, .02, .02, .26, .2, 0, P.ink), Ball(.035, .035, .035, -.17, .16, 0, '#d67724')]);
 const catKit = (c, eye = P.ink, extra = () => []) => () => [Ball(.12, .085, .08, 0, .1, 0, c), Ball(.07, .065, .065, .11, .19, 0, c), Co(.025, .05, .12, .26, .03, c, 4), Co(.025, .05, .12, .26, -.03, c, 4),
   Cyl(.016, .16, -.15, .16, 0, c, 6, 0, .55), Ball(.012, .012, .01, .17, .2, .025, eye), Ball(.012, .012, .01, .17, .2, -.025, eye), ...extra()];
-kind('catBlack', 'Mèo mun', 'thú cưng', .14, .26, catKit('#3b2316', '#e6b237'));
-kind('catGrey', 'Mèo mướp', 'thú cưng', .14, .26, catKit('#b5a08b', P.ink, () => [-.06, 0, .06].map(x => Rb(.026, .012, .13, x, .178, 0, '#846c54', .004))));
-kind('catLoaf', 'Mèo ổ bánh mì', 'thú cưng', .13, .2, () => [Ball(.13, .08, .1, 0, .08, 0, '#e68835'), Cyl(.017, .15, -.01, .045, .075, '#e68835', 6, 0, Math.PI / 2), Ball(.065, .06, .065, .1, .13, 0, '#e68835'), Co(.022, .045, .11, .2, .03, '#e68835', 4), Co(.022, .045, .11, .2, -.03, '#e68835', 4),
+kind('catBlack', 'Black cat', 'pets', .14, .26, catKit('#3b2316', '#e6b237'));
+kind('catGrey', 'Tabby cat', 'pets', .14, .26, catKit('#b5a08b', P.ink, () => [-.06, 0, .06].map(x => Rb(.026, .012, .13, x, .178, 0, '#846c54', .004))));
+kind('catLoaf', 'Loaf cat', 'pets', .13, .2, () => [Ball(.13, .08, .1, 0, .08, 0, '#e68835'), Cyl(.017, .15, -.01, .045, .075, '#e68835', 6, 0, Math.PI / 2), Ball(.065, .06, .065, .1, .13, 0, '#e68835'), Co(.022, .045, .11, .2, .03, '#e68835', 4), Co(.022, .045, .11, .2, -.03, '#e68835', 4),
   Rb(.004, .004, .025, .16, .13, .025, P.ink), Rb(.004, .004, .025, .16, .13, -.025, P.ink)]);
-kind('catBox', 'Mèo trong hộp', 'thú cưng', .15, .28, () => [Rb(.26, .16, .22, 0, .08, 0, '#c28653', .01), Rb(.26, .01, .22, 0, .161, 0, '#805a38', .004), Rb(.02, .07, .22, .13, .19, 0, '#d69f6e', .004, 0, 0, -.6), Rb(.02, .07, .22, -.13, .19, 0, '#d69f6e', .004, 0, 0, .6),
+kind('catBox', 'Cat in a box', 'pets', .15, .28, () => [Rb(.26, .16, .22, 0, .08, 0, '#c28653', .01), Rb(.26, .01, .22, 0, .161, 0, '#805a38', .004), Rb(.02, .07, .22, .13, .19, 0, '#d69f6e', .004, 0, 0, -.6), Rb(.02, .07, .22, -.13, .19, 0, '#d69f6e', .004, 0, 0, .6),
   Ball(.065, .06, .065, .02, .2, 0, '#b5a08b'), Co(.022, .045, .03, .27, .03, '#b5a08b', 4), Co(.022, .045, .03, .27, -.03, '#b5a08b', 4), Ball(.012, .012, .01, .08, .21, .025, P.ink), Ball(.012, .012, .01, .08, .21, -.025, P.ink)]);
-kind('chick', 'Gà con', 'động vật', .045, .08, () => [Ball(.035, .032, .032, 0, .04, 0, '#eabd54'), Ball(.022, .022, .022, .025, .07, 0, '#eabd54'), facing(.05, .07, 0, .008, P.orange), Ball(.005, .005, .005, .04, .078, .012, P.ink), Ball(.005, .005, .005, .04, .078, -.012, P.ink)]);
-kind('chicken', 'Gà trống', 'động vật', .08, .22, () => [Ball(.075, .06, .055, 0, .09, 0, '#b97030'), Ball(.04, .05, .04, .06, .15, 0, '#e2883a'), Rb(.04, .03, .008, .065, .2, 0, P.red, .004), Ball(.012, .018, .008, .085, .13, 0, P.red), facing(.1, .155, 0, .012, P.yellow),
+kind('chick', 'Chick', 'animals', .045, .08, () => [Ball(.035, .032, .032, 0, .04, 0, '#eabd54'), Ball(.022, .022, .022, .025, .07, 0, '#eabd54'), facing(.05, .07, 0, .008, P.orange), Ball(.005, .005, .005, .04, .078, .012, P.ink), Ball(.005, .005, .005, .04, .078, -.012, P.ink)]);
+kind('chicken', 'Rooster', 'animals', .08, .22, () => [Ball(.075, .06, .055, 0, .09, 0, '#b97030'), Ball(.04, .05, .04, .06, .15, 0, '#e2883a'), Rb(.04, .03, .008, .065, .2, 0, P.red, .004), Ball(.012, .018, .008, .085, .13, 0, P.red), facing(.1, .155, 0, .012, P.yellow),
   Co(.04, .1, -.07, .15, 0, '#44562b', 4), Co(.03, .08, -.08, .13, .02, '#3b2316', 4), Cyl(.008, .05, .01, .025, .025, P.yellow, 4), Cyl(.008, .05, .01, .025, -.025, P.yellow, 4)]);
-kind('pigeon', 'Bồ câu', 'động vật', .06, .1, () => [Ball(.06, .04, .035, 0, .055, 0, '#b5a08b'), Ball(.028, .028, .028, .045, .09, 0, '#94795e'), Ball(.02, .012, .03, .04, .07, 0, '#88a066'), facing(.075, .09, 0, .007, P.ink), Co(.03, .05, -.06, .06, 0, '#94795e', 4)]);
-kind('rabbit', 'Thỏ', 'động vật', .08, .2, () => [Ball(.07, .055, .055, 0, .06, 0, P.white), Ball(.04, .04, .04, .06, .1, 0, P.white), Ball(.012, .055, .02, .05, .18, .02, P.white), Ball(.012, .055, .02, .05, .18, -.02, P.white), Ball(.008, .04, .012, .055, .18, .02, '#f4b1a6'),
+kind('pigeon', 'Pigeon', 'animals', .06, .1, () => [Ball(.06, .04, .035, 0, .055, 0, '#b5a08b'), Ball(.028, .028, .028, .045, .09, 0, '#94795e'), Ball(.02, .012, .03, .04, .07, 0, '#88a066'), facing(.075, .09, 0, .007, P.ink), Co(.03, .05, -.06, .06, 0, '#94795e', 4)]);
+kind('rabbit', 'Rabbit', 'animals', .08, .2, () => [Ball(.07, .055, .055, 0, .06, 0, P.white), Ball(.04, .04, .04, .06, .1, 0, P.white), Ball(.012, .055, .02, .05, .18, .02, P.white), Ball(.012, .055, .02, .05, .18, -.02, P.white), Ball(.008, .04, .012, .055, .18, .02, '#f4b1a6'),
   Ball(.008, .04, .012, .055, .18, -.02, '#f4b1a6'), Ball(.008, .008, .008, .095, .11, .018, P.ink), Ball(.008, .008, .008, .095, .11, -.018, P.ink), Ball(.02, .02, .02, -.07, .07, 0, P.white)]);
-kind('pig', 'Heo con', 'động vật', .16, .24, () => [Ball(.15, .1, .1, 0, .14, 0, '#f4b1a6'), Ball(.075, .07, .07, .14, .17, 0, '#f4b1a6'), Cyl(.035, .03, .22, .16, 0, '#f19a8d', 8, 0, -Math.PI / 2), Ball(.008, .012, .006, .236, .16, .014, '#bf6557'), Ball(.008, .012, .006, .236, .16, -.014, '#bf6557'),
+kind('pig', 'Piglet', 'animals', .16, .24, () => [Ball(.15, .1, .1, 0, .14, 0, '#f4b1a6'), Ball(.075, .07, .07, .14, .17, 0, '#f4b1a6'), Cyl(.035, .03, .22, .16, 0, '#f19a8d', 8, 0, -Math.PI / 2), Ball(.008, .012, .006, .236, .16, .014, '#bf6557'), Ball(.008, .012, .006, .236, .16, -.014, '#bf6557'),
   Co(.03, .05, .14, .25, .05, '#f19a8d', 4), Co(.03, .05, .14, .25, -.05, '#f19a8d', 4), Ball(.01, .01, .01, .19, .2, .035, P.ink), Ball(.01, .01, .01, .19, .2, -.035, P.ink), ...legs4(.08, .05, .07, .03, '#f19a8d'), Ball(.02, .02, .02, -.15, .17, 0, '#f19a8d')]);
-kind('goat', 'Dê', 'động vật', .2, .42, () => [Ball(.16, .1, .09, 0, .25, 0, P.white), Ball(.07, .065, .055, .17, .36, 0, P.white), Ball(.04, .03, .035, .23, .33, 0, '#ded1c6'), Ball(.015, .04, .015, .2, .28, 0, '#d1c4b9'),
+kind('goat', 'Goat', 'animals', .2, .42, () => [Ball(.16, .1, .09, 0, .25, 0, P.white), Ball(.07, .065, .055, .17, .36, 0, P.white), Ball(.04, .03, .035, .23, .33, 0, '#ded1c6'), Ball(.015, .04, .015, .2, .28, 0, '#d1c4b9'),
   Cyl(.012, .09, .14, .44, .03, '#817456', 4, .5, .6), Cyl(.012, .09, .14, .44, -.03, '#817456', 4, -.5, .6), Ball(.035, .015, .03, .16, .37, .06, P.white), Ball(.035, .015, .03, .16, .37, -.06, P.white), Ball(.01, .01, .01, .215, .38, .03, P.ink), Ball(.01, .01, .01, .215, .38, -.03, P.ink),
   ...legs4(.1, .05, .17, .025, '#ded1c6'), Co(.025, .05, -.17, .3, 0, P.white, 4)]);
-kind('cow', 'Bò sữa', 'động vật', .36, .62, () => [Rb(.46, .22, .24, 0, .36, 0, P.white, .09), ...[[.08, .43, .12], [-.12, .35, .12], [-.05, .42, -.12], [.13, .32, -.12], [-.16, .45, 0]].map(([x, y, z]) => Rb(.12, .1, .01, x, y, z, P.ink, .02)),
+kind('cow', 'Dairy cow', 'animals', .36, .62, () => [Rb(.46, .22, .24, 0, .36, 0, P.white, .09), ...[[.08, .43, .12], [-.12, .35, .12], [-.05, .42, -.12], [.13, .32, -.12], [-.16, .45, 0]].map(([x, y, z]) => Rb(.12, .1, .01, x, y, z, P.ink, .02)),
   Rb(.15, .15, .15, .29, .48, 0, P.white, .05), Rb(.06, .08, .14, .37, .43, 0, '#f4b1a6', .03), Rb(.06, .04, .02, .28, .55, .09, P.ink, .01), Rb(.06, .04, .02, .28, .55, -.09, P.ink, .01), Cyl(.012, .06, .27, .58, .05, '#ebdab2', 4, .6), Cyl(.012, .06, .27, .58, -.05, '#ebdab2', 4, -.6),
   Ball(.012, .012, .012, .36, .52, .05, P.ink), Ball(.012, .012, .012, .36, .52, -.05, P.ink), ...legs4(.17, .085, .25, .035, P.white), Ball(.05, .03, .05, -.02, .23, 0, '#f4b1a6'), Cyl(.01, .22, -.24, .34, 0, P.white, 4)]);
-kind('buffalo', 'Trâu', 'động vật', .4, .62, () => [Rb(.5, .25, .27, 0, .37, 0, '#705c48', .1), Rb(.16, .16, .17, .31, .46, 0, '#705c48', .06), Rb(.06, .08, .13, .39, .41, 0, '#684d32', .03),
+kind('buffalo', 'Water buffalo', 'animals', .4, .62, () => [Rb(.5, .25, .27, 0, .37, 0, '#705c48', .1), Rb(.16, .16, .17, .31, .46, 0, '#705c48', .06), Rb(.06, .08, .13, .39, .41, 0, '#684d32', .03),
   Cyl(.022, .2, .29, .58, .14, '#ded1c6', 6, 1, 0, .036), Cyl(.022, .2, .29, .58, -.14, '#ded1c6', 6, -1, 0, .036), Cyl(.008, .12, .29, .692, .239, '#ded1c6', 6, .25, 0, .022), Cyl(.008, .12, .29, .692, -.239, '#ded1c6', 6, -.25, 0, .022),
   Ball(.014, .014, .014, .38, .5, .06, P.ink), Ball(.014, .014, .014, .38, .5, -.06, P.ink), ...legs4(.18, .09, .25, .04, '#684d32'), Cyl(.01, .22, -.27, .34, 0, '#684d32', 4)]);
-kind('bench', 'Ghế đá', 'đồ lặt vặt', .32, .4, () => [Rb(.62, .05, .2, 0, .2, 0, P.wood, .03), Rb(.62, .14, .04, 0, .33, -.08, P.wood, .02), Rb(.05, .2, .18, -.25, .1, 0, P.grey, .015), Rb(.05, .2, .18, .25, .1, 0, P.grey, .015)]);
+kind('bench', 'Bench', 'clutter', .32, .4, () => [Rb(.62, .05, .2, 0, .2, 0, P.wood, .03), Rb(.62, .14, .04, 0, .33, -.08, P.wood, .02), Rb(.05, .2, .18, -.25, .1, 0, P.grey, .015), Rb(.05, .2, .18, .25, .1, 0, P.grey, .015)]);
 const wheelP = (r, x, y, z, w = .05, hub = P.white) => [Cyl(r, w, x, y, z, P.tire, 12, Math.PI / 2), Cyl(r * .5, w + .01, x, y, z, hub, 10, Math.PI / 2)];
-kind('bike', 'Xe đạp', 'xe cộ', .26, .42, () => [...wheelP(.11, -.17, .11, 0, .025, '#dcd2c8'), ...wheelP(.11, .17, .11, 0, .025, '#dcd2c8'), Rb(.34, .03, .03, 0, .2, 0, '#459e9b', .01, 0, 0, .3), Rb(.26, .03, .03, -.02, .24, 0, '#459e9b', .01, 0, 0, -.5), Rb(.1, .03, .06, -.08, .33, 0, P.ink, .012), Rb(.03, .03, .16, .14, .34, 0, P.ink, .01)]);
+kind('bike', 'Bicycle', 'bikes', .26, .42, () => [...wheelP(.11, -.17, .11, 0, .025, '#dcd2c8'), ...wheelP(.11, .17, .11, 0, .025, '#dcd2c8'), Rb(.34, .03, .03, 0, .2, 0, '#459e9b', .01, 0, 0, .3), Rb(.26, .03, .03, -.02, .24, 0, '#459e9b', .01, 0, 0, -.5), Rb(.1, .03, .06, -.08, .33, 0, P.ink, .012), Rb(.03, .03, .16, .14, .34, 0, P.ink, .01)]);
 const scooterKit = c => () => [...wheelP(.1, -.2, .1, 0, .06), ...wheelP(.1, .2, .1, 0, .06), Rb(.42, .13, .15, -.02, .2, 0, c, .05), Rb(.18, .06, .14, -.07, .3, 0, P.ink, .025), Rb(.06, .24, .08, .19, .3, 0, c, .025, 0, 0, -.25), Rb(.03, .03, .26, .22, .43, 0, P.ink, .01), Rb(.03, .04, .06, .235, .37, 0, '#f6e1b2', .01)];
-kind('scooter', 'Xe máy', 'xe cộ', .3, .45, scooterKit('#e36338'));
-kind('scooterM', 'Xe máy giao hàng', 'xe cộ', .3, .55, () => [...scooterKit(P.pink)(), Rb(.2, .17, .22, -.17, .43, 0, P.pink, .04), Rb(.21, .04, .23, -.17, .53, 0, P.white, .02)]);
+kind('scooter', 'Scooter', 'bikes', .3, .45, scooterKit('#e36338'));
+kind('scooterM', 'Delivery scooter', 'bikes', .3, .55, () => [...scooterKit(P.pink)(), Rb(.2, .17, .22, -.17, .43, 0, P.pink, .04), Rb(.21, .04, .23, -.17, .53, 0, P.white, .02)]);
 // greenery: the city's three-tier pines, round trees with a couple of lumps
-kind('bush', 'Bụi cây', 'cây cối', .25, .36, () => [Ball(.25, .18, .22, 0, .16, 0, '#738856'), Ball(.15, .13, .15, .12, .22, .06, '#869f63'), Ball(.13, .11, .13, -.1, .2, -.06, '#738856')]);
+kind('bush', 'Bush', 'plants', .25, .36, () => [Ball(.25, .18, .22, 0, .16, 0, '#738856'), Ball(.15, .13, .15, .12, .22, .06, '#869f63'), Ball(.13, .11, .13, -.1, .2, -.06, '#738856')]);
 const pineKit = c => () => [Cyl(.06, .3, 0, .15, 0, P.trunk, 7, 0, 0, .085), Co(.34, .5, 0, .48, 0, c, 7), Co(.27, .42, 0, .74, 0, c, 7, .45), Co(.18, .34, 0, .97, 0, c, 7, .9)];
-kind('pine', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#5d6b4b'));
-kind('pine2', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#738060'));
-kind('tree', 'Cây xanh', 'cây cối', .4, 1.15, () => [Cyl(.07, .45, 0, .22, 0, P.trunk, 8, 0, 0, .1), Ball(.4, .34, .4, 0, .72, 0, '#738559'), Ball(.26, .22, .26, .2, .9, .1, '#869f63'), Ball(.22, .2, .22, -.18, .86, -.12, '#788d5b')]);
+kind('pine', 'Pine tree', 'plants', .3, 1.15, pineKit('#5d6b4b'));
+kind('pine2', 'Pine tree', 'plants', .3, 1.15, pineKit('#738060'));
+kind('tree', 'Tree', 'plants', .4, 1.15, () => [Cyl(.07, .45, 0, .22, 0, P.trunk, 8, 0, 0, .1), Ball(.4, .34, .4, 0, .72, 0, '#738559'), Ball(.26, .22, .26, .2, .9, .1, '#869f63'), Ball(.22, .2, .22, -.18, .86, -.12, '#788d5b')]);
 // street food and shops
-kind('cart', 'Xe đẩy bán hàng', 'quán xá', .42, .95, () => [...wheelP(.12, -.22, .12, .22, .04), ...wheelP(.12, -.22, .12, -.22, .04), Rb(.66, .36, .42, 0, .36, 0, P.white, .05), Rb(.68, .06, .44, 0, .57, 0, P.pink, .03), Rb(.4, .14, .03, 0, .4, .22, '#f4dbd7', .02), Cyl(.015, .32, .0, .74, 0, P.grey, 6), Co(.42, .16, 0, .95, 0, P.pink, 10), Ball(.04, .04, .04, 0, 1.04, 0, P.white)]);
-kind('kiosk', 'Ki-ốt Cache', 'quán xá', .55, 1.2, () => [Rb(1.1, .1, .95, 0, .05, 0, P.podium, .06), Rb(.95, .74, .82, 0, .46, -.02, P.white, .1), Rb(1.05, .1, .95, 0, .87, -.02, P.pink, .06), Rb(1.1, .1, .45, 0, .78, .4, P.pink, .04, 0, .35), Rb(.6, .3, .05, 0, .5, .4, P.glass, .03), Rb(.26, .22, .05, 0, .5, .42, P.yellow, .03), Rb(.5, .26, .06, 0, 1.06, -.1, P.white, .05), Rb(.38, .12, .065, 0, 1.06, -.1, P.pink, .03)]);
+kind('cart', 'Street cart', 'shops', .42, .95, () => [...wheelP(.12, -.22, .12, .22, .04), ...wheelP(.12, -.22, .12, -.22, .04), Rb(.66, .36, .42, 0, .36, 0, P.white, .05), Rb(.68, .06, .44, 0, .57, 0, P.pink, .03), Rb(.4, .14, .03, 0, .4, .22, '#f4dbd7', .02), Cyl(.015, .32, .0, .74, 0, P.grey, 6), Co(.42, .16, 0, .95, 0, P.pink, 10), Ball(.04, .04, .04, 0, 1.04, 0, P.white)]);
+kind('kiosk', 'Snack kiosk', 'shops', .55, 1.2, () => [Rb(1.1, .1, .95, 0, .05, 0, P.podium, .06), Rb(.95, .74, .82, 0, .46, -.02, P.white, .1), Rb(1.05, .1, .95, 0, .87, -.02, P.pink, .06), Rb(1.1, .1, .45, 0, .78, .4, P.pink, .04, 0, .35), Rb(.6, .3, .05, 0, .5, .4, P.glass, .03), Rb(.26, .22, .05, 0, .5, .42, P.yellow, .03), Rb(.5, .26, .06, 0, 1.06, -.1, P.white, .05), Rb(.38, .12, .065, 0, 1.06, -.1, P.pink, .03)]);
 // vehicles: the city's car models, scaled up (body, glass cabin with a coloured roof slab, lights, wheels with hubs)
 const K = 3.4;
 const cabin = (m, x, y, L, Ht, Wd) => [Rb(L * K, Ht * K, Wd * K, x * K, y * K, 0, P.glass, .035 * K), Rb((L - .02) * K, .025 * K, (Wd - .012) * K, x * K, (y + Ht / 2 + .008) * K, 0, m, .012 * K)];
@@ -266,92 +284,92 @@ const CAR = {
 const CHROME = '#d9d4c4', STRIPE = '#f1e3c0';
 const trim70 = (len, y, wd) => [[.5, 1], [-.5, -1]].map(([h]) => Rb(.014 * K, .02 * K, (wd + .02) * K, (h * len + Math.sign(h) * .006) * K, (y - .035) * K, 0, CHROME, .005 * K)).concat([Rb(len * .86 * K, .016 * K, (wd + .008) * K, 0, y * K, 0, STRIPE, .004 * K)]);
 ['hatch', 'sedan', 'suv'].forEach(k => { const f = CAR[k], d = {hatch: [.28, .085, .19], sedan: [.36, .08, .19], suv: [.33, .105, .2]}[k]; CAR[k] = m => [...f(m), ...trim70(d[0], d[1] + .01, d[2])]; });
-kind('carR', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e36338'));
-kind('carB', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#2f8a86'));
-kind('carW', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#e8d9b0'));
-kind('carG', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#739346'));
-kind('taxi', 'Taxi', 'ô tô', .65, .85, () => [...CAR.sedan(P.pink), Rb(.22, .1, .14, -.07, .72, 0, P.white, .04), Rb(.16, .04, .145, -.07, .72, 0, P.pink, .015)]);
-kind('van', 'Xe tải nhỏ', 'ô tô', .78, .95, () => CAR.truck('#e68835'));
-kind('pickup', 'Xe bán tải', 'ô tô', .65, .65, () => CAR.pickup('#e47e24'));
-kind('minivan', 'Xe van', 'ô tô', .66, .85, () => CAR.van('#e8a317'));
-kind('bus', 'Xe buýt', 'xe buýt', 1.35, 1.15, () => [Rb(2.5, .7, .8, 0, .5, 0, '#e6b237', .14), Rb(2.46, .3, .82, -.02, .7, 0, P.glass, .1), Rb(2.4, .08, .74, 0, .9, 0, P.white, .06), Rb(.06, .34, .6, 1.24, .66, 0, P.glass, .03), Rb(1.6, .06, .83, -.2, .42, 0, P.pink, .02), Rb(.5, .14, .4, -.5, .99, 0, P.white, .05), ...[.3, -.3].flatMap(z => [Rb(.04, .08, .1, 1.26, .3, z, P.glow, .02), Rb(.04, .08, .1, -1.26, .3, z, P.tail, .02)]), ...[.8, -.8].flatMap(x => [.4, -.4].flatMap(z => wheelP(.18, x, .18, z, .08)))]);
+kind('carR', 'Car', 'cars', .6, .7, () => CAR.hatch('#e36338'));
+kind('carB', 'Car', 'cars', .65, .65, () => CAR.sedan('#2f8a86'));
+kind('carW', 'Car', 'cars', .62, .85, () => CAR.suv('#e8d9b0'));
+kind('carG', 'Car', 'cars', .6, .7, () => CAR.hatch('#739346'));
+kind('taxi', 'Taxi', 'cars', .65, .85, () => [...CAR.sedan(P.pink), Rb(.22, .1, .14, -.07, .72, 0, P.white, .04), Rb(.16, .04, .145, -.07, .72, 0, P.pink, .015)]);
+kind('van', 'Light truck', 'cars', .78, .95, () => CAR.truck('#e68835'));
+kind('pickup', 'Pickup truck', 'cars', .65, .65, () => CAR.pickup('#e47e24'));
+kind('minivan', 'Van', 'cars', .66, .85, () => CAR.van('#e8a317'));
+kind('bus', 'Bus', 'buses', 1.35, 1.15, () => [Rb(2.5, .7, .8, 0, .5, 0, '#e6b237', .14), Rb(2.46, .3, .82, -.02, .7, 0, P.glass, .1), Rb(2.4, .08, .74, 0, .9, 0, P.white, .06), Rb(.06, .34, .6, 1.24, .66, 0, P.glass, .03), Rb(1.6, .06, .83, -.2, .42, 0, P.pink, .02), Rb(.5, .14, .4, -.5, .99, 0, P.white, .05), ...[.3, -.3].flatMap(z => [Rb(.04, .08, .1, 1.26, .3, z, P.glow, .02), Rb(.04, .08, .1, -1.26, .3, z, P.tail, .02)]), ...[.8, -.8].flatMap(x => [.4, -.4].flatMap(z => wheelP(.18, x, .18, z, .08)))]);
 // homes: the city's chapter 2/3 house styles at street scale
 const SCL = 2.9, sc = v => v * SCL;
 const yard = () => Rb(sc(.86), .08, sc(.82), 0, .04, 0, P.lot, .12);
 const winF = (w, h, x, y, z, ry = 0) => [Rb(w + .06, h + .06, .04, x, y, z, P.white, .02, ry), Rb(w, h, .05, x + (ry ? .012 : 0), y, z + (ry ? 0 : .012), P.glass, .02, ry)];
 const gableHouse = (wall, roof, tall) => () => { const bh = sc(tall ? .58 : .42), W = sc(.58), D = sc(.52); return [yard(), Rb(W, bh, D, 0, bh / 2 + .08, -.1, wall, .1), Gb(W + .2, .75, D + .28, 0, bh + .08, -.1, roof), Rb(.24, .6, .24, .4, bh + .55, -.45, roof, .05), Rb(.03, .9, .03, -.3, bh + .75, -.1, '#cfc7b8', .01), Rb(.5, .03, .03, -.3, bh + 1.05, -.1, '#cfc7b8', .01), Rb(.4, .03, .03, -.3, bh + .88, -.1, '#cfc7b8', .01), Rb(.34, .58, .05, -.35, .37, D / 2 - .08, '#805a38', .04), ...winF(.36, .32, .35, bh * .55, D / 2 - .09), ...(tall ? winF(.36, .28, -.35, bh * .8, D / 2 - .09) : []), Rb(.5, .05, .3, -.35, .1, D / 2 + .08, P.podium, .03)]; };
-kind('houseA', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#f8f1e2', ROOFS[0], false));
-kind('houseB', 'Nhà hai tầng', 'nhà', 1.15, 2.6, gableHouse('#f4e5d7', ROOFS[3], true));
-kind('houseC', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#f4dbd7', ROOFS[4], false));
-kind('houseF', 'Nhà vườn', 'nhà', 1.2, 2.3, () => [yard(), Rb(sc(.52), sc(.36), sc(.46), sc(-.08), sc(.18) + .08, sc(-.06), P.white, .1), part(new THREE.ConeGeometry(1, 1, 4), '#688342', [sc(-.08), sc(.36) + .08 + .45, sc(-.06)], [0, Math.PI / 4, 0], [sc(.44) * 1.05, .9, sc(.44)]), Rb(.18, .5, .18, sc(.06), sc(.6), sc(-.14), '#e36338', .04), Rb(.3, .52, .05, sc(-.08), .34, sc(.17), '#805a38', .04), ...winF(.26, .24, sc(-.26), .72, sc(.17)), ...winF(.26, .24, sc(.1), .72, sc(.17)), Cyl(.08, .5, sc(.3), .3, sc(.26), P.trunk, 7), Ball(.38, .34, .38, sc(.3), .82, sc(.26), '#667a4b'), ...[0, 1, 2, 3, 4, 5, 6].map(k => Rb(.07, .28, .07, sc(-.39 + k * .13), .18, sc(.41), P.white, .02)), Rb(sc(.8), .05, .05, 0, .26, sc(.41), P.white, .02)]);
-kind('shop', 'Nhà phố bán hàng', 'quán xá', 1.2, 2.3, () => [yard(), Rb(sc(.72), sc(.5), sc(.5), 0, sc(.25) + .08, sc(-.06), '#f4e5d7', .1), Rb(sc(.74), .16, sc(.52), 0, sc(.5) + .1, sc(-.06), '#e36338', .06), Rb(sc(.5), sc(.24), .05, 0, sc(.18) + .08, sc(.19), '#425358', .05), ...[0, 1, 2, 3, 4, 5].map(k => Rb(sc(.12), .06, sc(.2), sc(-.3 + k * .12), sc(.42), sc(.3), k % 2 ? P.white : '#e36338', .02, 0, .45)), Rb(sc(.46), sc(.16), .14, 0, sc(.7), sc(-.06), '#e36338', .06), Rb(sc(.36), sc(.06), .16, 0, sc(.7), sc(-.06), P.white, .03), Rb(.28, .22, .28, sc(-.26), .19, sc(.36), '#af7949', .03), Rb(.28, .22, .28, sc(.3), .19, sc(.36), '#af7949', .03)]);
-kind('dorm', 'Ký túc xá', 'nhà', 1.2, 2.9, () => { const o = [yard(), Rb(sc(.66), sc(.74), sc(.5), 0, sc(.37) + .08, sc(-.04), '#93bcca', .1)]; [.3, .54].forEach(y => o.push(Rb(sc(.68), .09, sc(.52), 0, sc(y), sc(-.04), P.white, .03))); o.push(Rb(sc(.7), .15, sc(.54), 0, sc(.76), sc(-.04), P.white, .05)); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(Rb(.32, .26, .05, sc(-.22 + c * .22), sc(.16 + r * .24), sc(.21), P.glow, .03)); o.push(Cyl(.24, .4, sc(-.18), sc(.86), sc(-.1), P.white, 12), Rb(.4, .18, .3, sc(.15), sc(.83), sc(.05), P.white, .05)); return o; });
-kind('cafe', 'Quán cà phê', 'quán xá', 1.25, 1.7, () => [Rb(2.4, .08, 2.2, 0, .04, 0, '#edcfb4', .14), Rb(2, 1.1, 1.3, 0, .63, -.35, '#f4e5d7', .12), Rb(2.1, .14, 1.4, 0, 1.24, -.35, P.wood, .06), ...[0, 1, 2, 3, 4].map(k => Rb(.4, .06, .5, -.8 + k * .4, 1.02, .42, k % 2 ? P.white : '#459e9b', .02, 0, .45)), Rb(1.4, .55, .05, 0, .5, .31, P.glass, .04), Rb(1, .32, .12, 0, 1.48, -.1, '#459e9b', .06), ...[-.6, .6].flatMap(x => [Cyl(.2, .04, x, .5, .8, P.white, 12), Cyl(.02, .7, x, .45, .8, P.grey, 6), Co(.38, .2, x, .9, .8, '#459e9b', 10), Cyl(.07, .22, x - .3, .15, .8, P.wood, 8), Cyl(.07, .22, x + .3, .15, .8, P.wood, 8)])]);
+kind('houseA', 'House', 'houses', 1.15, 2.1, gableHouse('#f8f1e2', ROOFS[0], false));
+kind('houseB', 'Two-storey house', 'houses', 1.15, 2.6, gableHouse('#f4e5d7', ROOFS[3], true));
+kind('houseC', 'House', 'houses', 1.15, 2.1, gableHouse('#f4dbd7', ROOFS[4], false));
+kind('houseF', 'Garden house', 'houses', 1.2, 2.3, () => [yard(), Rb(sc(.52), sc(.36), sc(.46), sc(-.08), sc(.18) + .08, sc(-.06), P.white, .1), part(new THREE.ConeGeometry(1, 1, 4), '#688342', [sc(-.08), sc(.36) + .08 + .45, sc(-.06)], [0, Math.PI / 4, 0], [sc(.44) * 1.05, .9, sc(.44)]), Rb(.18, .5, .18, sc(.06), sc(.6), sc(-.14), '#e36338', .04), Rb(.3, .52, .05, sc(-.08), .34, sc(.17), '#805a38', .04), ...winF(.26, .24, sc(-.26), .72, sc(.17)), ...winF(.26, .24, sc(.1), .72, sc(.17)), Cyl(.08, .5, sc(.3), .3, sc(.26), P.trunk, 7), Ball(.38, .34, .38, sc(.3), .82, sc(.26), '#667a4b'), ...[0, 1, 2, 3, 4, 5, 6].map(k => Rb(.07, .28, .07, sc(-.39 + k * .13), .18, sc(.41), P.white, .02)), Rb(sc(.8), .05, .05, 0, .26, sc(.41), P.white, .02)]);
+kind('shop', 'Shophouse', 'shops', 1.2, 2.3, () => [yard(), Rb(sc(.72), sc(.5), sc(.5), 0, sc(.25) + .08, sc(-.06), '#f4e5d7', .1), Rb(sc(.74), .16, sc(.52), 0, sc(.5) + .1, sc(-.06), '#e36338', .06), Rb(sc(.5), sc(.24), .05, 0, sc(.18) + .08, sc(.19), '#425358', .05), ...[0, 1, 2, 3, 4, 5].map(k => Rb(sc(.12), .06, sc(.2), sc(-.3 + k * .12), sc(.42), sc(.3), k % 2 ? P.white : '#e36338', .02, 0, .45)), Rb(sc(.46), sc(.16), .14, 0, sc(.7), sc(-.06), '#e36338', .06), Rb(sc(.36), sc(.06), .16, 0, sc(.7), sc(-.06), P.white, .03), Rb(.28, .22, .28, sc(-.26), .19, sc(.36), '#af7949', .03), Rb(.28, .22, .28, sc(.3), .19, sc(.36), '#af7949', .03)]);
+kind('dorm', 'Student hostel', 'houses', 1.2, 2.9, () => { const o = [yard(), Rb(sc(.66), sc(.74), sc(.5), 0, sc(.37) + .08, sc(-.04), '#93bcca', .1)]; [.3, .54].forEach(y => o.push(Rb(sc(.68), .09, sc(.52), 0, sc(y), sc(-.04), P.white, .03))); o.push(Rb(sc(.7), .15, sc(.54), 0, sc(.76), sc(-.04), P.white, .05)); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(Rb(.32, .26, .05, sc(-.22 + c * .22), sc(.16 + r * .24), sc(.21), P.glow, .03)); o.push(Cyl(.24, .4, sc(-.18), sc(.86), sc(-.1), P.white, 12), Rb(.4, .18, .3, sc(.15), sc(.83), sc(.05), P.white, .05)); return o; });
+kind('cafe', 'Coffee shop', 'shops', 1.25, 1.7, () => [Rb(2.4, .08, 2.2, 0, .04, 0, '#edcfb4', .14), Rb(2, 1.1, 1.3, 0, .63, -.35, '#f4e5d7', .12), Rb(2.1, .14, 1.4, 0, 1.24, -.35, P.wood, .06), ...[0, 1, 2, 3, 4].map(k => Rb(.4, .06, .5, -.8 + k * .4, 1.02, .42, k % 2 ? P.white : '#459e9b', .02, 0, .45)), Rb(1.4, .55, .05, 0, .5, .31, P.glass, .04), Rb(1, .32, .12, 0, 1.48, -.1, '#459e9b', .06), ...[-.6, .6].flatMap(x => [Cyl(.2, .04, x, .5, .8, P.white, 12), Cyl(.02, .7, x, .45, .8, P.grey, 6), Co(.38, .2, x, .9, .8, '#459e9b', 10), Cyl(.07, .22, x - .3, .15, .8, P.wood, 8), Cyl(.07, .22, x + .3, .15, .8, P.wood, 8)])]);
 // towers: the city's glass towers, Profile tower and Replica, at city scale
 const towerKit = (W, Ht, body, band, crown) => () => { const o = [Rb(W + .5, .2, W + .5, 0, .1, 0, P.podium, .12), Rb(W, Ht, W, 0, .2 + Ht / 2, 0, body, .14)]; for (let y = .9; y < Ht - .3; y += .62) o.push(Rb(W + .06, .2, W + .06, 0, .2 + y, 0, band, .1)); o.push(Rb(W * .62, .35, W * .62, 0, .2 + Ht + .17, 0, crown, .1), Cyl(.04, .7, W * .2, .2 + Ht + .65, W * .2, P.white, 6), Ball(.09, .09, .09, W * .2, .2 + Ht + 1.02, W * .2, P.glow)); return o; };
-kind('office', 'Cao ốc văn phòng', 'cao ốc', 1.8, 4.9, towerKit(2.4, 3.9, '#ddeaee', '#93bcca', P.white));
-kind('office2', 'Cao ốc', 'cao ốc', 1.85, 3.9, () => [...towerKit(2.5, 3, '#f4e5d7', '#a8ceda', '#f3c69f')(), Rb(1.2, .5, .06, 0, 1.3, 1.26, '#e88f41', .05)]);
+kind('office', 'Office tower', 'office blocks', 1.8, 4.9, towerKit(2.4, 3.9, '#ddeaee', '#93bcca', P.white));
+kind('office2', 'High-rise', 'office blocks', 1.85, 3.9, () => [...towerKit(2.5, 3, '#f4e5d7', '#a8ceda', '#f3c69f')(), Rb(1.2, .5, .06, 0, 1.3, 1.26, '#e88f41', .05)]);
 const faceKit = (W, y, col) => { const g = new THREE.CircleGeometry(1, 20), out = [part(g, P.white, [0, y, W / 2 + .07], [0, 0, 0], [.42, .42, 1]), part(g, col, [0, y + .08, W / 2 + .085], [0, 0, 0], [.15, .15, 1])]; g.dispose(); return out; };
-kind('replica', 'Tháp Replica', 'tháp', 1.1, 3.9, () => [...towerKit(1.7, 3, '#9dcede', P.glass, P.white)(), ...faceKit(1.7, 2.6, '#9dcede')]);
-kind('water', 'Tháp nước', 'tháp', 1.3, 3.3, () => [...[[.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([x, z]) => Cyl(.06, 2, x, 1, z, P.grey, 8)), Rb(1.5, .08, .08, 0, 1, .7, P.grey, .03), Rb(.08, .08, 1.5, .7, 1, 0, P.grey, .03), Cyl(1, 1, 0, 2.5, 0, '#459e9b', 18), Cyl(1.02, .12, 0, 2.2, 0, P.white, 18), Co(1.08, .5, 0, 3.25, 0, '#3a8a87', 18), Ball(.1, .1, .1, 0, 3.55, 0, P.white)]);
-kind('primary', 'Tháp Primary', 'tháp', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#e86b57', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#e86b57')); const dish = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
-kind('central', 'Toà nhà Trung Tâm', 'toà Trung Tâm', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#f4dbd7', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.deep, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
+kind('replica', 'Replica Tower', 'towers', 1.1, 3.9, () => [...towerKit(1.7, 3, '#9dcede', P.glass, P.white)(), ...faceKit(1.7, 2.6, '#9dcede')]);
+kind('water', 'Water tower', 'towers', 1.3, 3.3, () => [...[[.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([x, z]) => Cyl(.06, 2, x, 1, z, P.grey, 8)), Rb(1.5, .08, .08, 0, 1, .7, P.grey, .03), Rb(.08, .08, 1.5, .7, 1, 0, P.grey, .03), Cyl(1, 1, 0, 2.5, 0, '#459e9b', 18), Cyl(1.02, .12, 0, 2.2, 0, P.white, 18), Co(1.08, .5, 0, 3.25, 0, '#3a8a87', 18), Ball(.1, .1, .1, 0, 3.55, 0, P.white)]);
+kind('primary', 'Primary Tower', 'towers', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#e86b57', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#e86b57')); const dish = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
+kind('central', 'Central Tower', 'central tower', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#f4dbd7', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.deep, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
 /* ---- more variety: Vietnamese street life, more homes, towers, cars and bikes ---- */
 // small things
-kind('coffee', 'Cà phê sữa đá', 'đồ ăn vặt', .07, .22, () => [Cyl(.05, .15, 0, .075, 0, '#dceaef', 10, 0, 0, .04), Cyl(.046, .09, 0, .05, 0, '#8f6642', 10, 0, 0, .038), Rb(.04, .03, .04, .01, .13, .01, '#f8f1e2', .01), Cyl(.01, .12, .02, .19, 0, P.ink, 6, 0, .2)]);
-kind('cupT', 'Trà đào', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#eeac73', 10, 0, 0, .045), Cyl(.064, .03, 0, .175, 0, P.white, 10), Ball(.025, .02, .025, .02, .13, .045, '#e88f41'), Cyl(.012, .14, -.02, .24, 0, '#739346', 6, 0, -.25)]);
-kind('phone', 'Điện thoại', 'đồ lặt vặt', .09, .05, () => [Rb(.11, .02, .2, 0, .012, 0, P.pink, .02), Rb(.09, .005, .16, 0, .024, 0, '#3b2316', .01), Rb(.03, .004, .03, 0, .028, -.02, P.white, .005)]);
-kind('gift', 'Hộp quà', 'đồ lặt vặt', .1, .2, () => [Rb(.16, .13, .16, 0, .065, 0, P.pink, .02), Rb(.17, .02, .035, 0, .135, 0, P.white, .005), Rb(.035, .02, .17, 0, .135, 0, P.white, .005), Ball(.035, .03, .02, -.03, .16, 0, P.white), Ball(.035, .03, .02, .03, .16, 0, P.white)]);
-kind('stool', 'Ghế nhựa đỏ', 'đồ lặt vặt', .1, .24, () => [Rb(.17, .03, .17, 0, .22, 0, '#e36338', .02), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Bx(.025, .21, .025, a * .065, .105, b * .065, '#d15830', 0, b * .12, -a * .12))]);
-kind('lantern', 'Đèn lồng', 'đồ lặt vặt', .09, .28, () => [Ball(.08, .09, .08, 0, .14, 0, '#e36338'), Cyl(.04, .03, 0, .235, 0, '#e6b237', 8), Cyl(.04, .03, 0, .05, 0, '#e6b237', 8), Cyl(.008, .05, 0, .015, 0, '#e6b237', 4)]);
-kind('ball', 'Quả bóng', 'đồ lặt vặt', .08, .16, () => [Ball(.075, .075, .075, 0, .075, 0, '#e88f41'), Rb(.155, .006, .006, 0, .075, 0, P.ink, .002), Rb(.006, .155, .006, 0, .075, 0, P.ink, .002)]);
-kind('kumquat', 'Cây quất', 'cây cối', .22, .55, () => [Cyl(.11, .14, 0, .07, 0, '#d2843f', 8, 0, 0, .085), Cyl(.02, .12, 0, .2, 0, P.trunk, 5), Ball(.2, .17, .2, 0, .36, 0, '#667a4b'), ...[[.12, .4, .1], [-.1, .44, .08], [.05, .3, -.15], [-.14, .33, -.06], [.02, .5, .02], [.15, .3, -.04]].map(([x, y, z]) => Ball(.03, .03, .03, x, y, z, '#e47e24'))]);
+kind('coffee', 'Iced milk coffee', 'snacks', .07, .22, () => [Cyl(.05, .15, 0, .075, 0, '#dceaef', 10, 0, 0, .04), Cyl(.046, .09, 0, .05, 0, '#8f6642', 10, 0, 0, .038), Rb(.04, .03, .04, .01, .13, .01, '#f8f1e2', .01), Cyl(.01, .12, .02, .19, 0, P.ink, 6, 0, .2)]);
+kind('cupT', 'Peach tea', 'snacks', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#eeac73', 10, 0, 0, .045), Cyl(.064, .03, 0, .175, 0, P.white, 10), Ball(.025, .02, .025, .02, .13, .045, '#e88f41'), Cyl(.012, .14, -.02, .24, 0, '#739346', 6, 0, -.25)]);
+kind('phone', 'Phone', 'clutter', .09, .05, () => [Rb(.11, .02, .2, 0, .012, 0, P.pink, .02), Rb(.09, .005, .16, 0, .024, 0, '#3b2316', .01), Rb(.03, .004, .03, 0, .028, -.02, P.white, .005)]);
+kind('gift', 'Gift box', 'clutter', .1, .2, () => [Rb(.16, .13, .16, 0, .065, 0, P.pink, .02), Rb(.17, .02, .035, 0, .135, 0, P.white, .005), Rb(.035, .02, .17, 0, .135, 0, P.white, .005), Ball(.035, .03, .02, -.03, .16, 0, P.white), Ball(.035, .03, .02, .03, .16, 0, P.white)]);
+kind('stool', 'Red plastic stool', 'clutter', .1, .24, () => [Rb(.17, .03, .17, 0, .22, 0, '#e36338', .02), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Bx(.025, .21, .025, a * .065, .105, b * .065, '#d15830', 0, b * .12, -a * .12))]);
+kind('lantern', 'Lantern', 'clutter', .09, .28, () => [Ball(.08, .09, .08, 0, .14, 0, '#e36338'), Cyl(.04, .03, 0, .235, 0, '#e6b237', 8), Cyl(.04, .03, 0, .05, 0, '#e6b237', 8), Cyl(.008, .05, 0, .015, 0, '#e6b237', 4)]);
+kind('ball', 'Football', 'clutter', .08, .16, () => [Ball(.075, .075, .075, 0, .075, 0, '#e88f41'), Rb(.155, .006, .006, 0, .075, 0, P.ink, .002), Rb(.006, .155, .006, 0, .075, 0, P.ink, .002)]);
+kind('kumquat', 'Kumquat tree', 'plants', .22, .55, () => [Cyl(.11, .14, 0, .07, 0, '#d2843f', 8, 0, 0, .085), Cyl(.02, .12, 0, .2, 0, P.trunk, 5), Ball(.2, .17, .2, 0, .36, 0, '#667a4b'), ...[[.12, .4, .1], [-.1, .44, .08], [.05, .3, -.15], [-.14, .33, -.06], [.02, .5, .02], [.15, .3, -.04]].map(([x, y, z]) => Ball(.03, .03, .03, x, y, z, '#e47e24'))]);
 // street furniture and market stalls
-kind('vending', 'Máy bán nước', 'quán xá', .42, 1.1, () => [Rb(.62, 1, .48, 0, .5, 0, '#55aac6', .06), Rb(.42, .58, .05, -.06, .62, .24, P.glass, .03), ...[0, 1, 2].flatMap(r => [-.18, -.06, .06].map(x => Cyl(.025, .12, x, .45 + r * .18, .22, ['#e36338', '#e6b237', '#739346'][r], 6))), Rb(.1, .2, .05, .23, .6, .24, P.ink, .02), Rb(.5, .08, .05, -.04, .14, .24, P.ink, .02), Rb(.64, .1, .5, 0, 1.03, 0, P.white, .04)]);
-kind('tent', 'Lều chợ', 'quán xá', .55, 1.15, () => [...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .8, a * .45, .4, b * .45, P.grey, 6)), Rb(.9, .35, .55, 0, .3, -.1, P.wood, .03), ...['#e36338', '#e88f41', '#e6b237', '#739346'].map((c, k) => Ball(.07, .06, .07, -.3 + k * .2, .52, -.1, c)), part(new THREE.ConeGeometry(1, 1, 4), '#f8f1e2', [0, .95, 0], [0, Math.PI / 4, 0], [.78, .32, .78]), part(new THREE.ConeGeometry(1, 1, 4, 1, true), '#e36338', [0, .96, 0], [0, Math.PI / 4, 0], [.8, .3, .8])]);
-kind('fruit', 'Sạp trái cây', 'quán xá', .5, 1.2, () => [Rb(.85, .45, .5, 0, .225, 0, P.wood, .04), ...[...Array(10)].map((_, k) => Ball(.07, .065, .07, -.32 + (k % 5) * .16, .5, k < 5 ? -.1 : .1, ['#e6b237', '#e36338', '#739346', '#e88f41', '#93c3d4'][k % 5])), Cyl(.02, .9, .3, .65, -.2, P.grey, 6), Co(.55, .2, .3, 1.12, -.2, '#739346', 10), Co(.4, .14, .3, 1.15, -.2, '#f8f1e2', 10)]);
-kind('busStop', 'Trạm xe buýt', 'đồ lặt vặt', .75, 1.25, () => [Rb(1.4, .06, .5, 0, 1.18, 0, '#55aac6', .04), Rb(.06, 1.15, .06, -.65, .58, -.18, P.grey, .02), Rb(.06, 1.15, .06, .65, .58, -.18, P.grey, .02), Rb(1.3, .9, .03, 0, .68, -.22, P.glass, .02), Rb(1.1, .05, .26, 0, .32, -.08, P.wood, .02), Rb(.05, .3, .2, -.45, .16, -.08, P.grey, .01), Rb(.05, .3, .2, .45, .16, -.08, P.grey, .01), Rb(.3, .3, .04, .8, 1.05, .1, '#e6b237', .05), Cyl(.03, 1, .8, .5, .1, P.grey, 6)]);
-kind('fountain', 'Đài phun nước', 'đồ lặt vặt', .95, 1.1, () => [Cyl(.95, .28, 0, .14, 0, '#d7d0c0', 20), Cyl(.82, .05, 0, .27, 0, '#92bcca', 20), Cyl(.12, .55, 0, .5, 0, '#d7d0c0', 10), Cyl(.42, .12, 0, .78, 0, '#d7d0c0', 14, 0, 0, .3), Cyl(.36, .03, 0, .845, 0, '#92bcca', 14), Cyl(.04, .3, 0, .98, 0, '#bcdde9', 6), Ball(.09, .07, .09, 0, 1.12, 0, '#d9ecf2')]);
-kind('slide', 'Cầu trượt', 'đồ lặt vặt', .7, 1.05, () => [Rb(.36, .05, .36, -.35, .7, 0, '#e6b237', .04), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .95, -.35 + a * .15, .47, b * .15, '#55aac6', 6)), Rb(.06, .03, .3, -.55, .35, 0, '#55aac6', .01, 0, 0, 1.2), Rb(.06, .03, .3, -.6, .55, 0, '#55aac6', .01, 0, 0, 1.2), Rb(.85, .04, .3, .15, .38, 0, '#e36338', .02, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, .15, '#e36338', .01, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, -.15, '#e36338', .01, 0, 0, -.72), part(new THREE.ConeGeometry(1, 1, 4), '#739346', [-.35, 1.0, 0], [0, Math.PI / 4, 0], [.3, .3, .3])]);
+kind('vending', 'Drinks machine', 'shops', .42, 1.1, () => [Rb(.62, 1, .48, 0, .5, 0, '#55aac6', .06), Rb(.42, .58, .05, -.06, .62, .24, P.glass, .03), ...[0, 1, 2].flatMap(r => [-.18, -.06, .06].map(x => Cyl(.025, .12, x, .45 + r * .18, .22, ['#e36338', '#e6b237', '#739346'][r], 6))), Rb(.1, .2, .05, .23, .6, .24, P.ink, .02), Rb(.5, .08, .05, -.04, .14, .24, P.ink, .02), Rb(.64, .1, .5, 0, 1.03, 0, P.white, .04)]);
+kind('tent', 'Market tent', 'shops', .55, 1.15, () => [...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .8, a * .45, .4, b * .45, P.grey, 6)), Rb(.9, .35, .55, 0, .3, -.1, P.wood, .03), ...['#e36338', '#e88f41', '#e6b237', '#739346'].map((c, k) => Ball(.07, .06, .07, -.3 + k * .2, .52, -.1, c)), part(new THREE.ConeGeometry(1, 1, 4), '#f8f1e2', [0, .95, 0], [0, Math.PI / 4, 0], [.78, .32, .78]), part(new THREE.ConeGeometry(1, 1, 4, 1, true), '#e36338', [0, .96, 0], [0, Math.PI / 4, 0], [.8, .3, .8])]);
+kind('fruit', 'Fruit stall', 'shops', .5, 1.2, () => [Rb(.85, .45, .5, 0, .225, 0, P.wood, .04), ...[...Array(10)].map((_, k) => Ball(.07, .065, .07, -.32 + (k % 5) * .16, .5, k < 5 ? -.1 : .1, ['#e6b237', '#e36338', '#739346', '#e88f41', '#93c3d4'][k % 5])), Cyl(.02, .9, .3, .65, -.2, P.grey, 6), Co(.55, .2, .3, 1.12, -.2, '#739346', 10), Co(.4, .14, .3, 1.15, -.2, '#f8f1e2', 10)]);
+kind('busStop', 'Bus stop', 'clutter', .75, 1.25, () => [Rb(1.4, .06, .5, 0, 1.18, 0, '#55aac6', .04), Rb(.06, 1.15, .06, -.65, .58, -.18, P.grey, .02), Rb(.06, 1.15, .06, .65, .58, -.18, P.grey, .02), Rb(1.3, .9, .03, 0, .68, -.22, P.glass, .02), Rb(1.1, .05, .26, 0, .32, -.08, P.wood, .02), Rb(.05, .3, .2, -.45, .16, -.08, P.grey, .01), Rb(.05, .3, .2, .45, .16, -.08, P.grey, .01), Rb(.3, .3, .04, .8, 1.05, .1, '#e6b237', .05), Cyl(.03, 1, .8, .5, .1, P.grey, 6)]);
+kind('fountain', 'Fountain', 'clutter', .95, 1.1, () => [Cyl(.95, .28, 0, .14, 0, '#d7d0c0', 20), Cyl(.82, .05, 0, .27, 0, '#92bcca', 20), Cyl(.12, .55, 0, .5, 0, '#d7d0c0', 10), Cyl(.42, .12, 0, .78, 0, '#d7d0c0', 14, 0, 0, .3), Cyl(.36, .03, 0, .845, 0, '#92bcca', 14), Cyl(.04, .3, 0, .98, 0, '#bcdde9', 6), Ball(.09, .07, .09, 0, 1.12, 0, '#d9ecf2')]);
+kind('slide', 'Slide', 'clutter', .7, 1.05, () => [Rb(.36, .05, .36, -.35, .7, 0, '#e6b237', .04), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Cyl(.025, .95, -.35 + a * .15, .47, b * .15, '#55aac6', 6)), Rb(.06, .03, .3, -.55, .35, 0, '#55aac6', .01, 0, 0, 1.2), Rb(.06, .03, .3, -.6, .55, 0, '#55aac6', .01, 0, 0, 1.2), Rb(.85, .04, .3, .15, .38, 0, '#e36338', .02, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, .15, '#e36338', .01, 0, 0, -.72), Rb(.85, .1, .03, .15, .42, -.15, '#e36338', .01, 0, 0, -.72), part(new THREE.ConeGeometry(1, 1, 4), '#739346', [-.35, 1.0, 0], [0, Math.PI / 4, 0], [.3, .3, .3])]);
 // vehicles
-kind('carSport', 'Xe thể thao', 'ô tô', .62, .55, () => [Rb(1.25, .22, .62, 0, .24, 0, '#e36338', .1), Rb(.62, .17, .54, -.1, .42, 0, P.glass, .08), Rb(.5, .03, .5, -.12, .51, 0, '#e36338', .02), Rb(.06, .14, .06, -.55, .41, .2, P.ink, .02), Rb(.06, .14, .06, -.55, .41, -.2, P.ink, .02), Rb(.18, .03, .62, -.56, .49, 0, '#e36338', .01), ...[.2, -.2].flatMap(z => [Rb(.04, .05, .14, .62, .27, z, P.glow, .01), Rb(.04, .05, .12, -.62, .29, z, P.tail, .01)]), ...[.4, -.4].flatMap(x => [.3, -.3].flatMap(z => wheelP(.15, x, .15, z, .1, '#dcd2c8')))]);
-kind('carK', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#846d55'));
-kind('carY', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e6b237'));
-kind('suvB', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#3f616c'));
-kind('ambulance', 'Xe cứu thương', 'ô tô', .66, 1.0, () => [...CAR.van('#f8f1e2'), Rb(1.24, .06, .69, -.02, .36, 0, '#e36338', .02), Rb(.06, .2, .69, -.25, .6, 0, '#e36338', .02), Rb(.2, .06, .69, -.25, .6, 0, '#e36338', .02), Rb(.36, .08, .2, .2, .87, 0, '#e36338', .04), Rb(.16, .085, .2, .2, .87, 0, '#55aac6', .02)]);
-kind('icecream', 'Xe kem', 'ô tô', .7, 1.3, () => [...CAR.van('#f4dbd7'), Rb(1.26, .1, .7, -.02, .4, 0, P.pink, .03), Co(.16, .36, -.2, 1.0, 0, '#e4a369', 8), Ball(.17, .15, .17, -.2, 1.25, 0, P.pink), Ball(.06, .05, .06, -.2, 1.38, 0, '#e36338')].map(g => g));
-kind('pkl', 'Mô tô phân khối lớn', 'xe cộ', .34, .58, () => [...wheelP(.15, -.27, .15, 0, .09), ...wheelP(.15, .3, .15, 0, .08), Rb(.5, .2, .2, .05, .33, 0, '#e36338', .06, 0, 0, -.12), Rb(.24, .13, .19, -.02, .46, 0, '#3b2416', .05), Rb(.24, .05, .16, -.22, .45, 0, P.ink, .02), Rb(.2, .08, .14, -.34, .48, 0, '#e36338', .03, 0, 0, .3), Rb(.1, .14, .16, .27, .5, 0, P.glass, .03, 0, 0, .6), Rb(.05, .05, .08, .32, .38, 0, P.glow, .01), Rb(.03, .03, .32, .17, .56, 0, P.ink, .01), Cyl(.025, .3, .27, .27, 0, '#dcd2c8', 6, 0, -.35)]);
-kind('cyclo', 'Xích lô', 'xe cộ', .45, .95, () => [...wheelP(.17, .25, .17, .3, .04), ...wheelP(.17, .25, .17, -.3, .04), ...wheelP(.17, -.4, .17, 0, .04), Rb(.42, .1, .58, .2, .38, 0, '#55aac6', .04), Rb(.08, .3, .58, .02, .55, 0, '#55aac6', .04), Rb(.3, .06, .5, .2, .46, 0, '#e36338', .02), part(new THREE.CylinderGeometry(1, 1, 1, 10, 1, true, Math.PI / 2, Math.PI), '#e6b237', [.18, .6, 0], [Math.PI / 2, 0, 0], [.3, .6, .32]), Rb(.55, .04, .04, -.2, .4, 0, P.ink, .01), Rb(.03, .3, .03, -.38, .55, 0, P.ink, .01), Rb(.14, .04, .1, -.38, .7, 0, P.ink, .02)]);
+kind('carSport', 'Sports car', 'cars', .62, .55, () => [Rb(1.25, .22, .62, 0, .24, 0, '#e36338', .1), Rb(.62, .17, .54, -.1, .42, 0, P.glass, .08), Rb(.5, .03, .5, -.12, .51, 0, '#e36338', .02), Rb(.06, .14, .06, -.55, .41, .2, P.ink, .02), Rb(.06, .14, .06, -.55, .41, -.2, P.ink, .02), Rb(.18, .03, .62, -.56, .49, 0, '#e36338', .01), ...[.2, -.2].flatMap(z => [Rb(.04, .05, .14, .62, .27, z, P.glow, .01), Rb(.04, .05, .12, -.62, .29, z, P.tail, .01)]), ...[.4, -.4].flatMap(x => [.3, -.3].flatMap(z => wheelP(.15, x, .15, z, .1, '#dcd2c8')))]);
+kind('carK', 'Car', 'cars', .65, .65, () => CAR.sedan('#846d55'));
+kind('carY', 'Car', 'cars', .6, .7, () => CAR.hatch('#e6b237'));
+kind('suvB', 'Car', 'cars', .62, .85, () => CAR.suv('#3f616c'));
+kind('ambulance', 'Ambulance', 'cars', .66, 1.0, () => [...CAR.van('#f8f1e2'), Rb(1.24, .06, .69, -.02, .36, 0, '#e36338', .02), Rb(.06, .2, .69, -.25, .6, 0, '#e36338', .02), Rb(.2, .06, .69, -.25, .6, 0, '#e36338', .02), Rb(.36, .08, .2, .2, .87, 0, '#e36338', .04), Rb(.16, .085, .2, .2, .87, 0, '#55aac6', .02)]);
+kind('icecream', 'Ice cream truck', 'cars', .7, 1.3, () => [...CAR.van('#f4dbd7'), Rb(1.26, .1, .7, -.02, .4, 0, P.pink, .03), Co(.16, .36, -.2, 1.0, 0, '#e4a369', 8), Ball(.17, .15, .17, -.2, 1.25, 0, P.pink), Ball(.06, .05, .06, -.2, 1.38, 0, '#e36338')].map(g => g));
+kind('pkl', 'Big motorbike', 'bikes', .34, .58, () => [...wheelP(.15, -.27, .15, 0, .09), ...wheelP(.15, .3, .15, 0, .08), Rb(.5, .2, .2, .05, .33, 0, '#e36338', .06, 0, 0, -.12), Rb(.24, .13, .19, -.02, .46, 0, '#3b2416', .05), Rb(.24, .05, .16, -.22, .45, 0, P.ink, .02), Rb(.2, .08, .14, -.34, .48, 0, '#e36338', .03, 0, 0, .3), Rb(.1, .14, .16, .27, .5, 0, P.glass, .03, 0, 0, .6), Rb(.05, .05, .08, .32, .38, 0, P.glow, .01), Rb(.03, .03, .32, .17, .56, 0, P.ink, .01), Cyl(.025, .3, .27, .27, 0, '#dcd2c8', 6, 0, -.35)]);
+kind('cyclo', 'Cyclo', 'bikes', .45, .95, () => [...wheelP(.17, .25, .17, .3, .04), ...wheelP(.17, .25, .17, -.3, .04), ...wheelP(.17, -.4, .17, 0, .04), Rb(.42, .1, .58, .2, .38, 0, '#55aac6', .04), Rb(.08, .3, .58, .02, .55, 0, '#55aac6', .04), Rb(.3, .06, .5, .2, .46, 0, '#e36338', .02), part(new THREE.CylinderGeometry(1, 1, 1, 10, 1, true, Math.PI / 2, Math.PI), '#e6b237', [.18, .6, 0], [Math.PI / 2, 0, 0], [.3, .6, .32]), Rb(.55, .04, .04, -.2, .4, 0, P.ink, .01), Rb(.03, .3, .03, -.38, .55, 0, P.ink, .01), Rb(.14, .04, .1, -.38, .7, 0, P.ink, .02)]);
 // homes
 const tubeHouse = (front, trim) => () => { const W = 1.35, D = 1.6, o = [Rb(W + .3, .08, D + .4, 0, .04, .1, P.lot, .08), Rb(W, 2.55, D, 0, 1.35, -.05, front, .06)];
   o.push(Rb(W * .8, .7, .05, 0, .45, D / 2 - .02, '#9ea7ab', .03)); for (let k = 0; k < 6; k++) o.push(Rb(W * .78, .02, .06, 0, .15 + k * .11, D / 2 + .01, '#bfc7c9', .005));
   [1.25, 2.05].forEach(y => { o.push(Rb(W + .04, .07, .4, 0, y - .3, D / 2 + .15, trim, .02), Rb(W * .7, .45, .05, 0, y, D / 2 - .02, P.glass, .03), Rb(W + .04, .2, .03, 0, y - .17, D / 2 + .34, trim, .01), Cyl(.07, .1, -W / 2 + .2, y - .2, D / 2 + .2, '#d2843f', 6), Ball(.09, .07, .09, -W / 2 + .2, y - .1, D / 2 + .2, P.leaf)); });
   o.push(Rb(W + .04, .12, D + .04, 0, 2.66, -.05, trim, .03), Cyl(.16, .4, .3, 2.92, -.4, '#ced3d5', 10), Rb(.5, .3, .05, -.25, 2.85, D / 2 - .05, '#e36338', .03)); return o; };
-kind('houseD', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#eec973', P.white));
-kind('houseD2', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#bcd0a1', '#f4e5d7'));
-kind('houseD3', 'Nhà ống', 'nhà', 1.05, 3.1, tubeHouse('#f4b1a6', P.white));
-kind('houseE', 'Biệt thự', 'nhà', 1.25, 2.0, () => [Rb(2.4, .08, 2.2, 0, .04, 0, P.lot, .12), Rb(1.9, .8, 1.4, -.15, .48, -.2, P.white, .06), Rb(1.3, .7, 1.25, .2, 1.23, -.25, '#684d32', .06), Rb(1.36, .08, 1.31, .2, 1.62, -.25, P.white, .03), Rb(1.95, .08, 1.45, -.15, .9, -.2, P.white, .03), Rb(1.1, .5, .05, .2, 1.22, .39, P.glass, .03), ...[0, 1, 2, 3, 4, 5].map(k => Rb(.04, .6, .03, -.35 - k * .08, 1.22, .4, P.wood, .01)), Rb(1.1, .55, .05, -.25, .45, .51, P.glass, .03), Rb(.6, .04, .5, .65, .1, .65, '#64c0bd', .05), Rb(.7, .05, .6, .65, .085, .65, P.white, .05)]);
-kind('houseH', 'Nhà mái ngói', 'nhà', 1.2, 1.9, () => [Rb(2.3, .08, 2.1, 0, .04, 0, P.lot, .12), Rb(1.8, .85, 1.35, 0, .5, -.15, '#f1cfb2', .08), part(new THREE.ConeGeometry(1, 1, 4), '#db8132', [0, 1.3, -.15], [0, Math.PI / 4, 0], [1.5, .62, 1.12]), Rb(1.9, .1, .5, 0, .9, .72, '#db8132', .03), ...[-.8, -.27, .27, .8].map(x => Rb(.08, .8, .08, x, .45, .9, P.white, .02)), Rb(.32, .55, .05, 0, .36, .53, '#805a38', .04), ...winF(.34, .3, -.55, .55, .53), ...winF(.34, .3, .55, .55, .53)]);
-kind('houseG', 'Ngôi nhà', 'nhà', 1.15, 2.6, gableHouse('#f5e1b1', '#688342', true));
-kind('houseI', 'Ngôi nhà', 'nhà', 1.15, 2.1, gableHouse('#d9ecf2', '#ad6b7c', false));
-kind('condo', 'Chung cư mini', 'nhà', 1.4, 3.7, () => { const W = 2.3, D = 1.9, o = [Rb(W + .4, .1, D + .4, 0, .05, 0, P.podium, .12), Rb(W, 3.3, D, 0, 1.75, 0, '#eeceb1', .1)];
+kind('houseD', 'Tube house', 'houses', 1.05, 3.1, tubeHouse('#eec973', P.white));
+kind('houseD2', 'Tube house', 'houses', 1.05, 3.1, tubeHouse('#bcd0a1', '#f4e5d7'));
+kind('houseD3', 'Tube house', 'houses', 1.05, 3.1, tubeHouse('#f4b1a6', P.white));
+kind('houseE', 'Villa', 'houses', 1.25, 2.0, () => [Rb(2.4, .08, 2.2, 0, .04, 0, P.lot, .12), Rb(1.9, .8, 1.4, -.15, .48, -.2, P.white, .06), Rb(1.3, .7, 1.25, .2, 1.23, -.25, '#684d32', .06), Rb(1.36, .08, 1.31, .2, 1.62, -.25, P.white, .03), Rb(1.95, .08, 1.45, -.15, .9, -.2, P.white, .03), Rb(1.1, .5, .05, .2, 1.22, .39, P.glass, .03), ...[0, 1, 2, 3, 4, 5].map(k => Rb(.04, .6, .03, -.35 - k * .08, 1.22, .4, P.wood, .01)), Rb(1.1, .55, .05, -.25, .45, .51, P.glass, .03), Rb(.6, .04, .5, .65, .1, .65, '#64c0bd', .05), Rb(.7, .05, .6, .65, .085, .65, P.white, .05)]);
+kind('houseH', 'Tiled-roof house', 'houses', 1.2, 1.9, () => [Rb(2.3, .08, 2.1, 0, .04, 0, P.lot, .12), Rb(1.8, .85, 1.35, 0, .5, -.15, '#f1cfb2', .08), part(new THREE.ConeGeometry(1, 1, 4), '#db8132', [0, 1.3, -.15], [0, Math.PI / 4, 0], [1.5, .62, 1.12]), Rb(1.9, .1, .5, 0, .9, .72, '#db8132', .03), ...[-.8, -.27, .27, .8].map(x => Rb(.08, .8, .08, x, .45, .9, P.white, .02)), Rb(.32, .55, .05, 0, .36, .53, '#805a38', .04), ...winF(.34, .3, -.55, .55, .53), ...winF(.34, .3, .55, .55, .53)]);
+kind('houseG', 'House', 'houses', 1.15, 2.6, gableHouse('#f5e1b1', '#688342', true));
+kind('houseI', 'House', 'houses', 1.15, 2.1, gableHouse('#d9ecf2', '#ad6b7c', false));
+kind('condo', 'Small apartment block', 'houses', 1.4, 3.7, () => { const W = 2.3, D = 1.9, o = [Rb(W + .4, .1, D + .4, 0, .05, 0, P.podium, .12), Rb(W, 3.3, D, 0, 1.75, 0, '#eeceb1', .1)];
   for (let f = 0; f < 4; f++) { const y = .55 + f * .78; o.push(Rb(W + .08, .08, .35, 0, y - .2, D / 2 + .12, P.white, .02), Rb(W + .08, .18, .03, 0, y - .07, D / 2 + .28, P.glass, .01)); for (const x of [-.6, .6]) o.push(Rb(.55, .42, .05, x, y + .1, D / 2 + .01, P.glass, .03)); }
   o.push(Rb(W + .1, .14, D + .1, 0, 3.45, 0, P.white, .04), Rb(.8, .4, .6, .4, 3.7, -.3, '#ced3d5', .05)); return o; });
 // towers
-kind('office3', 'Tháp kính tròn', 'cao ốc', 1.6, 5.4, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .2), Cyl(1.15, 4.5, 0, 2.45, 0, '#bcd7e0', 18)]; for (let y = .9; y < 4.5; y += .55) o.push(Cyl(1.19, .12, 0, .2 + y, 0, P.white, 18)); o.push(Cyl(.75, .4, 0, 4.9, 0, P.white, 16), Cyl(.04, .7, 0, 5.4, 0, P.white, 6), Ball(.09, .09, .09, 0, 5.78, 0, '#e36338')); return o; });
-kind('office4', 'Cao ốc bậc thang', 'cao ốc', 1.85, 5.2, () => { const o = [Rb(3.1, .2, 3.1, 0, .1, 0, P.podium, .15)]; [[2.5, 2.2, 0], [1.9, 1.4, 2.2], [1.3, 1, 3.6]].forEach(([w, h, y0]) => { o.push(Rb(w, h, w, 0, .2 + y0 + h / 2, 0, '#e0e8eb', .1)); for (let y = .45; y < h - .1; y += .5) o.push(Rb(w + .05, .18, w + .05, 0, .2 + y0 + y, 0, '#92b3be', .08)); o.push(Rb(w + .12, .1, w + .12, 0, .2 + y0 + h, 0, P.white, .04)); }); o.push(Cyl(.04, .6, 0, 5.1, 0, P.white, 6)); return o; });
-kind('office5', 'Tháp đôi', 'cao ốc', 1.8, 4.9, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .15)]; for (const x of [-.65, .65]) { o.push(Rb(1.05, 4.3, 2.2, x, 2.35, 0, '#516267', .12), Rb(1.09, .08, 2.24, x, 4.52, 0, P.white, .03)); for (let y = .8; y < 4.4; y += .45) o.push(Rb(1.08, .05, 2.23, x, y, 0, '#9dbdc8', .02)); o.push(Rb(.06, 3.6, .06, x + (x < 0 ? -.53 : .53), 2.4, 1.11, P.pink, .02)); } o.push(Rb(.3, .4, 1.2, 0, 2.8, 0, P.glass, .05), Cyl(.4, .05, .65, 4.6, 0, '#e6b237', 14), Cyl(.25, .055, .65, 4.61, 0, '#516267', 12)); return o; });
-kind('hotel', 'Khách sạn', 'cao ốc', 1.75, 4.6, () => { const o = [Rb(3, .2, 2.4, 0, .1, 0, P.podium, .15), Rb(2.6, 3.7, 1.6, 0, 2.05, -.1, '#f4e5d7', .12)]; for (let y = .9; y < 3.8; y += .5) o.push(Rb(2.66, .06, .3, 0, y, .82, P.white, .02), Rb(2.4, .3, .04, 0, y + .2, .72, P.glass, .02)); o.push(Rb(2.7, .14, 1.7, 0, 3.95, -.1, '#e36338', .05), Rb(1.6, .45, .12, 0, 4.25, -.1, P.white, .06), Rb(1.3, .28, .13, 0, 4.25, -.1, '#e36338', .04), Rb(1.4, .6, .4, 0, .5, .85, P.glass, .05), Rb(1.6, .08, .7, 0, .85, 1.0, '#e36338', .03)); return o; });
+kind('office3', 'Round glass tower', 'office blocks', 1.6, 5.4, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .2), Cyl(1.15, 4.5, 0, 2.45, 0, '#bcd7e0', 18)]; for (let y = .9; y < 4.5; y += .55) o.push(Cyl(1.19, .12, 0, .2 + y, 0, P.white, 18)); o.push(Cyl(.75, .4, 0, 4.9, 0, P.white, 16), Cyl(.04, .7, 0, 5.4, 0, P.white, 6), Ball(.09, .09, .09, 0, 5.78, 0, '#e36338')); return o; });
+kind('office4', 'Stepped high-rise', 'office blocks', 1.85, 5.2, () => { const o = [Rb(3.1, .2, 3.1, 0, .1, 0, P.podium, .15)]; [[2.5, 2.2, 0], [1.9, 1.4, 2.2], [1.3, 1, 3.6]].forEach(([w, h, y0]) => { o.push(Rb(w, h, w, 0, .2 + y0 + h / 2, 0, '#e0e8eb', .1)); for (let y = .45; y < h - .1; y += .5) o.push(Rb(w + .05, .18, w + .05, 0, .2 + y0 + y, 0, '#92b3be', .08)); o.push(Rb(w + .12, .1, w + .12, 0, .2 + y0 + h, 0, P.white, .04)); }); o.push(Cyl(.04, .6, 0, 5.1, 0, P.white, 6)); return o; });
+kind('office5', 'Twin towers', 'office blocks', 1.8, 4.9, () => { const o = [Rb(3, .2, 3, 0, .1, 0, P.podium, .15)]; for (const x of [-.65, .65]) { o.push(Rb(1.05, 4.3, 2.2, x, 2.35, 0, '#516267', .12), Rb(1.09, .08, 2.24, x, 4.52, 0, P.white, .03)); for (let y = .8; y < 4.4; y += .45) o.push(Rb(1.08, .05, 2.23, x, y, 0, '#9dbdc8', .02)); o.push(Rb(.06, 3.6, .06, x + (x < 0 ? -.53 : .53), 2.4, 1.11, P.pink, .02)); } o.push(Rb(.3, .4, 1.2, 0, 2.8, 0, P.glass, .05), Cyl(.4, .05, .65, 4.6, 0, '#e6b237', 14), Cyl(.25, .055, .65, 4.61, 0, '#516267', 12)); return o; });
+kind('hotel', 'Hotel', 'office blocks', 1.75, 4.6, () => { const o = [Rb(3, .2, 2.4, 0, .1, 0, P.podium, .15), Rb(2.6, 3.7, 1.6, 0, 2.05, -.1, '#f4e5d7', .12)]; for (let y = .9; y < 3.8; y += .5) o.push(Rb(2.66, .06, .3, 0, y, .82, P.white, .02), Rb(2.4, .3, .04, 0, y + .2, .72, P.glass, .02)); o.push(Rb(2.7, .14, 1.7, 0, 3.95, -.1, '#e36338', .05), Rb(1.6, .45, .12, 0, 4.25, -.1, P.white, .06), Rb(1.3, .28, .13, 0, 4.25, -.1, '#e36338', .04), Rb(1.4, .6, .4, 0, .5, .85, P.glass, .05), Rb(1.6, .08, .7, 0, .85, 1.0, '#e36338', .03)); return o; });
 // more cars: supercars, muscle, convertible, retro, off-road, limo, city EV, police
 const wheelsXZ = (xs, z, r, w = .1, hub = '#dcd2c8') => xs.flatMap(x => [z, -z].flatMap(zz => wheelP(r, x, r, zz, w, hub)));
 const superKit = (c, wing) => () => [Rb(1.36, .2, .7, 0, .21, 0, c, .08), Rb(.5, .1, .66, .42, .3, 0, c, .05, 0, 0, -.2), Rb(.6, .16, .54, -.08, .37, 0, '#2c3133', .07), Rb(.38, .03, .48, -.12, .455, 0, c, .02), Rb(.44, .12, .68, -.46, .32, 0, c, .05), ...[.355, -.355].map(z => Rb(.22, .08, .02, -.2, .27, z, P.ink, .01)), ...[.2, -.2].map(z => Rb(.03, .03, .16, .68, .3, z, P.glow, .01)), Rb(.02, .04, .5, -.69, .32, 0, P.tail, .01), ...(wing ? [Rb(.04, .12, .04, -.6, .44, .22, P.ink, .01), Rb(.04, .12, .04, -.6, .44, -.22, P.ink, .01), Rb(.16, .025, .7, -.62, .51, 0, P.ink, .01)] : []), ...wheelsXZ([.44, -.44], .31, .16, .12, '#684d32')];
-kind('superY', 'Siêu xe', 'ô tô', .66, .55, superKit('#e6b237', true));
-kind('superO', 'Siêu xe', 'ô tô', .66, .5, superKit('#e47e24', false));
-kind('superG', 'Siêu xe', 'ô tô', .66, .55, superKit('#b1b630', true));
-kind('muscle', 'Xe cơ bắp', 'ô tô', .7, .62, () => [Rb(1.42, .25, .7, 0, .27, 0, '#55aac6', .08), Rb(.34, .05, .3, .38, .41, 0, '#55aac6', .03), Rb(.56, .18, .62, -.12, .48, 0, P.glass, .06), Rb(.5, .03, .6, -.14, .575, 0, '#55aac6', .02), ...[.07, -.07].map(z => Rb(1.43, .006, .07, 0, .396, z, P.white, .002)), Rb(.14, .03, .7, -.68, .43, 0, '#55aac6', .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .71, .3, z, P.glow, .01), Rb(.03, .05, .16, -.71, .32, z, P.tail, .01)]), ...wheelsXZ([.46, -.46], .32, .17, .12)]);
+kind('superY', 'Supercar', 'cars', .66, .55, superKit('#e6b237', true));
+kind('superO', 'Supercar', 'cars', .66, .5, superKit('#e47e24', false));
+kind('superG', 'Supercar', 'cars', .66, .55, superKit('#b1b630', true));
+kind('muscle', 'Muscle car', 'cars', .7, .62, () => [Rb(1.42, .25, .7, 0, .27, 0, '#55aac6', .08), Rb(.34, .05, .3, .38, .41, 0, '#55aac6', .03), Rb(.56, .18, .62, -.12, .48, 0, P.glass, .06), Rb(.5, .03, .6, -.14, .575, 0, '#55aac6', .02), ...[.07, -.07].map(z => Rb(1.43, .006, .07, 0, .396, z, P.white, .002)), Rb(.14, .03, .7, -.68, .43, 0, '#55aac6', .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .71, .3, z, P.glow, .01), Rb(.03, .05, .16, -.71, .32, z, P.tail, .01)]), ...wheelsXZ([.46, -.46], .32, .17, .12)]);
 // a big deep-blue grand-tourer convertible with the top down: long hood, cabin set well back, raked screen, cognac seats.
 // Real proportions (4.85 x 1.90 x 1.35 m, 2.82 m wheelbase, short front and longer rear overhang) drawn in the supercars' toy scale
-kind('gtConv', 'Mui trần GT xanh đậm', 'ô tô', .7, .56, () => {
+kind('gtConv', 'Dark green GT convertible', 'cars', .7, .56, () => {
   const C = '#2c464e', C2 = '#22363d', SEAT = '#a87548', IN = '#2c3133', L = 1.42, F = L / 2;
   return [Rb(L, .19, .7, 0, .215, 0, C, .08), Rb(.6, .07, .66, .38, .335, 0, C, .05, 0, 0, -.1),                        // body, and a long hood sloping to the nose
     Rb(.46, .09, .68, -.47, .35, 0, C, .05), Rb(.4, .025, .6, -.47, .4, 0, C2, .02),                                        // rear deck where the soft top folds away
@@ -363,8 +381,8 @@ kind('gtConv', 'Mui trần GT xanh đậm', 'ô tô', .7, .56, () => {
     Rb(.02, .05, .4, F + .005, .2, 0, '#362114', .01), ...[.355, -.355].map(z => Rb(.2, .03, .012, .27, .27, z, '#362114', .006)),   // low intake, side vents
     ...wheelsXZ([.43, -.4], .31, .17, .12, '#c0ae9c')];
 });
-kind('convert', 'Xe mui trần', 'ô tô', .66, .6, () => [Rb(1.3, .25, .68, 0, .27, 0, '#e36338', .1), Rb(.55, .02, .58, -.1, .405, 0, '#362c22', .01), Rb(.04, .16, .62, .2, .48, 0, P.glass, .02, 0, 0, .4), ...[.14, -.14].map(z => Rb(.14, .2, .2, -.12, .48, z, '#714b29', .04)), Rb(.03, .03, .2, .08, .5, .14, P.ink, .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .66, .3, z, P.glow, .01), Rb(.03, .05, .14, -.66, .32, z, P.tail, .01)]), ...wheelsXZ([.42, -.42], .32, .16, .1)]);
-kind('retro', 'Xe cổ', 'ô tô', .6, .75, () => { const c = '#85bcba', cD = '#65a29f'; return [
+kind('convert', 'Convertible', 'cars', .66, .6, () => [Rb(1.3, .25, .68, 0, .27, 0, '#e36338', .1), Rb(.55, .02, .58, -.1, .405, 0, '#362c22', .01), Rb(.04, .16, .62, .2, .48, 0, P.glass, .02, 0, 0, .4), ...[.14, -.14].map(z => Rb(.14, .2, .2, -.12, .48, z, '#714b29', .04)), Rb(.03, .03, .2, .08, .5, .14, P.ink, .01), ...[.22, -.22].flatMap(z => [Rb(.03, .06, .14, .66, .3, z, P.glow, .01), Rb(.03, .05, .14, -.66, .32, z, P.tail, .01)]), ...wheelsXZ([.42, -.42], .32, .16, .1)]);
+kind('retro', 'Vintage car', 'cars', .6, .75, () => { const c = '#85bcba', cD = '#65a29f'; return [
   Rb(1.12, .2, .56, 0, .3, 0, c, .09),                                                   // body
   Rb(.36, .14, .5, .34, .44, 0, c, .07), Rb(.3, .12, .5, -.38, .42, 0, c, .06),          // bonnet and boot, rounded
   Rb(.5, .24, .52, -.06, .55, 0, P.glass, .1), Rb(.46, .05, .5, -.06, .69, 0, c, .04),   // cabin and roof
@@ -375,10 +393,10 @@ kind('retro', 'Xe cổ', 'ô tô', .6, .75, () => { const c = '#85bcba', cD = '#
   Rb(.05, .04, .58, .59, .2, 0, '#dcd2c8', .02), Rb(.05, .04, .58, -.59, .2, 0, '#dcd2c8', .02), // chrome bumpers
   ...[.14, -.14].map(z => Rb(.03, .05, .06, -.58, .34, z, P.tail, .01)),
   ...wheelsXZ([.36, -.36], .26, .14, .1, P.white)]; });
-kind('jeep', 'Xe địa hình', 'ô tô', .66, .9, () => [Rb(1.15, .34, .68, 0, .44, 0, '#6b6d3d', .06), Rb(.5, .04, .68, -.15, .86, 0, '#48492b', .02), ...[.3, -.3].flatMap(z => [Rb(.04, .26, .04, .08, .73, z, P.ink, .01), Rb(.04, .26, .04, -.38, .73, z, P.ink, .01)]), Rb(.04, .22, .6, .14, .72, 0, P.glass, .02, 0, 0, .15), Rb(.34, .1, .5, -.18, .93, 0, '#805a38', .02), Cyl(.17, .1, -.63, .48, 0, P.tire, 10, 0, Math.PI / 2), Rb(.05, .16, .6, .6, .3, 0, P.ink, .02), ...[.22, -.22].map(z => Ball(.05, .05, .03, .58, .5, z, '#f6e3b5')), ...wheelsXZ([.36, -.36], .33, .21, .14, '#806952')]);
-kind('limo', 'Xe limousine', 'ô tô', 1.05, .65, () => [Rb(2.1, .23, .68, 0, .26, 0, '#3b2416', .08), Rb(1.35, .18, .62, -.08, .46, 0, '#2c3133', .06), Rb(1.3, .03, .6, -.1, .555, 0, '#3b2416', .02), Rb(2.11, .02, .69, 0, .3, 0, '#dcd2c8', .005), ...[.22, -.22].flatMap(z => [Rb(.03, .05, .14, 1.05, .3, z, P.glow, .01), Rb(.03, .05, .14, -1.05, .32, z, P.tail, .01)]), ...wheelsXZ([.7, -.7], .32, .16, .1)]);
+kind('jeep', 'Off-roader', 'cars', .66, .9, () => [Rb(1.15, .34, .68, 0, .44, 0, '#6b6d3d', .06), Rb(.5, .04, .68, -.15, .86, 0, '#48492b', .02), ...[.3, -.3].flatMap(z => [Rb(.04, .26, .04, .08, .73, z, P.ink, .01), Rb(.04, .26, .04, -.38, .73, z, P.ink, .01)]), Rb(.04, .22, .6, .14, .72, 0, P.glass, .02, 0, 0, .15), Rb(.34, .1, .5, -.18, .93, 0, '#805a38', .02), Cyl(.17, .1, -.63, .48, 0, P.tire, 10, 0, Math.PI / 2), Rb(.05, .16, .6, .6, .3, 0, P.ink, .02), ...[.22, -.22].map(z => Ball(.05, .05, .03, .58, .5, z, '#f6e3b5')), ...wheelsXZ([.36, -.36], .33, .21, .14, '#806952')]);
+kind('limo', 'Limousine', 'cars', 1.05, .65, () => [Rb(2.1, .23, .68, 0, .26, 0, '#3b2416', .08), Rb(1.35, .18, .62, -.08, .46, 0, '#2c3133', .06), Rb(1.3, .03, .6, -.1, .555, 0, '#3b2416', .02), Rb(2.11, .02, .69, 0, .3, 0, '#dcd2c8', .005), ...[.22, -.22].flatMap(z => [Rb(.03, .05, .14, 1.05, .3, z, P.glow, .01), Rb(.03, .05, .14, -1.05, .32, z, P.tail, .01)]), ...wheelsXZ([.7, -.7], .32, .16, .1)]);
 // easter egg: the author's family car, a boxy olive-green mini SUV on a black roof rack (stock apart from the rack)
-kind('vf3', 'Chiến mã xanh rêu', 'ô tô', .5, .74, () => {
+kind('vf3', 'Moss-green warhorse', 'cars', .5, .74, () => {
   // drawn in the same chunky toy scale as the other cars (about as tall as the hatchback, big wheels), with the real car's
   // proportions: short and boxy (3.19 m long, 1.62 m tall, 2.08 m wheelbase), short hood, long front door glass, small rear quarter window
   const L = .95, W = .62, F = L / 2, G = '#7a7b59', GL = '#959769', K = '#422819', DK = '#3b2416', GL2 = '#31393b';
@@ -393,10 +411,10 @@ kind('vf3', 'Chiến mã xanh rêu', 'ô tô', .5, .74, () => {
     ...[[.17, .24], [.17, -.24], [-.37, .24], [-.37, -.24]].map(([x, z]) => Rb(.022, .026, .022, x, .705, z, DK, .005)), Rb(.022, .022, .36, .19, .728, 0, DK, .006),
     ...wheelsXZ([.3, -.3], W / 2 - .05, .16, .1, '#d2c6b9')];
 });
-kind('ev', 'Xe điện mini', 'ô tô', .45, .72, () => [Rb(.82, .32, .58, 0, .3, 0, '#739346', .12), Rb(.5, .22, .54, -.04, .56, 0, P.glass, .08), Rb(.46, .04, .52, -.05, .69, 0, P.white, .03), ...[.18, -.18].map(z => Ball(.05, .04, .03, .41, .36, z, '#f6e3b5')), ...wheelsXZ([.27, -.27], .27, .12, .08, P.white)]);
-kind('police', 'Xe cảnh sát', 'ô tô', .65, .85, () => [...CAR.sedan('#f8f1e2'), Rb(1.24, .08, .66, 0, .3, 0, '#3f616c', .02), Rb(.36, .08, .2, -.07, .72, 0, '#e36338', .04), Rb(.16, .085, .2, -.07, .72, 0, '#55aac6', .02)]);
+kind('ev', 'Mini electric car', 'cars', .45, .72, () => [Rb(.82, .32, .58, 0, .3, 0, '#739346', .12), Rb(.5, .22, .54, -.04, .56, 0, P.glass, .08), Rb(.46, .04, .52, -.05, .69, 0, P.white, .03), ...[.18, -.18].map(z => Ball(.05, .04, .03, .41, .36, z, '#f6e3b5')), ...wheelsXZ([.27, -.27], .27, .12, .08, P.white)]);
+kind('police', 'Police car', 'cars', .65, .85, () => [...CAR.sedan('#f8f1e2'), Rb(1.24, .08, .66, 0, .3, 0, '#3f616c', .02), Rb(.36, .08, .2, -.07, .72, 0, '#e36338', .04), Rb(.16, .085, .2, -.07, .72, 0, '#55aac6', .02)]);
 // the chopper, rebuilt: one frame from the back wheel to a raked front fork, so the wheels actually belong to it
-kind('cruiser', 'Mô tô chopper', 'xe cộ', .4, .65, () => { const fx = .44, hx = .2, hy = .58, fy = .13, L2 = Math.hypot(fx - hx, hy - fy), a = Math.atan2(fx - hx, hy - fy);
+kind('cruiser', 'Chopper', 'bikes', .4, .65, () => { const fx = .44, hx = .2, hy = .58, fy = .13, L2 = Math.hypot(fx - hx, hy - fy), a = Math.atan2(fx - hx, hy - fy);
   return [...wheelP(.16, -.34, .16, 0, .1), ...wheelP(.13, fx, .13, 0, .06), Rb(.3, .06, .14, -.34, .33, 0, '#3b2416', .03), Rb(.28, .13, .17, .03, .47, 0, '#3b2416', .05), Rb(.26, .06, .2, -.17, .4, 0, '#714b29', .03), Rb(.2, .16, .14, -.02, .27, 0, '#9ea7ab', .03),
     Cyl(.022, L2, (fx + hx) / 2, (fy + hy) / 2, .055, '#dcd2c8', 6, 0, a), Cyl(.022, L2, (fx + hx) / 2, (fy + hy) / 2, -.055, '#dcd2c8', 6, 0, a), Cyl(.025, .32, .1, .42, 0, '#3b2416', 6, 0, .9), Cyl(.025, .4, -.15, .24, 0, '#3b2416', 6, 0, Math.PI / 2),
     Rb(.03, .03, .46, hx - .02, hy + .05, 0, '#dcd2c8', .01), Ball(.05, .05, .05, hx + .07, hy - .06, 0, '#f6e3b5'), Cyl(.03, .5, -.2, .17, .12, '#dcd2c8', 6, 0, Math.PI / 2)]; });
@@ -408,21 +426,21 @@ const riderKit = (sx, sy, hx, hy, shirt, helmet, lean = 0, skin = P.skin, pants 
   for (const z of [.1, -.1]) { const dx = hx - sh[0], dy = hy - sh[1], L = Math.hypot(dx, dy); o.push(Rb(L, .05, .05, sh[0] + dx / 2, sh[1] + dy / 2, z, shirt, .02, 0, 0, Math.atan2(dy, dx))); }
   return o;
 };
-kind('scooterR', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#e36338')(), ...riderKit(-.08, .33, .21, .43, '#55aac6', P.white)]);
-kind('scooterR2', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#739346')(), ...riderKit(-.08, .33, .21, .43, '#e6b237', '#e36338', 0, P.skin2)]);
-kind('scooterMR', 'Xe máy giao hàng', 'xe cộ', .3, .85, () => [...KINDS.scooterM._parts(), ...riderKit(-.04, .33, .21, .43, P.pink, P.pink)]);
-kind('pklR', 'Mô tô phân khối lớn', 'xe cộ', .34, .85, () => [...KINDS.pkl._parts(), ...riderKit(-.2, .48, .17, .56, '#3b2416', '#e36338', .45, P.skin, '#3b2416')]);
-kind('cruiserR', 'Mô tô chopper', 'xe cộ', .4, .9, () => [...KINDS.cruiser._parts(), ...riderKit(-.2, .43, .16, .64, '#714b29', '#3b2416', -.1, P.skin2, '#425358')]);
+kind('scooterR', 'Scooter', 'bikes', .3, .85, () => [...scooterKit('#e36338')(), ...riderKit(-.08, .33, .21, .43, '#55aac6', P.white)]);
+kind('scooterR2', 'Scooter', 'bikes', .3, .85, () => [...scooterKit('#739346')(), ...riderKit(-.08, .33, .21, .43, '#e6b237', '#e36338', 0, P.skin2)]);
+kind('scooterMR', 'Delivery scooter', 'bikes', .3, .85, () => [...KINDS.scooterM._parts(), ...riderKit(-.04, .33, .21, .43, P.pink, P.pink)]);
+kind('pklR', 'Big motorbike', 'bikes', .34, .85, () => [...KINDS.pkl._parts(), ...riderKit(-.2, .48, .17, .56, '#3b2416', '#e36338', .45, P.skin, '#3b2416')]);
+kind('cruiserR', 'Chopper', 'bikes', .4, .9, () => [...KINDS.cruiser._parts(), ...riderKit(-.2, .43, .16, .64, '#714b29', '#3b2416', -.1, P.skin2, '#425358')]);
 // the cyclo driver pedals: sits on the saddle behind the passenger, feet on the pedals by the back wheel, hands on the bar
 const seg = (x1, y1, x2, y2, z, w, c) => { const dx = x2 - x1, dy = y2 - y1; return Rb(Math.hypot(dx, dy) + w * .6, w, w, (x1 + x2) / 2, (y1 + y2) / 2, z, c, w * .3, 0, 0, Math.atan2(dy, dx)); };
-kind('cycloR', 'Xích lô', 'xe cộ', .45, 1.25, () => { const sx = -.38, sy = .74, pants = '#425358', shirt = '#ede9de';
+kind('cycloR', 'Cyclo', 'bikes', .45, 1.25, () => { const sx = -.38, sy = .74, pants = '#425358', shirt = '#ede9de';
   const o = [...KINDS.cyclo._parts(), seg(-.38, .7, -.4, .17, 0, .04, P.ink), seg(-.4, .17, -.1, .38, 0, .035, P.ink), Rb(.04, .04, .52, -.04, .76, 0, P.ink, .01), Cyl(.05, .05, -.4, .17, .1, P.ink, 8, Math.PI / 2), Cyl(.05, .05, -.4, .17, -.1, P.ink, 8, Math.PI / 2)];
   [[.08, -.3, .27, -.42, .1], [-.08, -.22, .4, -.48, .24]].forEach(([z, kx, ky, fx, fy]) => o.push(seg(sx, sy, kx, ky + .2, z, .075, pants), seg(kx, ky + .2, fx, fy, z, .07, pants), Rb(.1, .04, .07, fx + .03, fy - .02, z, P.tire, .01)));
   o.push(Rb(.14, .26, .2, sx + .05, sy + .17, 0, shirt, .05, 0, 0, -.35), Ball(.065, .07, .065, sx + .14, sy + .39, 0, P.skin2), part(new THREE.ConeGeometry(1, 1, 8), '#c28550', [sx + .14, sy + .45, 0], [0, 0, 0], [.13, .08, .13]));
   for (const z of [.1, -.1]) o.push(seg(sx + .1, sy + .27, -.06, .76, z, .05, shirt));
   return o; });
 // giant things: as big as the Primary tower, set in the middle ring
-kind('walletM', 'Ví khổng lồ', 'khổng lồ', 2.3, 5.2, () => { const o = [Rb(5, .3, 3.2, 0, .15, 0, P.podium, .3)];
+kind('walletM', 'Giant wallet', 'giants', 2.3, 5.2, () => { const o = [Rb(5, .3, 3.2, 0, .15, 0, P.podium, .3)];
   o.push(Rb(4.2, 3.6, 1.1, 0, 2.1, -.2, P.pink, .45), Rb(4.24, .12, 1.14, 0, 2.1, -.2, '#7e2c0f', .05));            // the wallet, standing up, with its seam
   o.push(Rb(2.8, 1.6, .12, -.3, 4.15, -.3, P.white, .12), Rb(2.8, .3, .13, -.3, 4.5, -.3, P.pink, .04), Rb(.6, .4, .14, -1.2, 3.95, -.3, '#e6b237', .08)); // a card sticking out
   o.push(Rb(1.5, 1.2, .2, 1.1, 2.6, .45, '#f4dbd7', .3), Cyl(.18, .14, 1.7, 2.6, .55, '#e6b237', 14, Math.PI / 2));     // the clasp
@@ -432,7 +450,7 @@ kind('walletM', 'Ví khổng lồ', 'khổng lồ', 2.3, 5.2, () => { const o = 
   return o; });
 // the piggy bank, kept simple like a real one: a round body, big soft ears, dot eyes, a flat snout, four stubby legs
 const PIGSPH = new THREE.SphereGeometry(1, 28, 20), PIGEAR = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-kind('pigM', 'Heo đất khổng lồ', 'khổng lồ', 2.5, 5.3, () => { const pk = '#f2a497', pkD = '#ee9284', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
+kind('pigM', 'Giant piggy bank', 'giants', 2.5, 5.3, () => { const pk = '#f2a497', pkD = '#ee9284', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
   o.push(part(PIGSPH, pk, [0, 2.6, 0], [0, 0, 0], [2.5, 2.25, 2.3]));                                                        // body
   [[-1.1, -1.05], [-1.1, 1.05], [1.1, -1.05], [1.1, 1.05]].forEach(([x, z]) => o.push(Cyl(.46, .75, x, .66, z, pkD, 16, 0, 0, .5)));  // stubby legs
   [1, -1].forEach(sd => o.push(part(PIGEAR, pk, [.85, 4.25, sd * 1.2], [sd * -.4, 0, -.45], [.62, 1.0, .38]), part(PIGEAR, '#f4b4aa', [.95, 4.2, sd * 1.2], [sd * -.4, 0, -.45], [.48, .8, .3])));  // big soft ears, tipped forward                    // big soft ears
@@ -449,14 +467,14 @@ kind('pigM', 'Heo đất khổng lồ', 'khổng lồ', 2.5, 5.3, () => { const 
 // numbers the multiplayer server gives the other kinds stay the same
 { const Tor = (R, t, arc, x, y, z, c, rz = 0) => { const g = new THREE.TorusGeometry(R, t, 6, LITE ? 8 : 12, arc); const p = part(g, c, [x, y, z], [0, 0, rz], [1, 1, 1]); g.dispose(); return p; };
   const glass = '#9bcfcd', deep = '#569d9b';
-  kind('klein', 'Lọ của Klein', 'hội meme', .15, .5, () => [Sp(.12, .13, .12, 0, .13, 0, glass), Cyl(.055, .025, 0, .014, 0, deep, 10),
+  kind('klein', 'Klein bottle', 'memes', .15, .5, () => [Sp(.12, .13, .12, 0, .13, 0, glass), Cyl(.055, .025, 0, .014, 0, deep, 10),
     Cyl(.03, .09, 0, .275, 0, glass, 10, 0, 0, .08), Cyl(.03, .1, 0, .37, 0, glass, 8), Tor(.07, .027, Math.PI, -.07, .42, 0, glass), Cyl(.027, .22, -.14, .31, 0, glass, 8),
     Tor(.045, .027, Math.PI / 2, -.095, .2, 0, glass, Math.PI), Ball(.03, .03, .03, -.098, .158, 0, deep),
     Ball(.022, .05, .014, .085, .15, .07, '#f8f1e2'), Ball(.01, .03, .008, .022, .37, .02, '#f8f1e2'), Rb(.006, .05, .07, .122, .11, 0, '#ef8d7e', .004)]); }
 // the Ship of Theseus: a little wooden ship afloat on a pond, its planks old and new (is it still the same ship?). Swallowed, it is
 // built again where it stood, out of new planks
 { const old = '#714f31', mid = '#9b693e', nu = '#dca778', sail = '#f4e5d7';
-  kind('theseus', 'Con tàu của Theseus', 'hội meme', .42, .78, () => [Rb(.8, .07, .26, 0, .115, 0, old, .02), Rb(.86, .07, .3, 0, .185, 0, nu, .02), Rb(.9, .07, .33, 0, .255, 0, mid, .02),
+  kind('theseus', 'Ship of Theseus', 'memes', .42, .78, () => [Rb(.8, .07, .26, 0, .115, 0, old, .02), Rb(.86, .07, .3, 0, .185, 0, nu, .02), Rb(.9, .07, .33, 0, .255, 0, mid, .02),
     Rb(.32, .072, .333, -.2, .255, 0, nu, .02), Rb(.24, .072, .303, .24, .185, 0, old, .02),
     Cyl(.03, .26, .47, .36, 0, mid, 6, 0, -.5), Ball(.045, .045, .045, .53, .48, 0, nu), Cyl(.03, .2, -.47, .34, 0, old, 6, 0, .6),
     Cyl(.022, .55, 0, .55, 0, old, 6), Rb(.03, .3, .42, .02, .6, 0, sail, .02), Rb(.032, .06, .42, .02, .62, 0, P.pink, .01), Rb(.03, .05, .2, .02, .36, 0, nu, .01),
@@ -467,7 +485,7 @@ kind('pigM', 'Heo đất khổng lồ', 'khổng lồ', 2.5, 5.3, () => { const 
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3, a, a + 1, a + 2, a + 1, a + 3, a + 2); }   // (both faces, so it shows from any side)
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g; };
   const S = (u0, u1, c) => { const g = strip(u0, u1), p = part(g, c, [0, 0, 0], [0, 0, 0], [1, 1, 1]); g.dispose(); return p; };
-  kind('mobius', 'Dải Möbius', 'hội meme', .24, .64, () => [Cyl(.16, .08, 0, .04, 0, '#c2c8ca', 10), Cyl(.11, .03, 0, .095, 0, '#b5a08b', 10), Cyl(.02, .12, 0, .16, 0, '#b5a08b', 6),
+  kind('mobius', 'Möbius strip', 'memes', .24, .64, () => [Cyl(.16, .08, 0, .04, 0, '#c2c8ca', 10), Cyl(.11, .03, 0, .095, 0, '#b5a08b', 10), Cyl(.02, .12, 0, .16, 0, '#b5a08b', 6),
     S(0, Math.PI, P.pink), S(Math.PI, Math.PI * 2, P.yellow)]); }
 KINDS.walletM.landmark = KINDS.pigM.landmark = true;
 KINDS.primary.landmark = KINDS.central.landmark = true;
@@ -756,9 +774,9 @@ function makeScenery() {
 }
 const SCENERY = makeScenery(); scene.add(SCENERY);
 
-/* ---------------- rolling balls: the player and the rival Caches share one model ---------------- */
-const UPV = new THREE.Vector3(0, 1, 0), BALLGEO = new THREE.IcosahedronGeometry(1, 2);
-const RIVALS = [['Cache Xanh', '#52cdc9', '#429d9a'], ['Cache Vàng', '#e68835', '#ce701d'], ['Cache Tím', '#93c3d4', '#6c9fb0'], ['Cache Lá', '#739346', '#577132']];
+/* ---------------- rolling balls: the player and the rivals ---------------- */
+const UPV = new THREE.Vector3(0, 1, 0), BALLGEO = new THREE.SphereGeometry(1, LITE ? 24 : 40, LITE ? 16 : 28);
+const RIVALS = [['Teal Ball', '#52cdc9', '#429d9a'], ['Gold Ball', '#e68835', '#ce701d'], ['Sky Ball', '#93c3d4', '#6c9fb0'], ['Green Ball', '#739346', '#577132']];
 // each rival keeps to a size band relative to you, all game long: two are usually prey, one is about your size,
 // one is the bully. They still grow by eating, but no faster than their band, and when food runs out they are
 // topped up slowly towards it, so late in the game there is always something to hunt and something to dodge
@@ -768,21 +786,18 @@ const LA_MAX = 28 / 5;   // Lá tops out at 28 m: you need 35 m (rank S) to eat 
 const bandOf = k => k >= 4 ? BOTS[k - 4][4] : k < 2 || k === 3 ? RIVAL_BAND[k] : RIVAL_BAND[k] + (.7 - RIVAL_BAND[k]) * Math.min(1, Math.max(0, k === 2 ? (B.rT * 5 - 14) / 12 : 0));   // Tím keeps up till ~14 m, then fades: eatable from ~20 m
 const canSwallow = rv => !EVER && rv.r / B.r >= SWALLOW_Q && !(MP.on && B.shield);   // big enough to swallow you whole (Tím too, though it mostly just teases)
 const relOf = rv => { const q = rv.r / B.r; if (MP.on) return q <= 1 / SWALLOW_Q && !rv.shield ? 'prey' : q < BITE_Q ? 'even' : q < SWALLOW_Q || B.shield ? 'bite' : 'eat'; return q <= EAT ? 'prey' : q < BITE_Q ? 'even' : q < SWALLOW_Q || rv.pers === 'tease' || EVER ? 'bite' : 'eat'; };   // Tím only teases: bites, never swallows
-function makeBall(color, dark) {
+function makeBall(color, dark, skin) {
   const ballG = new THREE.Group(), rollG = new THREE.Group(); ballG.add(rollG); world.add(ballG);
-  // a faceted sphere with a few white "data dots" so the rolling reads even before anything sticks
-  const dots = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map(([x, y, z]) => Sp(.2, .2, .2, x * .9, y * .9, z * .9, '#f8f1e2', true));
-  const mat = stdMat({vertexColors: true, emissive: new THREE.Color('#25160e')});
-  const core = new THREE.Mesh(merge([part(BALLGEO, color, [0, 0, 0], [0, 0, 0], [1, 1, 1]), ...dots]), mat); core.castShadow = !LITE; rollG.add(core);
+  const {geo, mat} = ballLook(skin || 'bowling', color, dark), core = new THREE.Mesh(geo, mat); core.castShadow = !LITE; rollG.add(core);
   const blob = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({color: lin('#3b2316'), transparent: true, opacity: .2, depthWrite: false}));
   blob.rotation.x = -Math.PI / 2; blob.visible = LITE; world.add(blob); // only without real shadows
   return {ballG, rollG, core, mat, blob, color, dark, x: 0, z: 0, vx: 0, vz: 0, r: R0, rT: R0, items: [], tweens: [], eaten: 0, cats: {}, biggest: null, tier: 0, inv: 0, dash: 0, alive: true};
 }
-function removeBall(e) { if (e.tag) e.tag.remove(); world.remove(e.ballG); world.remove(e.blob); e.mat.dispose(); e.core.geometry.dispose(); }
+function removeBall(e) { if (e.tag) e.tag.remove(); world.remove(e.ballG); world.remove(e.blob); e.mat.dispose(); }
 let B = null, rivals = [];
 function resetBalls() {
   if (B) removeBall(B); rivals.forEach(removeBall); rivals = [];
-  B = makeBall(P.pink, P.deep); B.isPlayer = true;
+  B = makeBall(P.pink, P.deep, ballPick()); B.isPlayer = true;
   B.x = city.start[0]; B.z = city.start[1]; B.lastDrop = 0; B.bumpTip = false; B.combo = 0; B.comboT = 0; B.fever = 0; B.dashCd = 0;
   // four rivals start in other parts of town, some smaller and some bigger than you
   const sizes = [.22, .26, .42, .58], taken = [city.start];   // two you can soon eat, one biter, one that could swallow you
@@ -901,7 +916,7 @@ function assist(wx, wz) {
   if (!best) return [wx, wz];
   const x = wx * .7 + best[0] * .3, z = wz * .7 + best[1] * .3, m = Math.hypot(x, z) || 1; return [x / m, z / m];
 }
-const comboWin = () => G.touch ? 1.35 : 1.05;
+const comboWin = () => (G.touch ? 1.35 : 1.05) * (1 + .35 * boost('combo'));
 // physical key (e.code) so WASD works on any layout or IME; each key is tracked on its own, so holding W and adding D steers northeast
 const MOVE_CODES = {KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ArrowUp: 'arrowup', ArrowDown: 'arrowdown', ArrowLeft: 'arrowleft', ArrowRight: 'arrowright'};
 const moveKey = e => MOVE_CODES[e.code] || (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(e.key.toLowerCase()) ? e.key.toLowerCase() : null);
@@ -915,8 +930,6 @@ addEventListener('keydown', e => {
   else if (k === 'p' || k === 'escape') { if (G.mode === 'play') pause(); else if (G.mode === 'pause' && $('#resume')) $('#resume').click(); }
 });
 const DESK = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const setHint = () => { $('#hint span').textContent = DESK ? 'WASD / mũi tên để lăn, Space để lướt' : 'Chạm và kéo để lăn'; };
-setHint();
 $('#dashBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (G.mode === 'play') dash(); });
 function readInput() {
   let x = input.x, y = input.y; const K = input.keys;
@@ -925,12 +938,13 @@ function readInput() {
   return [x, y];
 }
 const screenToWorld = (ix, iy) => { const fx = -Math.sin(G.camYaw), fz = -Math.cos(G.camYaw), rx = Math.cos(G.camYaw), rz = -Math.sin(G.camYaw); return [rx * ix + fx * -iy, rz * ix + fz * -iy]; };
+const dashWait = () => (B.fever > 0 ? 1 : 2.4) * Math.pow(.82, boost('charge'));   // seconds between two dashes
 function dash() {
   if (B.dashCd > 0) return;
   let [ix, iy] = readInput(), [wx, wz] = screenToWorld(ix, iy);
   if (!wx && !wz) { const sp = Math.hypot(B.vx, B.vz); if (sp < .2) return; wx = B.vx / sp; wz = B.vz / sp; }
   const m = Math.hypot(wx, wz); wx /= m; wz /= m;
-  const kick = 7 + B.r * 5; B.vx = wx * kick; B.vz = wz * kick; B.dash = .38; B.dashCd = B.fever > 0 ? 1 : 2.4;
+  const kick = 7 + B.r * 5; B.vx = wx * kick; B.vz = wz * kick; B.dash = .38 * (1 + .25 * boost('dash')); B.dashCd = dashWait();
   sfx.dash(); buzz(15); G.punch = .12;
   const [x, y] = screenOf(B.x, B.r, B.z); for (let k = 0; k < 6; k++) sparkle(x - wx * 30, y + wz * 20, true, 40, 10);
 }
@@ -954,26 +968,26 @@ function stick(e, m, s, label, cat, fromWorld, worldQuat, h, big) {
   }
 }
 // what things say when they get rolled up: people and pets are along for the ride, and love it
-const SCREAM = {'bạn đi ké': ['Cho đi ké với!', 'Wheee!', 'Lăn thôi!', 'Vui ghê!', 'Yeee!', 'Chờ tớ với!', 'Tuyệt cú mèo!', 'Đi đâu đấy?'], 'thú cưng': ['Meo~', 'Gâu gâu!', 'Meo meo~', 'Gâu!'], 'ô tô': ['Bíp bíp!', 'Ê ê!'], 'xe buýt': ['Bíp bíp!'], 'xe cộ': ['Bíp!', 'Kít!'], 'hội meme': ['Lên trend rồi!', 'Cho lên hình với!', 'Viral luôn!', 'Wheee!'], 'động vật': ['Ò ó o!', 'Ụt ịt!', 'Beee~', 'Gù gù~', 'Chiếp chiếp!']};
+const SCREAM = {'passengers': ['Give me a ride!', 'Wheee!', "Let's roll!", 'This is fun!', 'Yeee!', 'Wait for me!', 'Purr-fect!', 'Where are we going?'], 'pets': ['Meow~', 'Woof woof!', 'Meow meow~', 'Woof!'], 'cars': ['Beep beep!', 'Hey!'], 'buses': ['Beep beep!'], 'bikes': ['Beep!', 'Screech!'], 'memes': ["We're trending!", 'Put me in the video!', 'So viral!', 'Wheee!'], 'animals': ['Cock-a-doodle-doo!', 'Oink oink!', 'Beee~', 'Coo coo~', 'Cheep cheep!']};
 // growth slows down as you get big: quick and lively early on, still a race at the end
 const VOICE_BY_LABEL = Object.fromEntries(Object.entries(VOICE).filter(([id]) => KINDS[id] && !id.startsWith('meme')).map(([id, v]) => [KINDS[id].label, v]));
 function grow(e, s, label, cat) {
   e.eaten++; e.cats[cat] = (e.cats[cat] || 0) + 1;
   if (!e.biggest || s > e.biggest.s) e.biggest = {s, label};
-  e.rT = Math.sqrt(e.rT * e.rT + growK(e) * (MP.on ? catchUp(e.rT, MP.top) : EVER && e.isPlayer ? EV_GAIN : 1) * s * s);   // everyone grows by the same rule
+  e.rT = Math.sqrt(e.rT * e.rT + growK(e) * (MP.on ? catchUp(e.rT, MP.top) : EVER && e.isPlayer ? EV_GAIN : 1) * (e.isPlayer ? 1 + .1 * boost('grow') : 1) * s * s);   // everyone grows by the same rule
   if (!e.isPlayer) { e.rT = Math.min(e.rT, Math.max(e.r0 || .4, B.rT * bandOf(e.k) * 1.08)); if (e.pers === 'glutton') e.rT = Math.min(e.rT, LA_MAX); return; } // a rival never outgrows its band
   // combo: keep eating within a second; 25 in a row starts the frenzy
   B.combo = B.comboT > 0 ? B.combo + 1 : 1; B.comboT = comboWin(); B.maxCombo = Math.max(B.maxCombo || 0, B.combo); showCombo();
   if (COMBO_WORDS[B.combo]) { callout(COMBO_WORDS[B.combo][0], COMBO_WORDS[B.combo][1]); sfx.level(); }
-  collect(label); missEat(label, cat); sizePop(); B.pulse = Math.min(.12, .03 + s * .08);
+  collect(label); sizePop(); B.pulse = Math.min(.12, .03 + s * .08);
   if ((B.combo === FEVER_AT || (B.combo > FEVER_AT && B.combo % 50 === 0)) && B.fever <= 0) startFever();
   sfx.eat(s, B.combo);
   const scream = VOICE_BY_LABEL[label] || SCREAM[cat];
-  if (label === KINDS.catQ.label) floatLabel(pick(['Mở hộp: mèo vẫn sống!', 'Mở hộp: …trống trơn?!', 'Mèo vừa sống vừa lăn!']), true, true);   // you finally opened the box
+  if (label === KINDS.catQ.label) floatLabel(pick(["Box open: the cat's alive!", 'Box open: …empty?!', 'Both alive and rolling!']), true, true);   // you finally opened the box
   else if (scream && Math.random() < .55) floatLabel(pick(scream), false, true);
   else if (s >= .14) floatLabel(label, s >= .55);
   if (s >= .55) { sparkleAt3D(.6 + s * .4); buzz(12); G.punch = Math.min(.3, .08 + s * .08); }
-  if (everWild() ? s >= 1.2 && everFirst(label) : s >= 2.2) bigMoment('NUỐT TRỌN ' + label.toUpperCase() + '!', s >= 3 ? 'HUYỀN THOẠI!' : 'KHỔNG LỒ!');
+  if (everWild() ? s >= 1.2 && everFirst(label) : s >= 2.2) bigMoment(T('SWALLOWED: {0}!', T(label).toUpperCase()), s >= 3 ? 'LEGENDARY!' : 'GIANT!');
   let tier = B.tier; while (tier + 1 < TIERS.length && B.rT >= TIERS[tier + 1][0]) tier++;
   if (tier > B.tier) { B.tier = tier; levelUp(); }
 }
@@ -987,47 +1001,32 @@ function eatObj(e, o) {
   if (e.isPlayer && !MP.on && !EVER && (k.id === 'theseus' || k.id === 'mobius')) memeAte(o);
 }
 // a Klein bottle has no inside: it goes through the ball and pops out on the far side (a match leaves it alone: the server decides what is eaten)
-const KLEIN_SAY = ['Không có bên trong để chứa!', 'Lọ Klein tuột ra rồi!', 'Trong hay ngoài? Cả hai!', 'Chui vào… rồi chui ra!'];
+const KLEIN_SAY = ['There is no inside to hold it!', 'The Klein bottle slipped out!', 'Inside or outside? Both!', 'In it goes… and out it comes!'];
 function kleinSlip(o) {
   const dx = o.x - B.x, dz = o.z - B.z, d = Math.hypot(dx, dz) || 1, far = B.r + o.s + .5, lim = EDGE - .5;
   o.x = Math.max(-lim, Math.min(lim, B.x - dx / d * far)); o.z = Math.max(-lim, Math.min(lim, B.z - dz / d * far)); hashMove(o);
   o.alive = false; comeBack(o);
-  floatLabel(o.kn === 2 ? 'Lần nữa! Lọ lại tuột ra!' : pick(KLEIN_SAY), true, true); shoutAt(o.x, o.k.h * o.sc + .2, o.z, `${o.kn}/3`);
+  floatLabel(o.kn === 2 ? 'Out it slips again!' : pick(KLEIN_SAY), true, true); shoutAt(o.x, o.k.h * o.sc + .2, o.z, `${o.kn}/3`);
   tone(660, .07, 'triangle', .05, 1.6); tone(990, .09, 'triangle', .05, .7, .07);
-  for (const q of MS.list) if (q.type === 'klein' && !q.done && o.kn > q.have) { q.have = o.kn; missPill(q, true); }
 }
 function kleinKept() {   // the third time: it stays
-  floatLabel('Đã chứa được lọ Klein!', true, true);
-  for (const q of MS.list) if (q.type === 'klein' && !q.done) missDone(q);
+  floatLabel('You kept the Klein bottle in!', true, true);
 }
 // the Ship of Theseus is built again where it stood, out of new planks, once you have rolled off its spot
-// the Möbius strip has one side: to go all the way round it, roll far away and come back to where you swallowed it
 const THESEUS = [];
 function memeAte(o) {
   if (o.k.id === 'theseus') {
-    floatLabel(o.rebuilt ? 'Tàu ván mới… vẫn là con tàu đó?' : 'Con tàu sẽ được đóng lại bằng ván mới…', true, true);
+    floatLabel(o.rebuilt ? 'New planks… still the same ship?' : 'It will be rebuilt with new planks…', true, true);
     if (!o.rebuilt) { o.rebuildAt = G.clock + 3; THESEUS.push(o); const i = city.gone.indexOf(o); if (i >= 0) city.gone.splice(i, 1); }   // (rebuilt once, not grown back the usual way; after that it is like anything else)
-    for (const q of MS.list) if (q.type === 'theseus' && !q.done) { if (o.rebuilt) missDone(q); else if (!q.have) { q.have = 1; missPill(q, true); } }
   } else {
-    floatLabel(pick(['Mặt trong hay mặt ngoài? Chỉ có một mặt!', 'Dải Möbius: đi mãi vẫn về chỗ cũ', 'Một mặt, một cạnh, một vòng']), true, true);
-    for (const q of MS.list) if (q.type === 'mobius' && !q.done && !q.at) { q.at = [o.x, o.z]; q.have = 0; missPill(q, true); callout('Đi thật xa rồi quay về đây!', 'small', true); }
+    floatLabel(pick(['Inside or outside? There is only one side!', 'The Möbius strip always leads back to the start', 'One side, one edge, one loop']), true, true);
   }
 }
 function theseusTick() {
   for (let i = THESEUS.length - 1; i >= 0; i--) { const o = THESEUS[i];
     if (o.alive) { THESEUS.splice(i, 1); continue; }
     if (G.clock < o.rebuildAt || Math.hypot(o.x - B.x, o.z - B.z) < B.r + o.s + .6) continue;
-    THESEUS.splice(i, 1); o.rebuilt = (o.rebuilt || 0) + 1; comeBack(o); shoutAt(o.x, o.k.h * o.sc + .3, o.z, 'Đóng lại bằng ván mới!'); tone(523, .06, 'triangle', .04); tone(784, .08, 'triangle', .04, 1, .07); }
-}
-let mobMark = null;
-function mobiusTick() {
-  const q = MS.list.find(q => q.type === 'mobius' && q.at && !q.done && !q.fail), on = !!q && G.mode === 'play';
-  if (!mobMark) { if (!on) return; mobMark = new THREE.Mesh(new THREE.RingGeometry(.75, 1, 40), new THREE.MeshBasicMaterial({color: P.pink, transparent: true, depthWrite: false})); mobMark.rotation.x = -Math.PI / 2; world.add(mobMark); }
-  mobMark.visible = on; if (!on) return;
-  const d = Math.hypot(B.x - q.at[0], B.z - q.at[1]), far = Math.max(8, B.r * 6), near = B.r + 1;
-  mobMark.position.set(q.at[0], .14, q.at[1]); mobMark.scale.setScalar(near * (1 + (CALM ? 0 : Math.sin(G.clock * 4) * .06))); mobMark.material.opacity = q.have ? .9 : .45;
-  if (!q.have && d > far) { q.have = 1; missPill(q, true); callout('Giờ quay về chỗ cũ!', 'small', true); }
-  else if (q.have && d < near) missDone(q);
+    THESEUS.splice(i, 1); o.rebuilt = (o.rebuilt || 0) + 1; comeBack(o); shoutAt(o.x, o.k.h * o.sc + .3, o.z, 'Rebuilt with new planks!'); tone(523, .06, 'triangle', .04); tone(784, .08, 'triangle', .04, 1, .07); }
 }
 function eatDebris(e, d) {
   d.m.updateMatrixWorld(); const p = new THREE.Vector3(), q = new THREE.Quaternion(); d.m.getWorldPosition(p); d.m.getWorldQuaternion(q);
@@ -1040,7 +1039,7 @@ const BIG_M = 10;
 function shrink(frac, why) {
   const m0 = B.rT * M_PER_R; if (m0 < BIG_M) return 0;
   const k = Math.min(1, (m0 - BIG_M) / 20), f = frac[0] + (frac[1] - frac[0]) * k;
-  B.rT = Math.max(BIG_M / M_PER_R * .9, B.rT * (1 - f * (EVER ? .5 : 1))); if (MP.on) mpLoss(f); const lost = m0 - B.rT * M_PER_R;
+  B.rT = Math.max(BIG_M / M_PER_R * .9, B.rT * (1 - f * (EVER ? .5 : 1) * armor())); if (MP.on) mpLoss(f); const lost = m0 - B.rT * M_PER_R;
   if (lost > .05) { floatLabel('- ' + fmtLost(lost), true, false, 'loss'); G.shake = Math.max(G.shake, .25 + k * .15); G.punch = .2; }
   return lost;
 }
@@ -1062,9 +1061,9 @@ function eatRival(rv) {
   const p = new THREE.Vector3(rv.x, rv.r * .2, rv.z), q = new THREE.Quaternion(); rv.rollG.getWorldQuaternion(q);
   world.remove(rv.ballG); world.remove(rv.blob);
   const holder = new THREE.Group(); holder.add(rv.rollG); rv.rollG.position.set(0, rv.r * .8, 0); rv.rollG.quaternion.copy(q);
-  stick(B, holder, rv.r, rv.name, 'Cache đối thủ', p, new THREE.Quaternion(), rv.r * 2, 'rival');
+  stick(B, holder, rv.r, rv.name, 'rival ball', p, new THREE.Quaternion(), rv.r * 2, 'rival');
   B.rT = Math.sqrt(B.rT * B.rT + growK(B) * rv.r * rv.r * 1.6);
-  grow(B, rv.r * .2, rv.name, 'Cache đối thủ'); B.eaten += rv.eaten;
+  grow(B, rv.r * .2, rv.name, 'rival ball'); B.eaten += rv.eaten;
   rivals = rivals.filter(x => x !== rv);
   G.respawn.push({k: rv.k, t: 7}); G.rivalsEaten = (G.rivalsEaten || 0) + 1;
   knockout(rv);
@@ -1091,7 +1090,7 @@ function hitWall(axis, sg, vn) {
   world.add(g); wallFx.push({g, panel, lines, rip, t: 0, r, strong});
   sfx.wall(strong); buzz(Math.round(10 + strong * 20)); G.shake = Math.max(G.shake, .08 + strong * .14);
   const [x, y] = screenOf(axis === 0 ? sg * EDGE : B.x, r, axis === 0 ? B.z : sg * EDGE); for (let k = 0; k < 3 + strong * 5; k++) sparkle(x, y, true, 30 + r * 10, 20);
-  if (!wallTip) { wallTip = true; toast('HẾT ĐƯỜNG', 'Đây là rìa thành phố. Quay vào trong nhé!'); }
+  if (!wallTip) { wallTip = true; toast('END OF THE ROAD', 'This is the edge of the city. Turn back in!'); }
 }
 function updateWalls(dt) {
   for (let i = wallFx.length - 1; i >= 0; i--) {
@@ -1114,12 +1113,12 @@ function knockout(rv) {
   sfx.chomp(); buzz([40, 30, 40, 30, 80]);
   G.slow = 1.2; G.punch = .5; G.shake = .25;
   shockwave(B.x, B.z, rv.color, B.r); setTimeout(() => shockwave(B.x, B.z, '#f8f1e2', B.r * .8), 120);
-  floatLabel(pick(['Ơ kìa!', 'Ván sau nhé!', 'Hẹn gặp lại!', 'Thua rồi~']), false, true);
+  floatLabel(pick(['Oh no!', 'Next time!', 'See you!', 'I lost~']), false, true);
   const ko = $('#ko'); clearTimeout(koT);
   ko.style.setProperty('--c', rv.color); ko.style.setProperty('--d', rv.dark);
-  $('#koName').textContent = rv.name; $('#koName').style.fontSize = PH ? Math.min(18, 172 / rv.name.length) + 'px' : ''; if (PH) { koTill = performance.now() + 1350; toastOff(); callEl.hidden = true; }
-  $('#koSub').textContent = rv.eaten ? `+ ${rv.eaten} món nó đã ăn` : 'Một miếng ngon!';
-  $('#koNum').textContent = G.rivalsEaten > 1 ? `Đối thủ thứ ${G.rivalsEaten}` : 'Đối thủ đầu tiên';
+  $('#koName').textContent = T(rv.name); $('#koName').style.fontSize = PH ? Math.min(18, 172 / (T(rv.name).length * (/[\u3040-\u9fff]/.test(T(rv.name)) ? 1.8 : 1))) + 'px' : ''; if (PH) { koTill = performance.now() + 1350; toastOff(); callEl.hidden = true; }
+  $('#koSub').textContent = rv.eaten ? T('+ {0} things it had eaten', rv.eaten) : T('A tasty bite!');
+  $('#koNum').textContent = G.rivalsEaten > 1 ? T('Rival no. {0}', G.rivalsEaten) : T('First rival');
   ko.hidden = true; void ko.offsetWidth; ko.hidden = false;
   koT = setTimeout(() => { ko.hidden = true; }, 1350);
   const [x, y] = screenOf(B.x, B.r, B.z);
@@ -1134,31 +1133,31 @@ function bitten(rv, kind) {
   if (B.inv > 0 || B.fever > 0 || B.dash > 0) return; B.inv = EVER ? EV_SAFE : kind === 'light' ? 1 : 1.5;
   G.bites = (G.bites || 0) + 1; rageGain(); rv.bitesLeft--; rv.tired = 3; fxBite(rv, kind !== 'light' || (rv.pers === 'tease' && mNow >= 5));
   if (rv.bitesLeft <= 0) { rv.tired = rv.pers === 'tease' ? rnd(14, 20) : rv.k >= 4 ? infRest() + rnd(0, 2) : 25; rv.bitesLeft = bitesFor(rv); rv.seekT = 0; if (rv.threat) rv.threatDone = true; // had its fun: off to eat for a while
-    setTimeout(() => { if (rv.alive && G.mode === 'play') shoutAt(rv.x, rv.r * 2.2, rv.z, rv.pers === 'tease' ? pick(['Chán rồi, đi chơi đây!', 'Bye bye~', 'Mai chơi tiếp nha!']) : pick(['Thôi đi ăn tiếp', 'Đói quá!', 'Măm măm tiếp~'])); }, 900); }
+    setTimeout(() => { if (rv.alive && G.mode === 'play') shoutAt(rv.x, rv.r * 2.2, rv.z, rv.pers === 'tease' ? pick(['Bored now, bye!', 'Bye bye~', 'More tomorrow!']) : pick(['Back to eating', 'So hungry!', 'Nom nom~'])); }, 900); }
   if (kind === 'light') {
     const n = Math.min(Math.round(6 + B.r * 2), B.items.length); knockOff(B, n);
     sfx.nip(); buzz([20, 20]); G.shake = .2;
-    shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Nhả ra!', 'Của tao!', 'Hí hí!'])); rv.near = false;
+    shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Let go!', 'Mine!', 'Hee hee!'])); rv.near = false;
     if (rv.pers === 'tease' && mNow >= 5) {   // the teaser's nip stings a little: you lose a bit of size too
-      const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - rnd(.04, .06))); const lost = m0 - B.rT * M_PER_R;
+      const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - rnd(.04, .06) * armor())); const lost = m0 - B.rT * M_PER_R;
       floatLabel('- ' + fmtLost(lost), true, false, 'loss'); rv.rT += lost / M_PER_R * .3;
       return;
     }
     return;
   }
   const n = Math.min(B.r * M_PER_R >= BIG_M ? 14 : 8, B.items.length); knockOff(B, n);
-  const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - (m0 < BIG_M || EVER ? rnd(.08, .12) : rnd(.15, .2)))); const lost = m0 - B.rT * M_PER_R;
+  const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - (m0 < BIG_M || EVER ? rnd(.08, .12) : rnd(.15, .2)) * armor())); const lost = m0 - B.rT * M_PER_R;
   floatLabel('- ' + fmtLost(lost), true, false, 'loss');
   rv.rT = Math.sqrt(rv.rT * rv.rT + GROW * .3 * n * .1) + lost / M_PER_R * .5;   // it gets fatter on what it took
   sfx.bite(); buzz([40, 30, 40]); G.shake = .35; G.punch = .2;
-  shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Lêu lêu!', 'Ngon!', 'Hí hí!', 'Chậm quá!'])); rv.near = false;
+  shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Nyah nyah!', 'Ngon!', 'Hee hee!', 'Too slow!'])); rv.near = false;
 }
 // a rival 1.6x your size or more swallows you whole: the game ends there, rank D
 function swallowed(rv) {
   if (G.mode !== 'play') return; G.dead = rv;
   B.ballG.visible = false; B.blob.visible = false; rv.rT = Math.sqrt(rv.rT * rv.rT + B.rT * B.rT * .5);
   sfx.gulp(); fxSwallow(rv); buzz([80, 40, 160]); G.slow = 1.2; G.punch = .5; G.shake = .5;
-  callout('BỊ NUỐT!', '', true); shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Ngon quá!', 'Măm măm!', 'Cảm ơn nha!']));
+  callout('SWALLOWED!', '', true); shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Delicious!', 'Yum yum!', 'Thanks!']));
   const [x, y] = screenOf(B.x, B.r, B.z); if (!CALM) for (let k = 0; k < 18; k++) sparkle(x, y, true, 120, 90);
   endGame();
 }
@@ -1182,7 +1181,7 @@ function fxBump(rv, nx, nz) {
   const now = G.clock; if (now - (rv.bumpAt || -9) < .45) return; rv.bumpAt = now;
   const px = B.x + nx * B.r, pz = B.z + nz * B.r, [x, y] = screenOf(px, B.r * .7, pz);
   sfx.thud(Math.min(1.5, rv.r / B.r)); buzz(15);
-  if (!CALM) fxSpawn('bop', `<svg viewBox="0 0 100 100"><path d="M50 4L60 32 90 18 72 44 98 56 66 62 74 94 50 72 26 94 34 62 2 56 28 44 10 18 40 32Z" fill="#e68835" stroke="#f8f1e2" stroke-width="5" stroke-linejoin="round"/></svg><b>${pick(['BỐP!', 'BỊCH!', 'UỲNH!'])}</b>`, x, y, 84, 520);
+  if (!CALM) fxSpawn('bop', `<svg viewBox="0 0 100 100"><path d="M50 4L60 32 90 18 72 44 98 56 66 62 74 94 50 72 26 94 34 62 2 56 28 44 10 18 40 32Z" fill="#e68835" stroke="#f8f1e2" stroke-width="5" stroke-linejoin="round"/></svg><b>${T(pick(['BONK!', 'THUD!', 'BAM!']))}</b>`, x, y, 84, 520);
 }
 function fxSwallow(rv) {
   hurtFlash('big');
@@ -1194,31 +1193,32 @@ const callEl = $('#callout'); let callT = 0, callAt = 0;
 // a big word that pops in the upper middle of the screen for well under a second
 function callout(text, tone = '', force = false) {
   const now = performance.now(); if (!force && now - callAt < 650) return; if (PH) { if (now < koTill) return; if (!force && now < toastTill) return; toastOff(); } callAt = now;   // (a phone shows one message at a time)
-  clearTimeout(callT); callEl.className = 'callout ' + tone; callEl.textContent = text; callEl.hidden = true; void callEl.offsetWidth; callEl.hidden = false;
+  clearTimeout(callT); callEl.className = 'callout ' + tone; callEl.textContent = T(text); callEl.hidden = true; void callEl.offsetWidth; callEl.hidden = false;
   callT = setTimeout(() => { callEl.hidden = true; }, 800);
 }
-const COMBO_WORDS = {10: ['Tuyệt!', ''], 50: ['Đỉnh cao!', 'gold'], 100: ['Không thể cản!', 'gold'], 200: ['Huyền thoại!', 'gold'], 300: ['Vô đối!', 'gold']};
+const COMBO_WORDS = {10: ['Great!', ''], 50: ['Superb!', 'gold'], 100: ['Unstoppable!', 'gold'], 200: ['Legendary!', 'gold'], 300: ['Unbeatable!', 'gold']};
 // the collection: every kind of thing you have ever swallowed, kept on this device. New ones get a little badge
 const COLL_ALL = [...new Set(KIND_LIST.map(k => k.label))], COLL_SET = new Set(COLL_ALL);
-const coll = new Set(store.get('coll', []).filter(l => COLL_SET.has(l))); let collNew = 0, collSaveT = 0, collShowAt = 0;
+const COLL_OLD = new Map([...L10N.map(r => [r[1], r[0]]), ['Ki-ốt Cache', 'Snack kiosk']]);   // collections saved before the game spoke English hold the Vietnamese names
+const coll = new Set(store.get('coll', []).map(l => COLL_SET.has(l) ? l : COLL_OLD.get(l)).filter(l => COLL_SET.has(l))); let collNew = 0, collSaveT = 0, collShowAt = 0;
 function collect(label) {
   if (coll.has(label) || !COLL_SET.has(label)) return;   // only things in the catalogue (a swallowed rival Cache is not one)
   coll.add(label); collNew++;
   clearTimeout(collSaveT); collSaveT = setTimeout(() => store.set('coll', [...coll]), 400);
   const now = performance.now(); if (now - collShowAt < 1100) return; collShowAt = now;
   if (PH) { tone(1568, .07, 'triangle', .05, 1.2, .05); return; }   // no room for the badge: just the chime
-  const el = $('#newBadge'); el.querySelector('b').textContent = label; el.querySelector('i').textContent = `${coll.size}/${COLL_ALL.length}`;
+  const el = $('#newBadge'); el.querySelector('b').textContent = T(label); el.querySelector('i').textContent = `${coll.size}/${COLL_ALL.length}`;
   el.hidden = true; void el.offsetWidth; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 2000);
   tone(1568, .07, 'triangle', .05, 1.2, .05);
 }
 let szPopAt = 0;
 function sizePop() { const now = performance.now(); if (now - szPopAt < 90) return; szPopAt = now; const el = $('#szTxt'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 // a speech bubble above something in the world
-function shoutAt(x, y, z, text) { const [sx, sy] = screenOf(x, y, z); if (PH && (sy < room.top + 12 || sy > innerHeight - 30 || performance.now() < koTill)) return; const el = document.createElement('div'); el.className = 'pin shout'; el.textContent = text; el.style.top = sy + 'px'; if (PH) pinsEl.querySelectorAll('.shout').forEach(e => e.remove()); pinsEl.appendChild(el); pinX(el, sx, PH ? 54 : 12); setTimeout(() => el.remove(), 1150); }
+function shoutAt(x, y, z, text) { const [sx, sy] = screenOf(x, y, z); if (PH && (sy < room.top + 12 || sy > innerHeight - 30 || performance.now() < koTill)) return; const el = document.createElement('div'); el.className = 'pin shout'; el.textContent = T(text); el.style.top = sy + 'px'; if (PH) pinsEl.querySelectorAll('.shout').forEach(e => e.remove()); pinsEl.appendChild(el); pinX(el, sx, PH ? 54 : 12); setTimeout(() => el.remove(), 1150); }
 const pinX = (el, x, m = 12) => { const hw = el.offsetWidth / 2 * 1.1 + m; el.style.left = Math.min(innerWidth - hw, Math.max(hw, x)) + 'px'; };   // never cut off by the screen edge
 
 /* ---------------- combo and frenzy ---------------- */
-const FEVER_AT = 25, FEVER_T = 6;
+const FEVER_AT = 25, feverT = () => 6 + 1.5 * boost('fever');
 const comboEl = $('#combo');
 function showCombo() {
   if (B.combo < 3) return; comboEl.hidden = false;
@@ -1227,26 +1227,26 @@ function showCombo() {
   const next = B.combo < FEVER_AT ? FEVER_AT : (Math.floor(B.combo / 50) + 1) * 50, prev = next === FEVER_AT ? 0 : next - 50, k = (B.combo - prev) / (next - prev);
   comboEl.classList.toggle('fev', B.fever > 0); comboEl.classList.toggle('near', B.fever <= 0 && k >= .75);
   if (!(B.fever > 0 && PH)) $('#cmFill').style.width = (B.fever > 0 ? 100 : k * 100).toFixed(0) + '%';
-  $('#cmTxt').textContent = B.fever > 0 ? 'ĐANG CUỒNG!' : k >= .75 ? `Sắp cuồng! ${next - B.combo}` : `Cuồng ${B.combo - prev}/${next - prev}`;
+  $('#cmTxt').textContent = B.fever > 0 ? T('FRENZY!') : k >= .75 ? T('Almost! {0}', next - B.combo) : T('Frenzy {0}/{1}', B.combo - prev, next - prev);
   comboEl.classList.remove('hit'); void comboEl.offsetWidth; comboEl.classList.add('hit');
 }
 function startFever() {
-  B.fever = FEVER_T; G.fevers = (G.fevers || 0) + 1;
+  B.fever = feverT(); G.fevers = (G.fevers || 0) + 1;
 
   sfx.fever(); buzz([20, 30, 20, 30, 40]); G.punch = .25;
-  document.body.classList.add('fever'); if (!PH || G.fevers < 2) toast('CHẾ ĐỘ CUỒNG!', PH ? 'Nhanh hơn, hút mọi đồ nhỏ!' : 'Nhanh hơn, và hút mọi thứ nhỏ xung quanh!', 'lvl');
+  document.body.classList.add('fever'); if (!PH || G.fevers < 2) toast('FRENZY MODE!', PH ? 'Faster, and small things fly to you!' : 'Faster, and small things fly to you!', 'lvl');
   sparkleAt3D(2.2);
 }
 function endFever() { B.fever = 0; document.body.classList.remove('fever'); B.mat.emissive.setRGB(0, 0, 0); if (PH) { comboEl.classList.remove('fev'); if (B.combo < 3) comboEl.hidden = true; } }
-function bigMoment(text, word = 'KHỔNG LỒ!') {
+function bigMoment(text, word = 'GIANT!') {
   G.slow = .9; G.punch = .35; sparkleAt3D(3); toast('WOW', text, 'lvl'); buzz([40, 40, 60]); if (!PH) callout(word, 'gold', true);
-  if (word === 'HUYỀN THOẠI!' && !CALM) { const W = innerWidth; for (let k = 0; k < 40; k++) setTimeout(() => sparkle(rnd(0, W), rnd(80, innerHeight * .5), true, 120, 160), k * 12); }
+  if (word === 'LEGENDARY!' && !CALM) { const W = innerWidth; for (let k = 0; k < 40; k++) setTimeout(() => sparkle(rnd(0, W), rnd(80, innerHeight * .5), true, 120, 160), k * 12); }
 }
 
 /* ---------------- one ball's physics: steer, roll, eat, bounce ---------------- */
 function physics(e, wx, wz, dt, playing) {
   const fever = e.isPlayer && e.fever > 0, dashing = e.dash > 0;
-  const maxV = (2.4 + e.r * 1.55) * (fever ? 1.35 : 1) * (e.isPlayer ? 1 : e.goal && e.goal.chase ? (e.pers === 'tease' ? (G.t > DUR - TIM_EARLY ? 1 : .94) : .97) : .88) * (dashing ? 2.3 : 1) * (INF && !e.isPlayer ? G.infSpd || 1 : 1), acc = (7 + e.r * 3.5) * (fever ? 1.3 : 1);
+  const maxV = (2.4 + e.r * 1.55) * (fever ? 1.35 : 1) * (e.isPlayer ? 1 + .12 * boost('speed') : e.goal && e.goal.chase ? (e.pers === 'tease' ? (G.t > DUR - TIM_EARLY ? 1 : .94) : .97) : .88) * (dashing ? 2.3 : 1) * (INF && !e.isPlayer ? G.infSpd || 1 : 1), acc = (7 + e.r * 3.5) * (fever ? 1.3 : 1) * (e.isPlayer ? 1 + .12 * boost('speed') : 1);
   e.vx += wx * acc * dt; e.vz += wz * acc * dt;
   if (e.isPlayer && (G.touch || input.keys.size) && (wx || wz) && !dashing) { // on touch or keyboard, sideways drift dies quickly so turns (W then +D = northeast) keep their speed
     const along = e.vx * wx + e.vz * wz, px = e.vx - wx * along, pz = e.vz - wz * along, k = Math.min(1, dt * 5);
@@ -1260,16 +1260,17 @@ function physics(e, wx, wz, dt, playing) {
   if (Math.abs(e.x) > lim) { const sg = Math.sign(e.x), vn = e.vx * sg; e.x = sg * lim; e.vx *= -.45; if (e.isPlayer && playing && vn > .6) hitWall(0, sg, vn); }
   if (Math.abs(e.z) > lim) { const sg = Math.sign(e.z), vn = e.vz * sg; e.z = sg * lim; e.vz *= -.45; if (e.isPlayer && playing && vn > .6) hitWall(1, sg, vn); }
   if (EV.water) everSwim(e, dt, playing); else if (e.lift) e.lift = 0;
-  // frenzy magnet: small things nearby slide toward you
-  if (fever) {
-    const R = e.r * 2.6 + 1.6;
-    forNear(e.x, e.z, R, o => { if (!o.alive || o.s > e.r * EAT || o.mov) return; const dx = e.x - o.x, dz = e.z - o.z, d = Math.hypot(dx, dz); if (d > R || d < .01) return; const pull = Math.min(d, (4 + e.r * 2) * dt); o.x += dx / d * pull; o.z += dz / d * pull; o.y = Math.sin(Math.min(1, (R - d) / R) * Math.PI) * .5; o.pulledAt = G.frame; floaters.add(o); setInst(o); });
+  // the magnet: small things nearby slide toward you. Strong in a frenzy; the magnet boost gives you a gentler one all the time
+  const mg = e.isPlayer ? boost('magnet') : 0;
+  if (fever || (mg && playing)) {
+    const R = fever ? (e.r * 2.6 + 1.6) * (1 + .15 * mg) : e.r * (1.4 + .22 * mg) + .4 + .15 * mg, force = fever ? 4 + e.r * 2 : 1.2 + .5 * mg + e.r * (.8 + .2 * mg);
+    forNear(e.x, e.z, R, o => { if (!o.alive || o.s > e.r * EAT || o.mov) return; const dx = e.x - o.x, dz = e.z - o.z, d = Math.hypot(dx, dz); if (d > R || d < .01) return; const pull = Math.min(d, force * dt); o.x += dx / d * pull; o.z += dz / d * pull; o.y = Math.sin(Math.min(1, (R - d) / R) * Math.PI) * .5; o.pulledAt = G.frame; floaters.add(o); setInst(o); });
   }
   const touch = o => {
     if (!o.alive) return; const dx = o.x - e.x, dz = o.z - e.z, rr = e.r + o.s * .85, d2 = dx * dx + dz * dz;
     if (d2 > rr * rr) return;
     // rivals bounce off the landmarks unless they are running from you (then it is an accident)
-    if (o.s <= e.r * EAT && (e.isPlayer || !o.k.landmark || (e.goal && e.goal.flee && !MS.list.some(q => q.type === 'lands' && !q.done)))) { if (playing) eatObj(e, o); return; }
+    if (o.s <= e.r * EAT && (e.isPlayer || !o.k.landmark || (e.goal && e.goal.flee))) { if (playing) eatObj(e, o); return; }
     const d = Math.sqrt(d2) || .001, nx = dx / d, nz = dz / d, over = rr - d;
     e.x -= nx * over; e.z -= nz * over;
     const vn = e.vx * nx + e.vz * nz;
@@ -1306,9 +1307,9 @@ function bump(vn, o, dashing) {
   const big = B.rT * M_PER_R >= BIG_M;
   if (!dashing && vn > 2.2 && B.lastDrop > (big ? .9 : .6) && B.items.length > 4) {
     B.lastDrop = 0; knockOff(B, big ? (vn > 5 ? 10 : 6) : (vn > 4 ? 3 : 2));
-    if (big) { shrink([.045, .09]); sfx.ouch(); buzz([30, 20, 30]); if (!B.bigTip) { B.bigTip = true; toast('ĐAU QUÁ!', 'Cache to thì đâm mạnh rơi nhiều đồ hơn. Lướt (⚡) thì không bị rơi.'); } }
+    if (big) { shrink([.045, .09]); sfx.ouch(); buzz([30, 20, 30]); if (!B.bigTip) { B.bigTip = true; toast('OUCH!', 'The bigger you are, the more a crash knocks off. Dash (⚡) and nothing falls.'); } }
   }
-  if (!B.bumpTip) { B.bumpTip = true; toast('TO QUÁ!', `${o.k.label} còn to hơn bạn. Nuốt đồ nhỏ trước để lớn lên nhé.`); }
+  if (!B.bumpTip) { B.bumpTip = true; toast('TOO BIG!', T('{0}: still bigger than you. Swallow small things first.', T(o.k.label))); }
 }
 const wobbles = [];
 function wobble(o, vn) { if (o.mov) return; const w = wobbles.find(x => x.o === o); if (w) { w.t = 0; return; } wobbles.push({o, t: 0, a: Math.min(.25, .05 + vn * .03), ry: o.ry}); }
@@ -1366,8 +1367,8 @@ function rivalMoods() {
   for (const rv of rivals) {
     const d = Math.hypot(rv.x - B.x, rv.z - B.z) - rv.r - B.r, danger = B.r <= rv.r * EAT, prey = rv.r <= B.r * EAT;
     if (danger && d < .5 && B.inv <= 0) rv.near = true;
-    if (rv.near && (!danger || d > 2.5)) { rv.near = false; if (danger && G.clock - (G.phewAt || -9) > 8) { G.phewAt = G.clock; callout('Hú hồn!', 'small'); } }
-    if (prey && rv.wasPrey === false && d < 30 && G.clock - (rv.flipAt || -9) > 6) { rv.flipAt = G.clock; shoutAt(rv.x, rv.r * 2.2, rv.z, 'Ối, nó to quá!'); callout(rv.name + ' giờ ăn được!', 'small'); }
+    if (rv.near && (!danger || d > 2.5)) { rv.near = false; if (danger && G.clock - (G.phewAt || -9) > 8) { G.phewAt = G.clock; callout('Phew!', 'small'); } }
+    if (prey && rv.wasPrey === false && d < 30 && G.clock - (rv.flipAt || -9) > 6) { rv.flipAt = G.clock; shoutAt(rv.x, rv.r * 2.2, rv.z, "Whoa, it's huge!"); callout(T('You can eat {0} now!', T(rv.name)), 'small'); }
     rv.wasPrey = prey;
   }
 }
@@ -1385,11 +1386,11 @@ function ballsMeet() {
     if (rel === 'prey') { eatRival(rv); continue; }
     // you rolled straight into something that can swallow you: no dash, frenzy or grace saves you from that
     { const nx = dx / (d || 1), nz = dz / (d || 1), into = B.vx * nx + B.vz * nz;
-      if (canSwallow(rv) && into > .8 + B.r * .4 && G.t < DUR - GRACE) { if (rv.pers === 'tease') shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Tự dâng tới miệng!', 'Ơ, mời à? Măm!'])); swallowed(rv); return; } }
+      if (canSwallow(rv) && into > .8 + B.r * .4 && G.t < DUR - GRACE) { if (rv.pers === 'tease') shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Lunch comes to me!', 'For me? Yum!'])); swallowed(rv); return; } }
     if (B.dash > 0 && (rel === 'even' || rel === 'bite') && !canSwallow(rv) && rageReady()) counterBite(rv);   // payback
     if (!safe) {
       if (rel === 'eat' && G.t < DUR - GRACE) { swallowed(rv); return; }
-        if (rv.pers === 'tease' && canSwallow(rv) && G.t < DUR - GRACE && Math.random() < .22) { shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Chán quá, nuốt luôn!', 'Ực! Lỡ mồm~', 'Hết trò rồi, măm!'])); swallowed(rv); return; }   // Tím: bored enough, it gulps you down (rarely)
+        if (rv.pers === 'tease' && canSwallow(rv) && G.t < DUR - GRACE && Math.random() < .22) { shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Bored. Gulp!', 'Oops, gulp~', "Playtime's over!"])); swallowed(rv); return; }   // Tím: bored enough, it gulps you down (rarely)
       const inv0 = B.inv; bitten(rv, rel === 'even' ? 'light' : 'bite'); rv.bitNow = B.inv > 0 && inv0 <= 0;
     }
     // otherwise (or after a bite) the two bounce apart
@@ -1431,9 +1432,10 @@ function update(dt) {
   if (G.mode === 'play' && !G.tut) {
     G.t -= dt;
     if (INF) infTick(dt); else if (EVER) everTick(dt); else {
-    const sec = Math.ceil(G.t); if (sec !== G.lastSec) { G.lastSec = sec; if (sec === 10) { callout('10 GIÂY CUỐI!', 'gold', true); buzz(30); } if (sec <= 10 && sec > 0) sfx.tick(sec <= 5); }
+    const sec = Math.ceil(G.t); if (sec !== G.lastSec) { G.lastSec = sec; if (sec === 10) { callout('LAST 10 SECONDS!', 'gold', true); buzz(30); } if (sec <= 10 && sec > 0) sfx.tick(sec <= 5); }
     if (G.t <= 0) { G.t = 0; endGame(); }
     }
+    boostTick();
   }
   const playing = G.mode === 'play';
   rollPlayer(dt, playing);
@@ -1528,7 +1530,7 @@ function moveCity(dt) {
     } else {
       if (m.ev) { exWalk(o, dt); setInst(o); continue; }                        // busy with an explore event
       const dx = o.x - B.x, dz = o.z - B.z, d = Math.hypot(dx, dz), scared = d < B.r * 2.2 + 1.4;
-      if (scared && !m.was && G.mode === 'play' && G.clock - (G.tagAt || -9) > 2.5 && Math.random() < .25) { G.tagAt = G.clock; shoutAt(o.x, Math.max(.8, o.k.h * 1.4), o.z, pick(VOICE[o.k.id] || ['Đuổi được tớ không?', 'Hí hí, bắt đi!', 'Đố bắt được!', 'Trốn tìm nè!'])); }
+      if (scared && !m.was && G.mode === 'play' && G.clock - (G.tagAt || -9) > 2.5 && Math.random() < .25) { G.tagAt = G.clock; shoutAt(o.x, Math.max(.8, o.k.h * 1.4), o.z, pick(VOICE[o.k.id] || ['Can you catch me?', 'Come and get me!', "Bet you can't!", 'Hide and seek!'])); }
       m.was = scared;
       m.wt -= dt;
       if (scared) { const sp = 1.7; m.vx = dx / d * sp; m.vz = dz / d * sp; }
@@ -1573,14 +1575,14 @@ function updateCamera(dt, snap) {
 }
 
 /* ---------------- HUD ---------------- */
-const fmtLost = m => UNIT === 1 ? m.toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' m' : everFmt(m * UNIT);
-const fmtM = r => UNIT !== 1 ? everFmt(r * M_PER_R * UNIT) : (r * M_PER_R).toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' m';
+const fmtLost = m => UNIT === 1 ? m.toLocaleString(LOCALE(), {maximumFractionDigits: 1}) + ' m' : everFmt(m * UNIT);
+const fmtM = r => UNIT !== 1 ? everFmt(r * M_PER_R * UNIT) : (r * M_PER_R).toLocaleString(LOCALE(), {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' m';
 let hudKey = '';
-// phones: where the mission pills end and where messages may start
+// phones: where the row of boosts ends and where messages may start
 const room = {at: -9, mh: -1, top: 140};
 function hudRoom() {
   if (!PH || (G.clock - room.at < .25 && G.clock >= room.at)) return; room.at = G.clock;
-  const bar = $('#missBar'); if (bar) bar.classList.toggle('mp', MP.on);
+  const bar = $('#boostBar');
   const mh = bar && !bar.hidden ? bar.offsetHeight : 0, top = Math.max(MP.on ? 152 : 0, 112 + mh); if (mh === room.mh && top === room.top) return;
   room.mh = mh; room.top = top; document.body.style.setProperty('--mh', mh + 'px'); document.body.style.setProperty('--ht', top + 'px');
 }
@@ -1612,43 +1614,41 @@ const GLYPH = {
 };
 const MARK = {round: '<circle cx="20" cy="20" r="17"/>', stop: '<path d="M13 3h14l10 10v14L27 37H13L3 27V13z"/>', tri: '<path d="M20 3.500L37.500 35h-35z"/>'};
 const LEVEL = {
-  deadly: ['CHẠY!', 'skull', 'stop', '#e36338'], danger: ['NÉ!', 'warn', 'tri', '#e58129'], prey: ['ĂN ĐƯỢC', 'eat', 'round', '#739346'],
-  bite: ['CẮN!', 'teeth', 'round', '#5ea5bc'], duel: ['LƯỚT CẮN', 'bolt', 'round', '#5ea5bc'], even: ['', '', '', '']
+  deadly: ['RUN!', 'skull', 'stop', '#e36338'], danger: ['DODGE!', 'warn', 'tri', '#e58129'], prey: ['EDIBLE', 'eat', 'round', '#739346'],
+  bite: ['BITE!', 'teeth', 'round', '#5ea5bc'], duel: ['DASH-BITE', 'bolt', 'round', '#5ea5bc'], even: ['', '', '', '']
 };
-const SHORT = {prey: 'ĂN', duel: 'LƯỚT'};   // under the marks on the screen edge
+const SHORT = {prey: 'EAT', duel: 'DASH'};   // under the marks on the screen edge
 function tagFill(tag, lv, edge, name, size) {   // phones
   const key = lv + edge + name + size; if (tag._t === key) return; tag._t = key; const [word, pic, mark, col] = LEVEL[lv], s = document.createElement('span'), g = pic && GLYPH[pic];
-  tag.innerHTML = !g ? '' : edge ? `<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><g fill="${col}" stroke="#f8f1e2" stroke-width="3" stroke-linejoin="round">${MARK[mark]}</g><g transform="translate(${mark === 'tri' ? '9.2 11.4) scale(.9' : '8 8'})">${g}</g></svg>` : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${g}</svg><b>${word}</b>`;
-  s.textContent = edge ? (g ? SHORT[lv] || word : size) : g ? name : `${name}, ${size}`; tag.appendChild(s); tag.style.setProperty('--k', col || 'var(--c)');
+  tag.innerHTML = !g ? '' : edge ? `<svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><g fill="${col}" stroke="#f8f1e2" stroke-width="3" stroke-linejoin="round">${MARK[mark]}</g><g transform="translate(${mark === 'tri' ? '9.2 11.4) scale(.9' : '8 8'})">${g}</g></svg>` : `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${g}</svg><b>${T(word)}</b>`;
+  s.textContent = edge ? (g ? T(SHORT[lv] || word) : size) : g ? name : `${name}, ${size}`; tag.appendChild(s); tag.style.setProperty('--k', col || 'var(--c)');
 }
 // a ring on the ground round each rival in sight, in the colour of its level; the ones to run from throb
 const RINGS = Array.from({length: 8}, () => { const m = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.5, 40), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false})); m.rotation.x = -Math.PI / 2; m.visible = false; world.add(m); return m; });
-const ringsOff = () => { RINGS.forEach(m => m.visible = false); if (mobMark) mobMark.visible = false; };   // (they are only updated in a game: leaving one from the pause menu must not leave them on the map)
+const ringsOff = () => RINGS.forEach(m => { m.visible = false; });   // (they are only updated in a game: leaving one from the pause menu must not leave them on the map)
 const ringCol = Object.fromEntries(Object.entries(LEVEL).filter(([, v]) => v[3]).map(([k, v]) => [k, lin(v[3])]));
 function groundRing(i, rv, lv) {
-  const m = RINGS[i]; if (!m) return; m.visible = !!rv && lv !== 'even' && rv.ballG.visible && (G.mode === 'play' || G.mode === 'pause'); if (!m.visible) return;
+  const m = RINGS[i]; if (!m) return; m.visible = !!rv && lv !== 'even' && rv.ballG.visible && (G.mode === 'play' || G.mode === 'pause' || G.mode === 'boost'); if (!m.visible) return;
   const bad = lv === 'deadly', k = bad && !CALM ? Math.sin(G.clock * 9) * .5 + .5 : 0; m.position.set(rv.x, .12, rv.z); m.scale.setScalar(rv.r * (1 + k * .14)); m.material.color.copy(ringCol[lv]); m.material.opacity = bad ? .95 - k * .25 : lv === 'danger' ? .85 : .5;
 }
-const fmtDot = r => { const m = r * M_PER_R * UNIT; return m >= 1e3 ? everFmt(m) : m < 9.95 ? m.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : String(Math.round(m)); };
+const fmtDot = r => { const m = r * M_PER_R * UNIT; return m >= 1e3 ? everFmt(m) : m < 9.95 ? m.toLocaleString(LOCALE(), {minimumFractionDigits: 1, maximumFractionDigits: 1}) : String(Math.round(m)); };
 function hud() {
   hudRoom(); const dots = []; let ri = 0;
-  if (G.mode === 'play') missTick();
-  mobiusTick();
   rageUI();
   // rival name tags follow their balls
   for (const rv of rivals) {
     // on screen the tag floats above the ball; off screen it sticks to the nearest edge so you always know where rivals are
     let [x, y] = screenOf(rv.x, rv.r * 2.15 + .2, rv.z); const behind = _v.z > 1, x0 = x, y0 = y; if (behind) { x = innerWidth - x; y = innerHeight * 2; }
-    const W = innerWidth, Ht = innerHeight, top = PH ? room.top : MS.list.length && G.mode !== 'title' ? 140 : 96, bot = Ht - (PH ? 12 : MP.on ? 132 : 108),   // (room for the mission pills)
+    const W = innerWidth, Ht = innerHeight, top = PH ? room.top : boostN() && G.mode !== 'title' ? 140 : 96, bot = Ht - (PH ? 12 : MP.on ? 132 : 108),   // (room for the boosts you picked)
       [cx, cy] = PH ? screenOf(rv.x, rv.r, rv.z) : [x, y], edge = behind || cx < 8 || cx > W - 8 || cy < top || cy > bot;   // (a phone: while the middle of the ball is in sight, the tag stays with it)
     if (edge || PH) y = Math.min(bot, Math.max(top + (PH ? 30 : 14), y));
     rv.tag.hidden = G.mode === 'title' || !!rv.tutOff; rv.tag.classList.toggle('edge', edge);
     const rel = relOf(rv), prey = rel === 'prey', deadly = canSwallow(rv), danger = rel === 'bite' && !deadly, open = MP.on && rel === 'even' && !rv.safe, bite = open && rv.r * BITE_Q <= B.r,
       lv = deadly ? 'deadly' : danger ? 'danger' : prey ? 'prey' : bite ? 'bite' : open ? 'duel' : 'even', far = Math.hypot(rv.x - B.x, rv.z - B.z) / B.r,
-      txt = `${rv.name}, ${fmtM(rv.rT)}`; groundRing(ri++, rv.tutOff ? null : rv, lv);
+      nm = T(rv.name), txt = `${nm}, ${fmtM(rv.rT)}`; groundRing(ri++, rv.tutOff ? null : rv, lv);
     rv.tag.classList.toggle('prey', prey); rv.tag.classList.toggle('danger', danger); rv.tag.classList.toggle('deadly', deadly);
     rv.tag.classList.toggle('bite', bite); rv.tag.classList.toggle('duel', open && !bite);   // you bite it by touching / only with a dash
-    if (PH) { tagFill(rv.tag, lv, edge, rv.name, edge ? fmtDot(rv.rT) : fmtM(rv.rT)); rv.tag.style.setProperty('--z', deadly || danger ? Math.min(1.3, Math.max(1, 1.6 - far * .06)).toFixed(2) : 1); }   // a threat grows as it comes closer
+    if (PH) { tagFill(rv.tag, lv, edge, nm, edge ? fmtDot(rv.rT) : fmtM(rv.rT)); rv.tag.style.setProperty('--z', deadly || danger ? Math.min(1.3, Math.max(1, 1.6 - far * .06)).toFixed(2) : 1); }   // a threat grows as it comes closer
     else if (rv.tag._t !== txt) { rv.tag.textContent = txt; rv.tag._t = txt; }
     const hw = (rv.tag.offsetWidth || 120) / 2 + (PH ? 12 : 6); x = Math.min(W - hw, Math.max(hw, x)); if (PH) rv.tag.style.visibility = underMsg(x, y - 12) ? 'hidden' : '';
     if (PH && edge) { if (!rv.tag.hidden) dots.push([rv.tag, x0, y0, behind]); }
@@ -1662,7 +1662,7 @@ function hud() {
   if (!G.seek) sk.hidden = true;
   else {
     const o = G.seek.o; let [x, y] = screenOf(o.x, o.k.h * o.sc + .2, o.z); const behind = _v.z > 1, W = innerWidth, Ht = innerHeight;
-    if (sk._t !== o.k.label) { sk.querySelector('span').textContent = 'Ăn được: ' + o.k.label; sk._t = o.k.label; }
+    if (sk._t !== o.k.label) { sk.querySelector('span').textContent = T('Now edible: {0}', T(o.k.label)); sk._t = o.k.label; }
     sk.hidden = false;
     const sw = (sk.offsetWidth || 140) / 2 + 12;
     if (!behind && x > 40 && x < W - 40 && y > (PH ? room.top + 30 : 120) && y < Ht - 120) { x = Math.min(W - sw, Math.max(sw, x)); if (PH) sk.style.visibility = underMsg(x, y - 20) ? 'hidden' : ''; sk.classList.remove('edge'); sk.style.setProperty('--a', '90deg'); sk.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; }
@@ -1675,20 +1675,19 @@ function hud() {
       sk.style.transform = `translate(${(W / 2 + dx * k).toFixed(0)}px,${sy.toFixed(0)}px) translate(-50%,-50%)`;
     }
   }
-  lmkPins();
   const db = $('#dashBtn'); db.hidden = G.mode !== 'play' && G.mode !== 'count'; if (db.hidden && !joy.hidden) joyOff();
-  const cd = B.dashCd / (B.fever > 0 ? 1 : 2.4); db.classList.toggle('cd', cd > 0); $('#dashRing').setAttribute('stroke-dashoffset', (176 * cd).toFixed(1));
-  if (B.fever > 0 && PH) { if (comboEl.hidden) { comboEl.hidden = false; comboEl.querySelector('b').textContent = 'Cuồng'; } comboEl.classList.add('fev'); $('#cmFill').style.width = (B.fever / FEVER_T * 100).toFixed(0) + '%'; }   // the same little bar counts the frenzy down
-  if (B.fever > 0) $('#feverBar').style.width = (B.fever / FEVER_T * 100).toFixed(0) + '%';
+  const cd = Math.min(1, B.dashCd / dashWait()); db.classList.toggle('cd', cd > 0); $('#dashRing').setAttribute('stroke-dashoffset', (176 * cd).toFixed(1));
+  if (B.fever > 0 && PH) { if (comboEl.hidden) { comboEl.hidden = false; comboEl.querySelector('b').textContent = T('Frenzy'); } comboEl.classList.add('fev'); $('#cmFill').style.width = (B.fever / feverT() * 100).toFixed(0) + '%'; }   // the same little bar counts the frenzy down
+  if (B.fever > 0) $('#feverBar').style.width = (B.fever / feverT() * 100).toFixed(0) + '%';
   if (INF) { infHud(); return; } if (EVER) { everHud(); return; } $('#tmW').hidden = true;
   const t = Math.max(0, G.t), key = Math.ceil(t) + '|' + B.rT.toFixed(3) + '|' + B.tier;
   if (key === hudKey) return; hudKey = key;
   $('#tmTxt').textContent = `${Math.floor(Math.ceil(t) / 60)}:${String(Math.ceil(t) % 60).padStart(2, '0')}`;
-  $('#tmRing').setAttribute('stroke-dashoffset', (88 * (1 - t / DUR)).toFixed(1));
+  $('#tmRing').setAttribute('stroke-dashoffset', (88 * (1 - Math.min(1, t / DUR))).toFixed(1));
   $('#tm').classList.toggle('hurry', t <= 10 && G.mode === 'play');
   $('#szTxt').textContent = fmtM(B.rT);
   const lo = TIERS[B.tier][0], hi = TIERS[B.tier + 1] ? TIERS[B.tier + 1][0] : lo;
-  $('#tierTxt').textContent = TIERS[B.tier + 1] ? `${TIERS[B.tier][1]} → ${TIERS[B.tier + 1][2].split(',')[0]}` : TIERS[B.tier][1];
+  $('#tierTxt').textContent = TIERS[B.tier + 1] ? `${T(TIERS[B.tier][1])} → ${T(TIERS[B.tier + 1][3])}` : T(TIERS[B.tier][1]);
   $('#szBar').style.width = (hi > lo ? Math.min(100, (B.rT - lo) / (hi - lo) * 100) : 100) + '%';
 }
 // after a level-up, point at the nearest thing you could not eat before but can now
@@ -1699,7 +1698,7 @@ function seekNew() {
 }
 function levelUp() {
   const tr = TIERS[B.tier]; sfx.level(); buzz([20, 40, 20]); seekNew();
-  toast('LÊN CỠ', PH && tr[2] ? `Giờ nuốt được ${tr[2]}` : tr[1] + (tr[2] ? `, giờ nuốt được ${tr[2]}` : ''), 'lvl');
+  toast('SIZE UP', PH && tr[2] ? T('You can now swallow: {0}', T(tr[2])) : tr[2] ? T('{0}. You can now swallow: {1}', T(tr[1]), T(tr[2])) : T(tr[1]), 'lvl');
   const el = $('#sz'); el.classList.remove('up'); void el.offsetWidth; el.classList.add('up');
   sparkleAt3D(1.6);
 }
@@ -1709,38 +1708,18 @@ function toast(kick, text, tone = '') {
   const box = $('#toastBox'); clearTimeout(toastT);
   if (PH) { const now = performance.now(), wait = Math.max(callAt + 800, koTill) - now, mode = G.mode; if (wait > 0) { toastT = setTimeout(() => { if (G.mode === mode) toast(kick, text, tone); }, wait + 20); return; } }   // after the big word or the knockout
   box.innerHTML = ''; const el = document.createElement('div'); el.className = 'toast card ' + tone;
-  const b = document.createElement('b'), s = document.createElement('span'); b.textContent = kick; s.textContent = text; if (PH && (kick === 'LÊN CỠ' || kick === 'WOW')) b.hidden = true;
+  const b = document.createElement('b'), s = document.createElement('span'); b.textContent = T(kick); s.textContent = T(text); if (PH && (kick === 'SIZE UP' || kick === 'WOW')) b.hidden = true;
   el.append(b, s); box.appendChild(el); if (PH) { toastH = el.offsetHeight; toastTill = performance.now() + 2200; }
   toastT = setTimeout(() => { box.innerHTML = ''; }, 2200);
 }
 const pinsEl = $('#pins');
 let lastPin = 0;
-// the four-landmark mission: once you are big enough for one still to go, a pointer shows the way (above it, or on the screen edge)
-const lmkEls = new Map();
-function lmkPins() {
-  lmkEls.forEach((el, o) => { if (!city.landmarks.includes(o)) { el.remove(); lmkEls.delete(o); } });
-  const q = G.mode === 'play' ? MS.list.find(q => q.type === 'lands' && !q.done) : null;
-  for (const o of city.landmarks) {
-    let el = lmkEls.get(o); const k = q ? q.labels.indexOf(o.k.label) : -1;
-    if (!q || k < 0 || !o.alive || q.got.includes(o.k.label) || o.s > B.r * EAT) { if (el && !el.hidden) el.hidden = true; continue; }
-    if (!el) { el = document.createElement('div'); el.className = 'seek lmk'; el.innerHTML = '<i></i><span></span>'; el.querySelector('span').textContent = q.short[k]; document.body.appendChild(el); lmkEls.set(o, el); }
-    el.hidden = false;
-    let [x, y] = screenOf(o.x, o.k.h * o.sc + .2, o.z); const behind = _v.z > 1, W = innerWidth, Ht = innerHeight;
-    if (!behind && x > 40 && x < W - 40 && y > 150 && y < Ht - 120) { const hw = (el.offsetWidth || 110) / 2 + 12; x = Math.min(W - hw, Math.max(hw, x)); el.classList.remove('edge'); el.style.setProperty('--a', '90deg'); el.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-100%)`; }
-    else {
-      let dx = x - W / 2, dy = y - Ht / 2; if (behind) { dx = -dx; dy = Math.abs(dy) + Ht; }
-      const hw = (el.offsetWidth || 110) / 2 + (PH ? 54 : 10), f = Math.min((W / 2 - hw) / Math.abs(dx || 1e-3), (dy < 0 ? Ht / 2 - (PH ? room.top + 72 : 185) : Ht / 2 - 130) / Math.abs(dy || 1e-3));
-      el.classList.add('edge'); el.style.setProperty('--a', Math.atan2(dy, dx) * 180 / Math.PI + 'deg');
-      el.style.transform = `translate(${(W / 2 + dx * f).toFixed(0)}px,${(Ht / 2 + dy * f).toFixed(0)}px) translate(-50%,-50%)`;
-    }
-  }
-}
 function screenOf(x, y, z) { _v.set(x, y, z).project(camera); return [(_v.x + 1) / 2 * innerWidth, (1 - _v.y) / 2 * innerHeight]; }
 function floatLabel(text, big, shout, cls) {
   const now = performance.now(), ph = PORTRAIT(), plain = !shout && !cls; if (PH && plain && (!big || now - lastPin < 320)) return;   // a phone names only the big things, one at a time
   if (!big && now - lastPin < (ph ? 260 : 150)) return; lastPin = now; if (PH && !cls && (now < koTill || (plain && G.seek && !$('#seek').hidden))) return; if (PH && !cls) pinsEl.querySelectorAll(plain ? '.plain' : '.shout').forEach(e => e.remove());   // fewer at once on a phone
   while (pinsEl.childElementCount > (ph ? 3 : 6)) pinsEl.firstChild.remove();
-  const [x, y] = screenOf(B.x, B.r * 2.1, B.z), el = document.createElement('div');
+  text = T(text); const [x, y] = screenOf(B.x, B.r * 2.1, B.z), el = document.createElement('div');
   el.className = 'pin' + (big ? ' big' : '') + (shout ? ' shout' : '') + (cls ? ' ' + cls : ''); el.textContent = shout || cls ? text : '+ ' + text; el.style.top = (y + rnd(-6, 6)) + 'px'; if (plain) el.classList.add('plain');
   pinsEl.appendChild(el); pinX(el, x + rnd(-30, 30)); setTimeout(() => el.remove(), 1150);
 }
@@ -1782,6 +1761,7 @@ const MINI = {
   share: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7.5 8 12 3.5 16.5 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12.5v6A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   dl: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V15M7.5 10.5 12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   cup: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0V4ZM7.5 6H4.5v1.5A3.5 3.5 0 0 0 8 11M16.5 6h3v1.5A3.5 3.5 0 0 1 16 11M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  info: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.3" fill="currentColor"/></svg>',
   help: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.4 9.4a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg>',
   gear: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   inf: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-2.2-3-3.6-4.5-5.7-4.5a4.5 4.5 0 0 0 0 9c2.1 0 3.5-1.5 5.7-4.5Zm0 0c2.2 3 3.6 4.5 5.7 4.5a4.5 4.5 0 0 0 0-9c-2.1 0-3.5 1.5-5.7 4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
@@ -1802,61 +1782,63 @@ const INF_EM = '<svg class="infEm" viewBox="0 0 48 48" aria-hidden="true"><path 
   + '<path fill="#b8431a" d="M24 24C26.5 29 29.8 31 32.6 31.2V27.6C29.8 27.4 27 26.2 24 24ZM24 24C26.5 19 29.8 17 32.6 16.8V20.4C29.8 20.6 27 21.8 24 24Z"/>'
   + '<g class="px" fill="#b8431a"><rect x="33.8" y="16.4" width="3" height="3"/><rect x="37.9" y="18.7" width="2.4" height="2.4"/><rect x="33.8" y="28.6" width="3" height="3"/><rect x="37.9" y="26.9" width="2.4" height="2.4"/><rect x="40.6" y="23" width="1.9" height="1.9"/></g>'
   + '<path class="fl" fill="#f5ecd6" d="M24 17.6 24.8 23.2 30.4 24 24.8 24.8 24 30.4 23.2 24.8 17.6 24 23.2 23.2Z"/></g></svg>';
-const fmtBig = m => m.toLocaleString('vi-VN', {maximumFractionDigits: 1});
+const fmtBig = m => m.toLocaleString(LOCALE(), {maximumFractionDigits: 1});
 function title() {
   ringsOff();
   { const r = $('#rage'); if (r) r.hidden = true; $('#dashBtn').classList.remove('cayOn'); }
-  { const mb = $('#missBar'); if (mb) mb.hidden = true; document.body.classList.remove('hasMiss'); }
+  boostReset();
   G.mode = 'title'; INF = EVER = false; document.body.classList.remove('ttlLow'); $('#hud').classList.add('off'); $('#hint').hidden = true; $('#tags').hidden = true; $('#dashBtn').hidden = true; joyOff(); comboEl.hidden = true; endFever();
   const best = store.get('best', 0), seen = store.get('seen', false), exOk = store.get('explore', false), lb = !!lbUrl();
   // one screen, no scrolling on a small phone: play first, the two other modes under it, then a row of small tiles.
   // How to play and the settings have pages of their own (a first game starts with the tutorial anyway)
-  panel(`<h1>Cache <span>Lăn</span></h1>
-    <p class="tagline"><b>Nuốt mọi thứ nhỏ hơn mình</b> để lớn dần. Có <b>${DUR} giây</b></p>
-    <button class="go" id="start">Bắt đầu lăn${best ? `<small class="gsub">Kỷ lục của bạn ${fmtBig(best)} m</small>` : ''}</button>
-    <button class="go ever" id="toEver">${MINI.inf}Lăn vô tận${store.get('everBest', 0) ? `<small class="gsub">Kỷ lục ${everFmt(store.get('everBest', 0))}</small>` : ''}</button>
-    <button class="go inf" id="toInf"${seen ? '' : ' disabled'}>${INF_EM}<span class="infTx"><b>CACHE INVALIDATION</b><small class="gsub">${!seen ? `${MINI.lock}Chơi 1 ván để mở` : store.get('infBest', 0) ? `Kỷ lục ${infFmt(store.get('infBest', 0))}` : 'Teo dần, ăn để sống'}</small></span></button>
-    ${mpUrl() ? `<button class="go out" id="toMp">${MINI.people}Chơi cùng bạn bè</button>` : ''}
-    <div class="tiles">${lb ? `<button class="tile" id="toBoard" type="button">${MINI.cup}<span>Xếp hạng</span></button>` : ''}<button class="tile${exOk ? '' : ' locked'}" id="toExplore" type="button"${exOk ? '' : ' aria-disabled="true"'}>${exOk ? MINI.map : MINI.lock}<span>Khám phá</span></button><button class="tile" id="toHow" type="button">${MINI.help}<span>Cách chơi</span></button><button class="tile" id="toSet" type="button">${MINI.gear}<span>Cài đặt</span></button></div>
-    <button class="linkbtn" id="toAbout">Giới thiệu</button>`);
+  const ball = ballPick();
+  panel(`<div class="langs" role="group" aria-label="${T('Language')}">${LANGS.map(([id, short, name]) => `<button type="button" data-l="${id}" lang="${id}" title="${name}" aria-label="${name}"${id === LANG ? ' class="on" aria-pressed="true"' : ''}>${short}</button>`).join('')}</div>
+    <h1>${T('<span>Bowl</span> Over')}</h1>
+    <p class="tagline">${T('<b>Swallow everything smaller than you</b> and keep growing. You have <b>{0} seconds</b>', DUR)}</p>
+    <button class="go" id="start">${T('Start rolling')}${best ? `<small class="gsub">${T('Your best: {0}', fmtBig(best) + ' m')}</small>` : ''}</button>
+    <button class="go ever" id="toEver">${MINI.inf}${T('Endless Roll')}${store.get('everBest', 0) ? `<small class="gsub">${T('Best: {0}', everFmt(store.get('everBest', 0)))}</small>` : ''}</button>
+    <button class="go inf" id="toInf"${seen ? '' : ' disabled'}>${INF_EM}<span class="infTx"><b>${T('SURVIVAL')}</b><small class="gsub">${!seen ? `${MINI.lock}${T('Play 1 game to unlock')}` : store.get('infBest', 0) ? T('Best: {0}', infFmt(store.get('infBest', 0))) : T('You keep shrinking: eat to live')}</small></span></button>
+    ${mpUrl() ? `<button class="go out" id="toMp">${MINI.people}${T('Play with friends')}</button>` : ''}
+    <div class="tiles"><button class="tile ball" id="toBalls" type="button">${skinCv(ball)}<span>${T('Your balls')}</span></button>${lb ? `<button class="tile" id="toBoard" type="button">${MINI.cup}<span>${T('Leaderboard')}</span></button>` : ''}<button class="tile${exOk ? '' : ' locked'}" id="toExplore" type="button"${exOk ? '' : ' aria-disabled="true"'}>${exOk ? MINI.map : MINI.lock}<span>${T('Explore')}</span></button><button class="tile" id="toHow" type="button">${MINI.help}<span>${T('How to play')}</span></button><button class="tile" id="toSet" type="button">${MINI.gear}<span>${T('Settings')}</span></button><button class="tile" id="toAbout" type="button">${MINI.info}<span>${T('About')}</span></button></div>`);
+  paintSkins(panelEl); panelEl.querySelectorAll('.langs button').forEach(b => { b.onclick = () => { setLang(b.dataset.l); title(); const on = panelEl.querySelector('.langs .on'); if (on) on.focus({preventScroll: true}); }; });
   $('#start').onclick = () => store.get('tut', false) ? startGame() : startTutorial(); if ($('#toMp')) $('#toMp').onclick = () => mpMenu(); $('#toInf').onclick = () => { INF = true; startGame(); }; $('#toEver').onclick = () => { EVER = true; startGame(); }; if ($('#toBoard')) $('#toBoard').onclick = () => lbPage(); $('#toAbout').onclick = () => about(title);
-  $('#toExplore').onclick = () => { if (exOk) { explore(); return; } const t = $('#toExplore span'); t.textContent = 'Chơi 1 ván'; setTimeout(() => { if (t.isConnected) t.textContent = 'Khám phá'; }, 1600); };   // locked: says how to open it
-  $('#toHow').onclick = howTo; $('#toSet').onclick = settings;
+  $('#toExplore').onclick = () => { if (exOk) { explore(); return; } const t = $('#toExplore span'); t.textContent = T('Play 1 game'); setTimeout(() => { if (t.isConnected) t.textContent = T('Explore'); }, 1600); };   // locked: says how to open it
+  $('#toHow').onclick = howTo; $('#toSet').onclick = settings; $('#toBalls').onclick = () => ballsPage();
 }
 // how to play: the three steps that used to fill the title screen, and the tutorial again
 function howTo() {
-  panel(`<h2>Lăn, nuốt, lớn dần</h2>
-    <div class="steps"><div>${ICON.drag}<span>${DESK ? '<b>WASD / mũi tên</b> để lăn, <b>Space</b> để lướt.' : '<b>Chạm và kéo</b> ở bất kỳ đâu để lăn, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.'}</span></div><div>${ICON.eat}<span>Nuốt đồ <b>nhỏ hơn bạn</b>. Nuốt liên tục ${FEVER_AT} món để vào <b>Chế độ cuồng</b>.</span></div><div>${ICON.rival}<span>Cache đối thủ: <b>nhỏ hơn thì nuốt</b>, to hơn thì né!</span></div></div>
-    <button class="go" id="howTut">Xem lại hướng dẫn</button><button class="go alt" id="howBack">Quay lại</button>`);
+  panel(`<h2>${T('Roll, swallow, grow')}</h2>
+    <div class="steps"><div>${ICON.drag}<span>${DESK ? T('<b>WASD / arrow keys</b> to roll, <b>Space</b> to dash.') : T('<b>Touch and drag</b> anywhere to roll, <b>double-tap</b> or press ⚡ to dash.')}</span></div><div>${ICON.eat}<span>${T('Swallow things <b>smaller than you</b>. Swallow {0} in a row to start a <b>Frenzy</b>.', FEVER_AT)}</span></div><div>${ICON.rival}<span>${T('Rival balls: <b>swallow the smaller ones</b>, dodge the bigger ones!')}</span></div><div>${ICON.gift}<span>${T('Grow past a milestone to <b>pick a boost</b>. Beat your best size to <b>unlock new balls</b>.')}</span></div></div>
+    <button class="go" id="howTut">${T('Replay the tutorial')}</button><button class="go alt" id="howBack">${T('Back')}</button>`);
   $('#howBack').onclick = title; $('#howTut').onclick = () => { closePanel(); buildCity(); startTutorial(); };
 }
 function settings() {
-  panel(`<h2>Cài đặt</h2>
-    <div class="opts col"><label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label><label class="tog"><span>Đồ hoạ nhẹ<small>Cho máy yếu, game sẽ tải lại</small></span><input type="checkbox" id="gfxT" ${LITE ? 'checked' : ''}><i></i></label></div>
-    <button class="go alt" id="setBack">Quay lại</button>`);
+  panel(`<h2>${T('Settings')}</h2>
+    <div class="opts col"><label class="tog"><span>${T('Sound')}</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label><label class="tog"><span>${T('Light graphics')}<small>${T('For slower devices. Reloads the game')}</small></span><input type="checkbox" id="gfxT" ${LITE ? 'checked' : ''}><i></i></label></div>
+    <button class="go alt" id="setBack">${T('Back')}</button>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); if (G.sound) tone(880, .08, 'triangle', .1); };
   $('#gfxT').onchange = e => { store.set('gfx', e.target.checked ? 'lite' : 'full'); location.reload(); };
   $('#setBack').onclick = title;
 }
 function about(back) {
-  panel(`<h2>Giới thiệu</h2>
-    <p class="aboutTx">Cache Lăn, minigame 3D của Đội Core Service. Lăn một cục Cache khắp thành phố, nuốt mọi thứ nhỏ hơn mình để lớn dần.</p>
-    <p class="aboutTx">Tác giả Bùi Việt Dũng. Đồ hoạ tham khảo <a href="https://github.com/QingTian1927/rune-race" target="_blank" rel="noopener">Rune Race</a>.</p>
-    <button class="go alt" id="abBack">Quay lại</button>`);
+  panel(`<h2>${T('About')}</h2>
+    <p class="aboutTx">${T('Roll a bowling ball through the city, swallow everything smaller than you and keep growing.')}</p>
+    <p class="aboutTx">${T('Based on Cache Lăn by {0}. Graphics inspired by {1}.', 'Bùi Việt Dũng', '<a href="https://github.com/QingTian1927/rune-race" target="_blank" rel="noopener">Rune Race</a>')}</p>
+    <button class="go alt" id="abBack">${T('Back')}</button>`);
   $('#abBack').onclick = back;
 }
 function startGame() {
   endTutorial();
   ac(); closePanel(); try { window.focus(); } catch (e) {} input.keys.clear(); buildCity(EVER ? everPlan() : undefined); if (EVER) everBegin(); resetBalls(); updateCamera(0, true); THESEUS.length = 0;
-  G.t = DUR; G.lastSec = DUR + 1; G.mode = 'count'; G.ended = 0; G.dead = null; G.prevR = undefined; G.pGrow = 0; G.rivalsEaten = 0; G.quizM = 0; G.path = []; G.pathT = 0; endCineCleanup(); G.slow = 0; G.seek = null; wallTip = false; collNew = 0; G.phewAt = -9; callEl.hidden = true; hudKey = ''; comboEl.hidden = true; endFever(); $('#tags').hidden = false; hud(); $('#hud').classList.remove('off');
-  G.fevers = 0; G.bites = 0; G.rage = 0; G.counters = 0; G.rageAt = 0; G.missM = 0; missPick(); if (INF) infStart(); if (EVER) everStart(); rageUI(); { const mb = $('#missBar'); if (mb) mb.hidden = true; }
+  G.t = DUR; G.lastSec = DUR + 1; G.mode = 'count'; G.ended = 0; G.dead = null; G.prevR = undefined; G.pGrow = 0; G.rivalsEaten = 0; G.path = []; G.pathT = 0; endCineCleanup(); G.slow = 0; G.seek = null; wallTip = false; collNew = 0; G.phewAt = -9; callEl.hidden = true; hudKey = ''; comboEl.hidden = true; endFever(); $('#tags').hidden = false; hud(); $('#hud').classList.remove('off');
+  G.fevers = 0; G.bites = 0; G.rage = 0; G.counters = 0; G.rageAt = 0; if (INF) infStart(); if (EVER) everStart(); boostReset(); rageUI();
   const c = $('#count'); let n = 3;
   const tick = () => {
     if (G.mode !== 'count') { c.hidden = true; return; }
-    c.innerHTML = `<span>${n > 0 ? n : 'Lăn!'}</span>`; tone(n > 0 ? 520 : 880, .12, 'triangle', .12, 1.05);
+    c.innerHTML = `<span>${n > 0 ? n : T('Roll!')}</span>`; tone(n > 0 ? 520 : 880, .12, 'triangle', .12, 1.05);
     if (n-- > 0) setTimeout(tick, 650); else { G.mode = 'play'; setTimeout(() => { c.hidden = true; }, 600); if (DESK || !store.get('seen', false)) $('#hint').hidden = false; }
   };
-  missDeal(() => { if (G.mode !== 'count') return; c.hidden = false; tick(); });
+  c.hidden = false; tick();
 }
 /* ---------------- payback: get bitten and you get "Cay" (up to 3). With some Cay, dash into a rival your size or bigger
    (not one big enough to swallow you) to bite it back. Weaker than their bites: the rival loses 5-8 % and some of its
@@ -1866,12 +1848,12 @@ const rageReady = () => G.mode === 'play' && (G.rage || 0) > 0 && (G.counters ||
 function rageGain() {
   if (G.mode !== 'play' || (G.counters || 0) >= RAGE_MAXUSE) return; G.rage = Math.min(RAGE_MAX, (G.rage || 0) + 1); rageUI(true);
   if (!store.get('rageTip', false)) { store.set('rageTip', true); if (G.tut) return;   // the tutorial explains it itself
-    setTimeout(() => { if (G.mode === 'play') toast('CAY QUÁ?', DESK ? 'Bấm Space để lao vào Cache vừa cắn và cắn trả!' : 'Bấm nút lướt để lao vào Cache vừa cắn và cắn trả!', 'lvl'); }, 1300); }
+    setTimeout(() => { if (G.mode === 'play') toast('ANGRY?', DESK ? 'Press Space to dash into the ball that bit you and bite it back!' : 'Press the dash button to hit the ball that bit you and bite it back!', 'lvl'); }, 1300); }
 }
 const TEETH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h18l-2.2 4-2.3-3.2-2.2 3.4L12 8.3l-2.3 3.4-2.2-3.4-2.3 3.2L3 7.5Zm0 9h18l-2.2-4-2.3 3.2-2.2-3.4-2.3 3.4-2.3-3.4-2.2 3.4-2.3-3.2L3 16.5Z" fill="currentColor"/></svg>';
 function rageUI(pop) {
   let el = $('#rage');
-  if (!el) { el = document.createElement('div'); el.id = 'rage'; el.className = 'cay'; el.setAttribute('aria-label', 'Cay: lướt vào Cache để cắn trả'); el.innerHTML = `<i class="rt">${TEETH}</i><span class="rd"><i></i><i></i><i></i></span>`; document.body.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.id = 'rage'; el.className = 'cay'; el.setAttribute('aria-label', T('Payback: dash into a rival to bite it back')); el.innerHTML = `<i class="rt">${TEETH}</i><span class="rd"><i></i><i></i><i></i></span>`; document.body.appendChild(el); }
   const show = G.mode === 'play' && (G.rage || 0) > 0 && (G.counters || 0) < RAGE_MAXUSE, cd = G.clock < (G.rageAt || 0);
   if (el.hidden === show) el.hidden = !show;
   el.classList.toggle('cd', cd); el.querySelectorAll('.rd i').forEach((d, i) => d.classList.toggle('on', i < (G.rage || 0)));
@@ -1885,259 +1867,32 @@ function counterBite(rv) {
   knockOff(rv, Math.min(10, rv.items.length));
   const m0 = B.rT * M_PER_R; B.rT += lost * .33; const got = B.rT * M_PER_R - m0;   // a third of what it lost
   rv.tired = rnd(15, 20); rv.bitesLeft = bitesFor(rv); rv.goal = {flee: true}; rv.think = 1.6; rv.chaseT = 0; rv.seekT = 0; rv.bitNow = true;
-  shoutAt(rv.x, rv.r * 2.2, rv.z, rv.pers === 'tease' ? pick(['Thôi không chơi với cậu nữa!', 'Hứ! Giận rồi!', 'Đau mà!']) : pick(['Ui da!', 'Dám cắn tao hả?', 'Á! Chạy thôi!']));
-  floatLabel(`Trả đũa! + ${got.toLocaleString('vi-VN', {maximumFractionDigits: 1})} m`, true, true);
+  shoutAt(rv.x, rv.r * 2.2, rv.z, rv.pers === 'tease' ? pick(["I'm not playing with you!", "Hmph! I'm angry!", 'That hurts!']) : pick(['Ui da!', 'You dare bite me?', 'Ah! Run!']));
+  floatLabel(T('Payback! + {0}', fmtBig(got) + ' m'), true, true);
   if (!CALM) { const [x, y] = screenOf(rv.x, rv.r, rv.z), [, y2] = screenOf(rv.x, rv.r * 2, rv.z), w = Math.max(84, Math.min(190, Math.abs(y - y2) * 2.2));
     const el = fxSpawn('bite big counter', JAWS('#b8431a'), x, y, w, 520); el.style.setProperty('--th', Math.round(w * .16) + 'px'); for (let k = 0; k < 9; k++) sparkle(x, y, false, 70, 30); }
-  callout('TRẢ ĐŨA!', 'gold', true); sfx.bite(); buzz([30, 20, 50]); G.punch = .25; G.shake = .3; rageUI();
-}
-/* ---------------- missions: three little goals a game (one easy, one medium, one hard), dealt like cards before the
-   countdown. Only things this city really has enough of, nothing out of reach for your level. Done = a few bonus metres
-   at the end (like the quiz; not if you get swallowed). ---------------- */
-const MISS_M = [.3, .6, 1.5, .5], MISS_PEN = [0, 0, .5, 0], TIER = ['Dễ', 'Vừa', 'Khó', 'Đặc biệt'], COST = [1, 2, 2, 1], BUDGET = 2;   // pick within 2 points: two easy ones, or one medium or hard
-const mB = q => q.bonus ?? MISS_M[q.tier], mC = q => q.cost ?? COST[q.tier];   // a mission may carry its own bonus and cost (the four landmarks)
-const MS = {list: []};
-const CAT_WORD = {'đồ ăn vặt': 'món ăn vặt', 'cây cối': 'cây', 'đồ lặt vặt': 'đồ lặt vặt', 'thú cưng': 'thú cưng', 'hội meme': 'bạn hội meme', 'bạn đi ké': 'người đi đường', 'ô tô': 'ô tô', 'xe cộ': 'xe hai bánh', 'nhà': 'ngôi nhà', 'quán xá': 'quán', 'cao ốc': 'cao ốc', 'động vật': 'con vật'};
-const MI_ICON = {
-  sync: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8.5A7.5 7.5 0 0 0 5.4 7.2M5 15.5a7.5 7.5 0 0 0 13.6 1.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19.5 3.5v5h-5M4.5 20.5v-5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  replica: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 8.8a3.4 3.4 0 1 1 4.9 3.05c-.85.42-1.5 1.15-1.5 2.1v.55" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>',
-  combo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6l1.5-8Z" fill="currentColor"/></svg>',
-  fever: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.5 3.6 4.5 5.6 4.5 10a4.5 4.5 0 0 1-9 0c0-2 .9-3.4 2-4.6.3 1.6 1 2.6 2 3.1-.6-3.2.3-6 .5-8.5Z" fill="currentColor"/></svg>',
-  size: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 13V9M10 2.5h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  clean: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.3 7.5 10 4.3-1.7 7.5-5.4 7.5-10v-6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-};
-const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
-function missPick() {
-  const best = store.get('best', 0), live = city.objs.filter(o => o.alive && !o.k.landmark), byLabel = new Map(), byCat = new Map();
-  for (const o of live) { byLabel.set(o.k.label, (byLabel.get(o.k.label) || []).concat([o.k])); byCat.set(o.k.cat, (byCat.get(o.k.cat) || 0) + 1); }
-  const pool = [[], [], []], need = k => k.s / EAT * M_PER_R;   // metres you need to be to swallow it
-  // a number of one particular thing
-  // (easy ones only from the small stuff lying about everywhere; people and pets wander, so those are medium at best)
-  const LITTER = ['đồ ăn vặt', 'đồ lặt vặt', 'cây cối'];
-  byLabel.forEach((ks, label) => { const k = ks[0], m = need(k), n = ks.length; if (!COLL_SET.has(label) || k.id === 'catQ' || k.id === 'klein' || k.id === 'theseus' || k.id === 'mobius') return;   // (these have missions of their own)
-    if (m <= 1.6 && n >= 60 && LITTER.includes(k.cat)) pool[0].push({type: 'eat', label, n: Math.min(25, Math.floor(n * .35)), icon: k});
-    else if (m > 1.6 && m <= 5.6 && n >= 10) pool[1].push({type: 'eat', label, n: Math.min(5, Math.floor(n * .5)), icon: k});
-    else if (m > 5.6 && m <= 11 && n >= 6) pool[1].push({type: 'eat', label, n: Math.min(4, Math.floor(n * .5)), icon: k}); });   // big things: medium, not hard
-  // a number from one family
-  const fam = (cat, n, t) => { const c = byCat.get(cat) || 0; if (c >= n * 1.5) { const k = live.find(o => o.k.cat === cat).k; pool[t].push({type: 'cat', cat, n, icon: k}); } };
-  // (a good run swallows a couple of thousand things, so the families need big numbers to mean anything)
-  fam('đồ ăn vặt', 60, 0); fam('cây cối', 100, 0); fam('đồ lặt vặt', 100, 0);
-  fam('thú cưng', 12, 1); fam('hội meme', 12, 1); fam('bạn đi ké', 40, 1); fam('ô tô', 20, 1); fam('xe cộ', 20, 1);
-  fam('nhà', 15, 1); fam('quán xá', 80, 1);
-  // skill. The frenzy piles up combos by the hundred and comes round often, so these numbers are far bigger than they look.
-  // Hard means hard: tuned so that a strong run (a bot that plays well) manages it only about one time in eight
-  pool[0].push({type: 'combo', n: 200}, {type: 'fever', n: 2});
-  pool[1].push({type: 'combo', n: 700}, {type: 'fever', n: 4}, {type: 'size', m: 18, by: 40});
-  const land = id => city.landmarks.find(o => o.k.id === id);
-  if (best >= 10) {   // the giant piggy bank, the wallet and Tím: a stretch for most, fine for anyone who has been that big
-    for (const id of ['pigM', 'walletM']) { const o = land(id); if (o) pool[1].push({type: 'eat', label: o.k.label, n: 1, icon: o.k, land: true}); }
-    if (rivals[2] && !MP.on) pool[1].push({type: 'rival', rv: rivals[2], n: 1});
-  }
-  if (best >= 15) {
-    pool[2].push({type: 'combo', n: 2500}, {type: 'fever', n: 10}, {type: 'size', m: 30, by: 50}, {type: 'clean', m: 25});
-    const central = land('central'); if (central) pool[2].push({type: 'eat', label: central.k.label, n: 1, icon: central.k, land: true, by: 40});
-    if (best >= 25 && rivals[3] && !MP.on) pool[2].push({type: 'rival', rv: rivals[3], n: 1});   // Lá: only 35 m will do
-  } else {
-    pool[2].push({type: 'combo', n: 1200}, {type: 'fever', n: 6}, {type: 'size', m: 22, by: 50}, {type: 'clean', m: 15});
-    if (rivals[2] && !MP.on) pool[2].push({type: 'rival', rv: rivals[2], n: 1});
-    const pig = land('pigM'); if (pig) pool[2].push({type: 'eat', label: pig.k.label, n: 1, icon: pig.k, land: true, by: 50});
-  }
-  const pickOne = (t, used) => { const opts = pool[t].filter(q => !used.has(q.type === 'cat' ? 'cat' : q.type) && !(q.type === 'eat' && [...used].includes('eat:' + q.label))); return opts.length ? Object.assign({}, pick(opts)) : null; };
-  // three cards: always a hard one to be tempted by, and two easier ones (both easy half the time, so "two easy" is a real choice)
-  const tiers = Math.random() < .5 ? [0, 0, 2] : [0, 1, 2], used = new Set();
-  MS.deal = tiers.map(t => { const q = pickOne(t, used); if (!q) return null; used.add(q.type === 'cat' ? 'cat' : q.type); if (q.type === 'eat') used.add('eat:' + q.label);
-    return Object.assign(q, {tier: t, have: 0, done: false, fail: false, text: missText(q)}); }).filter(Boolean);
-  // now and then a special one in place of an easy card: Schrödinger's cat. How many have you swallowed? Nobody knows until the box is opened
-  // or, for players who have been 20 m, the big one in place of the hard card: swallow all four landmarks
-  const LANDS = [['walletM', 'Ví khổng lồ'], ['primary', 'Tháp Primary'], ['pigM', 'Heo đất'], ['central', 'Toà Trung Tâm']], hi = MS.deal.findIndex(q => q.tier === 2);
-  if (best >= 20 && hi >= 0 && !MP.on && LANDS.every(([id]) => { const o = land(id); return o && o.alive; }) && Math.random() < .2)
-    MS.deal[hi] = {type: 'lands', labels: LANDS.map(([id]) => KINDS[id].label), short: LANDS.map(([, n]) => n), got: [], n: 4, icon: KINDS.central, tier: 3, cost: 2, bonus: 2.5, have: 0, done: false, fail: false, text: 'Nuốt trọn 4 biểu tượng của thành phố', note: 'Toà Trung Tâm, tháp Primary, heo đất, ví'};
-  const cats = live.filter(o => o.k.id === 'catQ').length, has = (id, n = 1) => live.filter(o => o.k.id === id).length >= n, SP = [];
-  if (has('theseus')) SP.push({type: 'theseus', n: 2, icon: KINDS.theseus, text: 'Con tàu của Theseus', note: 'Nuốt con tàu, chờ nó được đóng lại bằng ván mới, rồi nuốt tiếp', doneMsg: 'Vẫn là con tàu đó chứ?'});
-  if (has('mobius')) SP.push({type: 'mobius', n: 2, icon: KINDS.mobius, text: 'Đi hết dải Möbius', note: 'Nuốt dải Möbius, lăn thật xa rồi quay về đúng chỗ đó', doneMsg: 'Đã đi hết một vòng!'});
-  if (has('klein')) SP.push({type: 'klein', n: 3, icon: KINDS.klein, text: 'Chứa được lọ Klein', note: 'Lọ không có bên trong: nuốt một lọ 3 lần thì nó mới chịu ở lại', doneMsg: 'Lọ Klein đã ở lại!'});
-  if (cats >= 4) SP.push({type: 'eat', label: KINDS.catQ.label, n: 3, icon: KINDS.catQ, quantum: true, text: 'Mở 3 hộp mèo của Schrödinger', note: 'Nuốt mấy con rồi? Mở hộp mới biết'});
-  // the meme specials: one funny rule each, +1 m
-  if ((byCat.get('thú cưng') || 0) >= 6) SP.push({type: 'vegan', n: 30, icon: KINDS.dogCorgi, text: 'Bạn của muôn loài', note: 'Không nuốt con thú cưng nào trong 30 giây đầu'});
-  if (has('memeUncle') && has('memeGym')) SP.push({type: 'order', labels: [KINDS.memeUncle.label, KINDS.memeGym.label], n: 2, icon: KINDS.memeGym, text: 'Hành trình giảm mỡ', note: 'Nuốt chú ba lỗ bụng bia trước, anh gym tay to sau'});
-  if (has('memeDino') && has('memeBanana')) SP.push({type: 'pair', labels: [KINDS.memeDino.label, KINDS.memeBanana.label], at: [0, 0], n: 2, icon: KINDS.memeDino, text: 'Cặp đôi hoàn hảo', note: 'Nuốt khủng long và quả chuối cách nhau dưới 5 giây'});
-  SP.push({type: 'sleep', n: 5, still: 0, icon: KINDS.memeSleepy, text: 'Ngủ gật giữa ca', note: 'Đứng yên 5 giây liền mà không bị cắn'});
-  if (has('memeDeadline', 2)) SP.push({type: 'deploy', label: KINDS.memeDeadline.label, n: 1, icon: KINDS.memeDeadline, text: 'Deploy chiều thứ Sáu', note: 'Nuốt dân chạy deadline trong 10 giây cuối', doneMsg: 'Deploy thành công!'});
-  SP.push({type: 'hit', n: 30, svg: 'combo', text: 'Cache hit 100%', note: 'Giữ combo không đứt 30 giây liền'});
-  // "Replica's secret": a blind pick. The real mission (a medium or hard one) only syncs in 10 s into the run
-  { const inner = pool[1].concat(pool[2]).filter(q => q.type !== 'clean'); if (inner.length) { const iq = Object.assign({}, pick(inner)); iq.text = missText(iq);
-    SP.push({type: 'replica', inner: iq, svg: 'replica', bonus: 1.5, text: 'Bí mật của Replica', note: 'Dữ liệu đang đồng bộ… Nhiệm vụ hiện sau 10 giây'}); } }
-  if (SP.length && !MS.deal.some(q => q.tier === 3) && Math.random() < .35)
-    MS.deal[0] = Object.assign(pick(SP), {tier: 3, have: 0, done: false, fail: false});
-  for (const q of MS.deal) if (q.tier === 3 && !q.quantum && q.bonus == null) q.bonus = 1;
-  MS.list = [];
-}
-function missText(q) {
-  return q.type === 'eat' ? (q.n > 1 ? `Nuốt ${q.n} ${lc1(q.label)}` : `Nuốt ${q.land ? q.label : lc1(q.label)}`) + (q.by ? ` trước giây ${q.by}` : '')
-    : q.type === 'clean' ? `Lớn tới ${q.m} m mà không bị cắn lần nào`
-    : q.type === 'cat' ? `Nuốt ${q.n} ${CAT_WORD[q.cat] || q.cat}` : q.type === 'combo' ? `Đạt combo x${q.n}`
-    : q.type === 'fever' ? (q.n > 1 ? `Vào chế độ cuồng ${q.n} lần` : 'Vào chế độ cuồng') : q.type === 'size' ? `Lớn tới ${q.m} m trước giây ${q.by}` : `Nuốt ${q.rv.name}`;
-}
-// the meme specials that react to what you swallow
-const missFail = (q, msg) => { q.fail = true; missPill(q, true); callout(msg, 'small', true); tone(220, .2, 'sawtooth', .05, .6); };
-const MEME_EAT = {
-  vegan: (q, label, cat) => { if (cat === 'thú cưng') { q.victim = label; missFail(q, `${label} đã bị hy sinh!`); } },
-  order: (q, label) => { if (label === q.labels[0] && !q.have) { q.have = 1; missPill(q, true); }
-    else if (label === q.labels[1]) { if (q.have) missDone(q); else if (!q.warned) { q.warned = true; callout('Tập ngược rồi! Chú ba lỗ trước', 'small', true); } } },
-  pair: (q, label) => { const k = q.labels.indexOf(label); if (k < 0) return; q.at[k] = G.clock;
-    if (q.at[1 - k] && G.clock - q.at[1 - k] <= 5) missDone(q); else { q.have = 1; missPill(q, true); callout('Còn 5 giây tìm nửa kia!', 'small', true); } },
-  deploy: (q, label) => { if (label !== q.label) return; if (G.t <= 10) missDone(q); else missFail(q, 'Deploy sớm quá, production toang!'); },
-};
-function missEat(label, cat) {
-  if (G.mode !== 'play') return;
-  for (const q of MS.list) if (!q.done && !q.fail && MEME_EAT[q.type]) MEME_EAT[q.type](q, label, cat);
-  for (const q of MS.list) if (!q.done && ((q.type === 'eat' && q.label === label) || (q.type === 'cat' && q.cat === cat) || (q.type === 'rival' && q.rv.name === label) || (q.type === 'lands' && q.labels.includes(label) && !q.got.includes(label)))) { if (q.type === 'lands') q.got.push(label); q.have++; if (q.quantum) { missRattle(q); continue; } if (q.have >= q.n) missDone(q); else missPill(q); }   // the cat: counted, but nobody looks until the end
-}
-function missTick() {
-  const el = DUR - G.t, mNow = B.rT * M_PER_R;
-  for (const q of MS.list) { if (q.done || q.fail) continue;
-    if (q.type === 'replica') { const pb = document.querySelector(`#missBar .mpill[data-i="${MS.list.indexOf(q)}"] .mbar`); if (pb) pb.style.width = Math.min(100, (DUR - G.t) * 10) + '%';
-      if (DUR - G.t >= 10) {   // the replica catches up: the real mission appears
-        const iq = q.inner; Object.assign(q, {icon: null, svg: null}, iq, {tier: 3, bonus: 1.5, secret: true, note: null, have: 0, done: false, fail: false}); delete q.inner;
-        missBar(); { const nb = document.querySelector(`#missBar .mpill[data-i="${MS.list.indexOf(q)}"]`); if (nb) nb.classList.add('flip'); } callout('Replica đã cập nhật!', 'gold', true); tone(988, .08, 'triangle', .06); tone(1319, .1, 'triangle', .06, 1, .08); } continue; }
-    if (q.type === 'sleep') {   // standing still: a doze. Moving or being bitten wakes you
-      const still = Math.hypot(B.vx, B.vz) < .35 && (G.bites || 0) === (q.b0 ?? (q.b0 = G.bites || 0));
-      const dt = Math.min(.25, G.clock - (q.lt ?? G.clock)); q.lt = G.clock;
-      if (!still) { q.still = 0; q.b0 = G.bites || 0; } else { q.still += dt; if (G.clock - (q.zAt || 0) > 1.1) { q.zAt = G.clock; shoutAt(B.x, B.r * 2.2, B.z, 'z z z'); } }
-      const h = Math.min(q.n, Math.floor(q.still)); if (h !== q.have) { q.have = h; if (h >= q.n) missDone(q); else missPill(q); } continue; }
-    if (q.type === 'hit') {   // an unbroken combo, timed
-      if (B.combo > 0) { if (q.t0 == null) q.t0 = G.clock; } else { if (q.have >= 3) callout('Cache miss!', 'small', true); q.t0 = null; }
-      const h = q.t0 == null ? 0 : Math.min(q.n, Math.floor(G.clock - q.t0)); if (h !== q.have) { q.have = h; if (h >= q.n) missDone(q); else missPill(q); } continue; }
-    if (q.type === 'vegan') { const h = Math.min(q.n, Math.floor(DUR - G.t)); if (h !== q.have) { q.have = h; if (h >= q.n) missDone(q); else missPill(q); } continue; }   // no pet harmed for 30 s
-    if (q.type === 'pair' && q.have && G.clock - Math.max(...q.at) > 5) { q.have = 0; q.at = [0, 0]; missPill(q); continue; }
-    if (q.type === 'combo') { const h = Math.min(q.n, B.maxCombo || 0); if (h !== q.have) { q.have = h; if (h >= q.n) missDone(q); else missPill(q); } }
-    else if (q.type === 'fever') { const h = Math.min(q.n, G.fevers || 0); if (h !== q.have) { q.have = h; if (h >= q.n) missDone(q); else missPill(q); } }
-    else if (q.type === 'eat' && q.by && el > q.by) { q.fail = true; missPill(q); }
-    else if (q.type === 'clean') { const h = Math.min(q.m, Math.floor(mNow)); if (G.bites > 0) { q.fail = true; missPill(q); } else if (mNow >= q.m) { q.have = q.m; missDone(q); } else if (h !== q.have) { q.have = h; missPill(q); } }
-    else if (q.type === 'size') { const h = Math.min(q.m, Math.floor(mNow)); if (mNow >= q.m && el <= q.by) { q.have = q.m; missDone(q); } else if (el > q.by) { q.fail = true; missPill(q); } else if (h !== q.have) { q.have = h; missPill(q); } } }
-}
-function missDone(q) {
-  q.done = true; q.have = q.n || q.m; missPill(q, true);
-  callout(q.quantum ? `Hộp đã mở: mèo… vẫn ổn! +${fmtBig(mB(q))} m` : `${q.doneMsg || 'Xong nhiệm vụ!'} +${fmtBig(mB(q))} m`, 'gold', true); tone(1175, .08, 'triangle', .06); tone(1568, .12, 'triangle', .06, 1, .09); buzz([15, 40, 25]);
-}
-const missIcon = (q, sz) => q.icon ? `<canvas width="${TH}" height="${TH}" style="width:${sz}px;height:${sz}px"></canvas>` : q.type === 'rival' ? `<i class="mball" style="background:${RIVALS[q.rv.k][1]}"></i>` : `<span class="msvg">${MI_ICON[q.svg || q.type]}</span>`;
-const missPaint = (root, q) => { const cv = root.querySelector('canvas'); if (cv && q.icon) cv.getContext('2d').putImageData(thumbDraw(q.icon), 0, 0); };
-// the three pills under the HUD
-function missBar() {
-  let bar = $('#missBar'); if (!bar) { bar = document.createElement('div'); bar.id = 'missBar'; bar.className = 'missBar'; document.body.appendChild(bar); }
-  room.at = -9; bar.innerHTML = MS.list.map((q, i) => q.type === 'replica' ? `<button class="mpill t3 rep" data-i="${i}" aria-label=""><span class="msvg">${MI_ICON.sync}</span><b></b><i class="mbar"></i></button>`   // still syncing: a spinning icon and a bar that fills over 10 s
-    : `<button class="mpill t${q.tier}" data-i="${i}" aria-label="">${missIcon(q, 22)}<b></b></button>`).join('');
-  bar.querySelectorAll('.mpill').forEach(b => { const q = MS.list[+b.dataset.i]; missPaint(b, q); b.setAttribute('aria-label', q.text); missPill(q);
-    b.onclick = e => { e.stopPropagation(); missTip(q, b); }; });
-  document.body.classList.toggle('hasMiss', MS.list.length > 0); bar.hidden = !MS.list.length; return bar;
-}
-const missRattle = q => { const b = document.querySelector(`#missBar .mpill[data-i="${MS.list.indexOf(q)}"]`); if (!b) return; b.classList.remove('rattle'); void b.offsetWidth; b.classList.add('rattle'); tone(260, .05, 'square', .03, .8); tone(300, .05, 'square', .03, .8, .07); };   // something in the box...
-function missPill(q, pop) {
-  const i = MS.list.indexOf(q), b = document.querySelector(`#missBar .mpill[data-i="${i}"]`); if (!b) return;
-  b.querySelector('b').textContent = q.done ? '✓' : q.type === 'replica' ? '…' : q.fail && (q.type === 'vegan' || q.type === 'deploy') ? '✕' : q.type === 'sleep' || q.type === 'hit' || q.type === 'vegan' ? `${q.have}/${q.n} s` : q.type === 'size' || q.type === 'clean' ? `${q.have}/${q.m} m` : q.quantum ? `?/${q.n}` : `${q.have}/${q.n}`;   // the cat count stays in superposition
-  b.classList.toggle('done', q.done); b.classList.toggle('fail', q.fail);
-  if (pop) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
-}
-function missTip(q, b) {
-  let tip = $('#missTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'missTip'; tip.className = 'missTip'; document.body.appendChild(tip); }
-  tip.textContent = `${q.note && !q.quantum ? q.text + ': ' + lc1(q.note) : q.text}, ${q.done ? 'Đã xong' : q.fail ? (MISS_PEN[q.tier] ? `Trượt rồi, −${fmtBig(MISS_PEN[q.tier])} m` : q.type === 'vegan' || q.type === 'deploy' ? 'Trượt rồi' : 'Hết giờ') : q.quantum ? 'đã nuốt ? con' : `+${fmtBig(mB(q))} m${MISS_PEN[q.tier] ? `, trượt −${fmtBig(MISS_PEN[q.tier])} m` : ''}`}`; tip.hidden = false;
-  const r = b.getBoundingClientRect(); { const hw = tip.offsetWidth / 2 + 12; tip.style.left = Math.min(innerWidth - hw, Math.max(hw, r.left + r.width / 2)) + 'px'; } tip.style.top = (r.bottom + 8) + 'px';
-  clearTimeout(tip._t); tip._t = setTimeout(() => { tip.hidden = true; }, 1800);
-}
-// the deal: three face-down cards fly out of a deck and turn over; then you pick (2 points: two easy, or one medium or hard)
-// and start (or after 30 s it starts by itself, with the easy one if you picked nothing). The picks shrink into the pills
-function missDeal(then) {
-  const D = MS.deal || []; if (!D.length || CALM || window.__autoDeal) { MS.list = D.filter(q => q.tier === 0 || q.tier === 3).slice(0, 1); missBar(); then(); return; }   // (__autoDeal: test builds only)
-  const n = D.length, ov = document.createElement('div'); ov.className = 'deal';
-  ov.innerHTML = `<div class="dealT">Nhiệm vụ ván này</div><div class="dealSub">Chọn trong <b>${BUDGET} điểm</b>: 2 nhiệm vụ dễ, hoặc 1 nhiệm vụ vừa hay khó</div>${store.get('dealTip', false) ? '' : '<div class="dealHint">Chạm vào thẻ để chọn, xong được cộng mét, thẻ <b>Cược</b> trượt sẽ bị trừ</div>'}
-    <div class="dealRow n${n}">${D.map((q, i) => `<div class="dcard t${q.tier}" style="--i:${i};--m:${(n - 1) / 2}" data-i="${i}"><div class="din"><div class="dback"><i></i></div>
-    <div class="dface"><span class="dtier">${TIER[q.tier]}</span>${MISS_PEN[q.tier] ? '<i class="dbadge">Cược</i>' : ''}<div class="dic">${missIcon(q, 60)}</div><p></p>${q.note ? '<em></em>' : ''}<small>+${fmtBig(mB(q))} m, ${mC(q)} điểm</small>${MISS_PEN[q.tier] ? `<b class="dbet">Trượt: −${fmtBig(MISS_PEN[q.tier])} m</b>` : ''}<i class="dpick">✓</i></div></div></div>`).join('')}</div>
-    <div class="dealGo"><button class="go" type="button" disabled>Chọn nhiệm vụ</button><span>Tự bắt đầu sau <b>${MP.on ? MP.dealT : 30}</b> giây</span><button class="dealNo" type="button">Chơi không nhận nhiệm vụ</button></div><div class="dealSkip">Chạm để lật nhanh</div>`;
-  document.body.appendChild(ov);
-  const cards = [...ov.querySelectorAll('.dcard')], btn = ov.querySelector('.dealGo .go'), sel = new Set(), order = [];
-  cards.forEach((c, i) => { const q = D[i]; c.querySelector('p').textContent = q.text; if (q.note) c.querySelector('em').textContent = q.note; missPaint(c, q); });
-  const spent = () => [...sel].reduce((t, i) => t + mC(D[i]), 0);
-  const refresh = () => {
-    cards.forEach((c, i) => c.classList.toggle('on', sel.has(i)));
-    btn.disabled = !sel.size; btn.textContent = sel.size ? `Bắt đầu với ${sel.size} nhiệm vụ` : 'Chọn nhiệm vụ';
-  };
-  const toggle = i => { if (state !== 'ready') return;
-    if (sel.has(i)) { sel.delete(i); order.splice(order.indexOf(i), 1); }
-    else { while (order.length && mC(D[i]) > BUDGET - spent()) sel.delete(order.shift());   // not enough points: the earlier picks make way
-      sel.add(i); order.push(i); }
-    tone(sel.has(i) ? 990 : 660, .05, 'triangle', .05); buzz(6); refresh(); };
-  const T = []; let state = 'dealing', left = MP.on ? MP.dealT : 30, iv = 0;
-  const at = (ms, f) => T.push(setTimeout(f, ms));
-  const ready = () => {
-    if (state !== 'dealing') return; state = 'ready'; T.forEach(clearTimeout);
-    cards.forEach(c => c.classList.add('dealt', 'flip')); ov.classList.add('ready'); refresh();
-    iv = setInterval(() => { left--; const b = ov.querySelector('.dealGo b'); if (b) b.textContent = left; if (left <= 0) finish(true); }, 1000);   // time's up: go with what is picked, or with no mission at all
-  };
-  const finish = (none, skip) => {
-    if (state !== 'ready' || (!sel.size && !none)) return; if (skip) { sel.clear(); order.length = 0; }   // skip: play without a mission
-    state = 'done'; store.set('dealTip', true); T.forEach(clearTimeout); clearInterval(iv); removeEventListener('keydown', key, true);
-    const chosen = [...sel].sort((a, b) => a - b); MS.list = chosen.map(i => D[i]); const bar = missBar(); bar.classList.add('wait');
-    const pills = [...bar.querySelectorAll('.mpill')];
-    cards.forEach((c, i) => { const k = chosen.indexOf(i), p = pills[k]; c.style.transition = 'transform .38s cubic-bezier(.5,0,.3,1), opacity .3s';
-      if (!p) { c.style.opacity = '0'; c.style.transform += ' translateY(40px) scale(.9)'; return; }
-      const a = c.getBoundingClientRect(), b = p.getBoundingClientRect();
-      c.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px,${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(${b.height / a.height})`; c.style.opacity = '0'; });
-    ov.classList.add('out'); tone(660, .08, 'triangle', .06, 1.4);
-    setTimeout(() => { bar.classList.remove('wait'); ov.remove(); then(); }, 380);
-  };
-  missDeal.close = () => { if (state === 'dealing') ready(); finish(true); };   // (a match starts for everyone at once)
-  ov.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation();
-    if (state === 'dealing') { ready(); return; }
-    const c = e.target.closest('.dcard'); if (c) toggle(+c.dataset.i); else if (e.target.closest('.dealGo .go')) finish(); else if (e.target.closest('.dealNo')) finish(true, true); });
-  const key = e => { e.preventDefault(); if (state === 'dealing') ready(); else if (e.key >= '1' && e.key <= String(n)) toggle(+e.key - 1); else if (e.key === 'Enter' || e.key === ' ') finish(); else if (e.key === 'Escape') finish(true, true); };   // on a computer: 1-3 to pick, Enter to go, Esc to play without one
-  addEventListener('keydown', key, true);
-  requestAnimationFrame(() => ov.classList.add('in'));
-  cards.forEach((c, i) => {
-    at(120 + i * 130, () => { c.classList.add('dealt'); noise(.09, .05, 2400, 'bandpass'); });
-    at(700 + i * 260, () => { c.classList.add('flip'); tone(c.classList.contains('t3') ? 1568 : 880 + i * 220, .07, 'triangle', .06, 1.2); buzz(8); });
-  });
-  at(700 + n * 260 + 450, ready);
-}
-const QBOX = '<svg viewBox="0 0 24 24" aria-hidden="true"><g class="cat"><path d="M8 13V7.6l2.3 2.1h3.4L16 7.6V13" fill="#f8f1e2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="10.6" cy="11.2" r=".9" fill="currentColor"/><circle cx="13.4" cy="11.2" r=".9" fill="currentColor"/></g><g class="dust"><circle cx="8" cy="6" r="1.3"/><circle cx="12" cy="4.2" r="1.6"/><circle cx="16" cy="6" r="1.3"/></g><path d="M4.5 12.5h15v8h-15z" fill="#f8f1e2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="lid" d="M3 9.5h18v3H3z" fill="#f8f1e2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-// the end of the run: shake each Schrödinger box, then open it
-function openBoxes() {
-  document.querySelectorAll('.qrow').forEach((r, k) => {
-    const i = r.querySelector('.qbox'), sm = r.querySelector('small'), alive = r.dataset.q === 'alive', n = r.dataset.n;
-    const show = () => { i.classList.remove('shake'); i.classList.add('open', alive ? 'alive' : 'empty'); r.classList.toggle('done', alive);
-      sm.textContent = alive ? `Mèo vẫn ổn! Đã nuốt ${n} con` : `Hộp trống… đã nuốt ${n} con`;
-      if (alive) { tone(1047, .08, 'triangle', .06); tone(1397, .12, 'triangle', .06, 1, .08); } else tone(220, .16, 'sine', .05, .7); };
-    if (CALM) { show(); return; }
-    setTimeout(() => { if (!r.isConnected) return; i.classList.add('shake'); sm.textContent = 'Đang mở hộp…'; tone(300, .05, 'square', .03, .8); tone(340, .05, 'square', .03, .8, .2); tone(320, .05, 'square', .03, .8, .4); setTimeout(() => r.isConnected && show(), 800); }, 250 + k * 500);
-  });
-}
-function missResults(dead) {
-  if (!MS.list.length) return '';
-  const n = MS.list.filter(q => q.done).length;
-  return `<div class="mres"><div class="mrh"><b>Nhiệm vụ ${n}/${MS.list.length}</b><span class="${!dead && G.missM < 0 ? 'neg' : ''}">${dead ? 'Bị nuốt nên không được cộng' : G.missM ? `${G.missM > 0 ? '+' : '−'}${fmtBig(Math.abs(G.missM))} m` : 'Chưa xong nhiệm vụ nào'}</span></div>
-    ${MS.list.map(q => { const bet = !dead && !q.done && MISS_PEN[q.tier];
-      if (q.quantum) return `<div class="mrow qrow" data-q="${q.done ? 'alive' : 'empty'}" data-n="${q.have}"><i class="qbox">${QBOX}</i><span>${q.text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}<small>Hộp chưa mở…</small></span><em>${TIER[q.tier]}</em></div>`;
-      return `<div class="mrow ${q.done ? 'done' : bet ? 'lost' : ''}"><i>${q.done ? '✓' : bet ? '✕' : '○'}</i><span>${q.text.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}${q.quantum ? `<small>Mở hộp: ${q.done ? 'mèo vẫn ổn' : 'hộp trống'}, đã nuốt ${q.have} con</small>` : q.type === 'vegan' && q.victim ? `<small>Đã lỡ nuốt ${lc1(q.victim)}</small>` : q.secret ? '<small>Từ Bí mật của Replica</small>' : q.type === 'replica' ? '<small>Chưa kịp đồng bộ</small>' : q.type === 'lands' ? `<small>${q.short.map((n, k) => (q.got.includes(q.labels[k]) ? '✓ ' : '') + n).join(', ')}</small>` : bet ? `<small>${pick(['Dám chọn mà chưa dám làm!', 'Cược thua rồi, ván sau gỡ nhé!', 'Khó thật đấy nhỉ?'])}</small>` : ''}</span><em>${bet ? `−${fmtBig(MISS_PEN[q.tier])} m` : TIER[q.tier]}</em></div>`; }).join('')}</div>`;
+  callout('PAYBACK!', 'gold', true); sfx.bite(); buzz([30, 20, 50]); G.punch = .25; G.shake = .3; rageUI();
 }
 /* ---------------- first-time tutorial: how to move, eat and dash. Once, skippable, the clock does not run ---------------- */
 const tutEl = $('#tut'), handEl = $('#tutHand');
 const TUT = () => [
-  {k: 'Di chuyển', t: DESK ? '<b>WASD</b> hoặc <b>phím mũi tên</b> để lăn. Lăn tới món có vòng sáng nhé.' : '<b>Chạm</b> vào bất kỳ đâu rồi <b>kéo</b> về phía món có vòng sáng để lăn tới đó.', done: () => B.eaten >= 1},
-  {k: 'Nuốt để lớn', t: 'Nuốt thêm <b>5 món nhỏ hơn bạn</b>. Đồ to hơn sẽ chặn bạn lại.', done: s => B.eaten - s.e0 >= 5},
-  {k: 'Lướt', t: DESK ? 'Bấm <b>Space</b> để lướt thật nhanh.' : '<b>Chạm 2 lần</b> hoặc bấm nút <b>⚡</b> để lướt thật nhanh.', done: () => B.dash > 0},
-  {k: 'Nuốt Cache đối thủ', t: 'Cache có nhãn <span class="ttag prey">ĂN ĐƯỢC</span> nhỏ hơn bạn. <b>Lăn vào nuốt nó!</b>', limit: 25,
+  {k: 'Move', t: DESK ? T('<b>WASD</b> or the <b>arrow keys</b> to roll. Roll to the thing with the glowing ring.') : T('<b>Touch</b> anywhere, then <b>drag</b> towards the thing with the glowing ring.'), done: () => B.eaten >= 1},
+  {k: 'Swallow to grow', t: T('Swallow <b>5 more things smaller than you</b>. Bigger things block your way.'), done: s => B.eaten - s.e0 >= 5},
+  {k: 'Dash', t: DESK ? T('Press <b>Space</b> to dash.') : T('<b>Double-tap</b> or press <b>⚡</b> to dash.'), done: () => B.dash > 0},
+  {k: 'Swallow a rival', t: T('A ball marked {0} is smaller than you. <b>Roll into it!</b>', `<span class="ttag prey">${T('EDIBLE')}</span>`), limit: 25,
     enter: s => { s.rv = tutRival(0, .55, 3); }, done: s => !s.rv || !s.rv.alive, hand: s => s.rv && s.rv.alive && screenOf(s.rv.x, s.rv.r, s.rv.z)},
-  {k: 'Bị cắn? Cắn trả!', t: 'Cache có nhãn <span class="ttag danger">NÉ!</span> to hơn bạn: chạm vào là bị cắn, rơi đồ. Nó đang tới kìa!', limit: 50,
+  {k: 'Bitten? Bite back!', t: T('A ball marked {0} is bigger than you: touch it and it bites. Here it comes!', `<span class="ttag danger">${T('DODGE!')}</span>`), limit: 50,
     enter: s => { s.rv = tutRival(2, 1.35, 4); s.ph = 'come'; s.b0 = G.bites || 0; G.rage = 0; G.rageAt = 0; G.counters = 0; },
     tick: s => { const T = s.rv; if (!T || !T.alive) { s.ph = 'run'; }
       if (s.ph === 'come') { const dx = B.x - T.x, dz = B.z - T.z, d = Math.hypot(dx, dz) || 1; T.vx = dx / d * 3.2; T.vz = dz / d * 3.2;   // it rolls at you...
         if ((G.bites || 0) > s.b0 || G.clock - s.t0 > 9) { if ((G.bites || 0) <= s.b0) bitten(T, 'light'); s.ph = 'pay'; s.tp = G.clock; T.tired = 99;   // ...bites (or we let it, if you kept away)
-          tutText(DESK ? 'Bị cắn thì tích <b>Cay</b>. Giờ <b>lăn về phía Cache Tím rồi bấm Space</b> để lướt vào cắn trả!' : 'Bị cắn thì tích <b>Cay</b>, nút lướt có <b>viền đỏ</b>. <b>Lăn về phía Cache Tím rồi bấm lướt</b> để cắn trả!'); } }
+          tutText(DESK ? T('Every bite charges your <b>payback</b>. <b>Roll towards the Sky Ball and press Space</b> to bite it back!') : T('Every bite charges your <b>payback</b>: the dash button gets a <b>red rim</b>. <b>Roll towards the Sky Ball and dash</b> to bite it back!')); } }
       else if (s.ph === 'pay') { T.vx = T.vz = 0; if ((G.counters || 0) > 0 || G.clock - s.tp > 22) { s.ph = 'run'; } }   // it waits for your payback
       if (s.ph === 'run' && !s.tr) { s.tr = G.clock; if (T) { T.vx = T.vz = 0; } s.big = tutRival(3, 2.3, 5, true);
-        tutText('Còn Cache có nhãn <span class="ttag deadly">CHẠY!</span> to gấp đôi bạn: <b>tránh thật xa</b>, chạm vào là bị nuốt!'); } },
+        tutText(T('A ball marked {0} is twice your size: <b>stay well away</b>, it swallows you whole!', `<span class="ttag deadly">${T('RUN!')}</span>`)); } },
     done: s => s.tr && G.clock - s.tr > 4.5,
     hand: s => { if (s.ph !== 'pay' || DESK) return null; const r = $('#dashBtn').getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2 + 10] : null; }},
-  {k: 'Sẵn sàng!', t: 'Nuốt liên tục để vào <b>Chế độ cuồng</b>, lớn càng nhanh càng tốt. Bạn có <b>' + DUR + ' giây</b>!', done: () => false, last: true}
+  {k: 'Ready!', t: T('Swallow without a break to start a <b>Frenzy</b>, and <b>pick a boost</b> at every milestone. You have <b>{0} seconds</b>!', DUR), done: () => false, last: true}
 ];
 const tut = {on: false, step: 0, s: {}, tgt: null, steps: [], meet: false};
 const tutText = h => { tutEl.querySelector('p').innerHTML = h; tutEl.classList.remove('pop'); void tutEl.offsetWidth; tutEl.classList.add('pop'); };
@@ -2162,9 +1917,9 @@ function startTutorial() {
 }
 function tutStep(n) {
   tut.step = n; const st = tut.steps[n]; tut.s = {e0: B.eaten, t0: G.clock}; tut.tgt = null;
-  tutEl.querySelector('.tk').textContent = `${n + 1}/${tut.steps.length}, ${st.k}`; tutEl.querySelector('p').innerHTML = st.t;
+  tutEl.querySelector('.tk').textContent = `${n + 1}/${tut.steps.length}, ${T(st.k)}`; tutEl.querySelector('p').innerHTML = st.t;
   tutEl.querySelector('.dots').innerHTML = tut.steps.map((_, k) => `<i class="${k < n ? 'ok' : k === n ? 'on' : ''}"></i>`).join('');
-  const go = tutEl.querySelector('.go'); go.hidden = !st.last && !st.info; go.textContent = st.info ? 'Hiểu rồi' : `Bắt đầu ${DUR} giây`; tutEl.querySelector('.skip').hidden = !!st.last;
+  const go = tutEl.querySelector('.go'); go.hidden = !st.last && !st.info; go.textContent = st.info ? T('Got it') : T('Start the {0} seconds', DUR); tutEl.querySelector('.skip').hidden = !!st.last;
   tutEl.classList.remove('pop'); void tutEl.offsetWidth; tutEl.classList.add('pop');
   if (n) { sfx.level(); sparkleAt3D(1); }
   if (st.enter) st.enter(tut.s);
@@ -2187,9 +1942,9 @@ tutEl.querySelector('.go').onclick = () => { const st = tut.steps[tut.step]; if 
 function pause() {
   if (MP.on) { mpMenuInGame(); return; }
   if (G.mode !== 'play') return; G.mode = 'pause'; joyOff();
-  panel(`<p class="ctx">Tạm dừng</p><h2>Cache đang nghỉ</h2><p>Cỡ hiện tại <b>${fmtM(B.rT)}</b>, ${INF ? `đã trụ <b>${infFmt(infT())}</b>, đợt ${G.infW}` : EVER ? `đã lăn <b>${infFmt(infT())}</b>, vùng ${EV.n + 1}` : `còn <b>${Math.ceil(G.t)} giây</b>`}.</p>
-    <label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
-    <button class="go" id="resume">Tiếp tục</button>${EVER ? '<button class="link" id="finish">Dừng ở đây, xem kết quả</button>' : G.tut ? '' : '<button class="link" id="tutAgain">Xem lại hướng dẫn</button>'}<div class="row2"><button class="go alt" id="restart">Chơi lại</button><button class="go alt" id="home">Màn chính</button></div>`);
+  panel(`<p class="ctx">${T('Paused')}</p><h2>${T('Your ball is resting')}</h2><p>${INF ? T('You are <b>{0}</b> wide. You have lasted <b>{1}</b>, wave {2}.', fmtM(B.rT), infFmt(infT()), G.infW) : EVER ? T('You are <b>{0}</b> wide. You have rolled for <b>{1}</b>, zone {2}.', fmtM(B.rT), infFmt(infT()), EV.n + 1) : T('You are <b>{0}</b> wide, with <b>{1} seconds</b> to go.', fmtM(B.rT), Math.ceil(G.t))}</p>
+    <label class="tog"><span>${T('Sound')}</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
+    <button class="go" id="resume">${T('Resume')}</button>${EVER ? `<button class="link" id="finish">${T('Stop here and see the result')}</button>` : G.tut ? '' : `<button class="link" id="tutAgain">${T('Replay the tutorial')}</button>`}<div class="row2"><button class="go alt" id="restart">${T('Restart')}</button><button class="go alt" id="home">${T('Home')}</button></div>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); };
   $('#resume').onclick = () => { closePanel(); G.mode = 'play'; };
   $('#restart').onclick = startGame; $('#home').onclick = () => { endTutorial(); buildCity(); resetBalls(); title(); };
@@ -2203,11 +1958,11 @@ function endGame() {
   G.mode = 'end'; G.ended = G.clock; sfx.end(); $('#dashBtn').hidden = true; comboEl.hidden = true; endFever(); buzz([30, 60, 30]); store.set('seen', true);
   joyOff(); $('#hint').hidden = true;
   if (INF) { infEnd(); return; } if (EVER) { everEnd(); return; }
-  if (G.dead) toast('BỊ NUỐT', `${G.dead.name} đã nuốt chửng Cache ${fmtM(B.rT)} của bạn`, 'lvl');
-  else toast('HẾT GIỜ', 'Cache của bạn dài ' + fmtM(B.rT), 'lvl');
-  setTimeout(G.dead ? results : quiz, G.dead ? 1900 : 1500);
+  if (G.dead) toast('SWALLOWED', T('{0} swallowed you at {1}', T(G.dead.name), fmtM(B.rT)), 'lvl');
+  else toast('TIME UP', T('Your ball is {0} wide', fmtM(B.rT)), 'lvl');
+  setTimeout(G.dead ? results : cityShot, G.dead ? 1900 : 1500);
 }
-/* the end shot: after the bonus question the camera pulls up and away from the ball in one long eased arc, turning a
+/* the end shot: after the clock runs out the camera pulls up and away from the ball in one long eased arc, turning a
    little, until the whole city is in view; the path you rolled is drawn on the ground as it goes, a beam marks where
    you ended up, then the results slide in while the camera keeps circling slowly behind them. Tap to skip. */
 const CINE_HOLD = .3, CINE_FLY = 2.3, CINE_LOOK = 1.1, easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -2239,7 +1994,7 @@ function cityShot() {
   }
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(.5 + B.r * .25, .5 + B.r * .25, 1, 16, 1, true), new THREE.MeshBasicMaterial({color: lin('#b8431a'), transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide}));
   beam.position.set(B.x, 0, B.z); scene.add(beam); G.cine.beam = beam;
-  const tag = document.createElement('div'); tag.className = 'cineTag'; tag.textContent = 'Bạn, ' + fmtM(B.rT); document.body.appendChild(tag); G.cine.tag = tag;
+  const tag = document.createElement('div'); tag.className = 'cineTag'; tag.textContent = `${T('You')}, ${fmtM(B.rT)}`; document.body.appendChild(tag); G.cine.tag = tag;
   G.cine.skip = e => { if (G.cine && !G.cine.done) { e.preventDefault(); G.cine.t = Math.max(G.cine.t, CINE_HOLD + CINE_FLY + CINE_LOOK); } };
   addEventListener('pointerdown', G.cine.skip, {capture: true});
 }
@@ -2270,9 +2025,9 @@ function endCineCleanup() {
    It lives beside the game rather than inside it: its own mode, its own input, its own camera; the ball and the rivals are
    just hidden. Leaving it rebuilds the city, so the next game starts exactly as it always does. */
 const EX = {on: false};
-const exSpots = () => [['Quảng trường Trung Tâm', 'central'], ['Tháp Primary', 'primary'], ['Heo đất', 'pigM'], ['Ví khổng lồ', 'walletM']]
+const exSpots = () => [['Central Square', 'central'], ['Primary Tower', 'primary'], ['Piggy bank', 'pigM'], ['Giant wallet', 'walletM']]
   .map(([n, id]) => { const o = city.landmarks.find(l => l.k.id === id); return o && {n, id, x: o.x, z: o.z, d: 22 + o.s * 5}; }).filter(Boolean)
-  .concat([{n: 'Hồ nước', x: LAKE.x - 6, z: 0, d: 70}, {n: 'Ruộng bậc thang', x: -(IN + 20), z: 0, d: 60}]);
+  .concat([{n: 'The lake', x: LAKE.x - 6, z: 0, d: 70}, {n: 'Rice terraces', x: -(IN + 20), z: 0, d: 60}]);
 const exPitch = d => .62 + (1.15 - .62) * Math.min(1, Math.max(0, (d - 6) / 120));   // low over the street close up, more of a map from high up
 const EX_DMIN = 5, EX_DMAX = LITE ? 140 : 230, EX_ROAM = IN + 30;
 function explore() {
@@ -2284,9 +2039,9 @@ function explore() {
   const sp = exSpots()[0] || {x: 0, z: 0, d: 40};
   Object.assign(EX, {x: sp.x, z: sp.z, d: sp.d, yaw: G.camYaw, gx: sp.x, gz: sp.z, gd: sp.d, gyaw: G.camYaw, fly: null, pts: new Map(), keys: new Set(), pick: null, pickT: 0});
   const ui = document.createElement('div'); ui.id = 'exUI';
-  ui.innerHTML = `<button class="exBack" id="exBack">← Màn chính</button><div class="exHint">${DESK ? 'Kéo để di chuyển, lăn chuột để phóng to, chuột phải để xoay, nháy đúp để bay tới' : 'Kéo để di chuyển, chụm 2 ngón để phóng to, xoay, chạm 2 lần để bay tới'}<br>Chạm vào toà Trung Tâm, tháp Primary… để xem bí mật</div>
-    <div class="exSpots">${exSpots().map((p, i) => `<button data-i="${i}"${p.id && SECRETS[p.id] && !secretDone(p.id) ? ' class="unread"' : ''}>${p.n}</button>`).join('')}</div><div class="exSecret" id="exSecret" hidden></div><div class="exPoint off" id="exPoint"><span>Chạm vào đây để xem bí mật</span></div><div class="exTag" id="exTag" hidden></div>
-    <button class="exCollBtn" id="exCollBtn">${MINI.book}Bộ sưu tập <b>${coll.size}/${COLL_ALL.length}</b></button><button class="exSlotBtn" id="exSlotBtn">${SLOT_IC}Quay sự kiện</button><div class="exSlot" id="exSlot" hidden>${slotHTML('', '✦ Sự kiện ✦')}</div><div class="exToast" id="exToast" hidden></div>`;
+  ui.innerHTML = `<button class="exBack" id="exBack">← ${T('Home')}</button><div class="exHint">${DESK ? T('Drag to move, scroll to zoom, right-drag to turn, double-click to fly there') : T('Drag to move, pinch to zoom and turn, double-tap to fly there')}<br>${T('Tap the Central Tower, the Primary Tower… for their secrets')}</div>
+    <div class="exSpots">${exSpots().map((p, i) => `<button data-i="${i}"${p.id && SECRETS[p.id] && !secretDone(p.id) ? ' class="unread"' : ''}>${T(p.n)}</button>`).join('')}</div><div class="exSecret" id="exSecret" hidden></div><div class="exPoint off" id="exPoint"><span>${T('Tap here for its secret')}</span></div><div class="exTag" id="exTag" hidden></div>
+    <button class="exCollBtn" id="exCollBtn">${MINI.book}${T('Collection')} <b>${coll.size}/${COLL_ALL.length}</b></button><button class="exSlotBtn" id="exSlotBtn">${SLOT_IC}${T('Spin an event')}</button><div class="exSlot" id="exSlot" hidden>${slotHTML('', `✦ ${T('Event')} ✦`)}</div><div class="exToast" id="exToast" hidden></div>`;
   document.body.appendChild(ui); EX.ui = ui; exEvStart();
   $('#exBack').onclick = exitExplore; $('#exCollBtn').onclick = collOpen; $('#exSlotBtn').onclick = exSlot;
   ui.querySelectorAll('.exSpots button').forEach(b => b.onclick = () => { const p = exSpots()[+b.dataset.i]; exFly(p.x, p.z, p.d); EX.flyPoint = p.id && SECRETS[p.id] ? city.landmarks.find(l => l.k.id === p.id) : null; });   // landing on a landmark points at it
@@ -2338,26 +2093,26 @@ function exUpdate(dt) {
 }
 // what people and animals say when you tap them while exploring (fairly often, not always)
 const SAY = {
-  personP: ['Áo hồng này đẹp nha!', 'Hôm nay trời đẹp ghê.', 'Bạn cũng đi dạo hả?'], personB: ['Trưa nay ăn gì ta?', 'Mỗi ngày 10 nghìn bước!', 'Thành phố này dễ thương ghê.'],
-  personY: ['Nắng vàng như áo tui!', 'Đi mua cà phê nè.', 'Chào bạn nha!'], personG: ['Sống xanh, sống khoẻ!', 'Nhớ phân loại rác nha.', 'Đi bộ cho đỡ kẹt xe.'],
-  personR: ['Trễ giờ rồi, đi lẹ thôi!', 'Hôm nay tui hên lắm nè.', 'Đèn đỏ thì dừng nha!'], personNon: ['Nón lá che nắng mát lắm!', 'Đi chợ sớm cho rau tươi.', 'Con ăn cơm chưa?'],
-  personOld: ['Một, hai, ba, bốn… vươn vai!', 'Sáng nào ông cũng đi bộ đó.', 'Trẻ thì phải tập thể dục nha cháu!'],
-  girlY: ['Váy mới đó, đẹp không?', 'Đi cà phê với bạn nè.', 'Chụp giùm tấm hình nha!'], girlB: ['Còn 2 cây số nữa thôi!', 'Buộc tóc lên cho dễ chạy.', 'Sáng nay chạy được 5 cây rồi!'],
-  girlAoDai: ['Đi chụp kỷ yếu nè!', 'Gió thổi bay tà áo luôn.', 'Áo dài là đẹp nhất!'], grandma: ['Rau hôm nay rẻ lắm cháu ơi!', 'Bà mua chè cho cháu nè.', 'Ăn no chưa cháu?', 'Mặc thêm áo kẻo lạnh!'],
-  memeMilkTea: ['Full topping, ít đá, 50% đường!', 'Ly thứ ba trong ngày thôi mà.', 'Trân châu là chân ái!'], memeTiktok: ['Bắt trend chưa?', 'Năm, sáu, bảy, tám… quay!', 'Lên xu hướng là cái chắc!'],
-  memeSleepy: ['Cho ngủ thêm 5 phút…', 'Zzz…', 'Hôm qua thức khuya debug…', 'Lại thứ Hai rồi hả?'], memeShopping: ['Chốt đơn! Chốt đơn!', 'Freeship cho bạn nè!', 'Quét mã cho nhanh nha!'],
-  memeUncle: ['Uống trà đá không cháu?', 'Hồi xưa chú lăn giỏi lắm đó.', 'Ngồi xuống đây chú kể nghe.'], memeDino: ['Graooo!', 'Bộ đồ này nóng lắm á.', 'Ai bảo khủng long tuyệt chủng?'],
-  memeBanana: ['Chuối chưa chín đâu!', 'Đừng bóc tớ!', 'Giàu kali lắm đó.'], memeSelfie: ['Khoan, cho chụp cái đã!', 'Góc này lên hình đẹp!', 'Ánh sáng chuẩn luôn!'],
-  memeGym: ['Hôm nay tập ngực!', 'Ức gà luộc hoài ngán quá.', 'Tay to vậy đủ chưa?'], memeDeadline: ['Deadline dí sát rồi!', 'Máy em chạy được mà…', 'Ai merge thẳng vào main vậy?', 'Còn 5 phút, deploy luôn!'],
-  memeDab: ['Dab cái nhẹ!', 'Ngầu chưa?', 'Năm 2016 gọi tui về.'], catQ: ['Meo… hay không meo?', 'Mở hộp ra mới biết!', 'Đừng quan sát tớ!'],
-  dog: ['Gâu gâu!', 'Chơi ném bóng không?', 'Có bánh không?'], dogBlack: ['Gâu!', 'Tui canh nhà giỏi lắm.', 'Grừ… đùa thôi!'], dogSpot: ['Gâu gâu!', 'Đếm đốm giùm tui với.', 'Vẫy đuôi nè!'],
-  dogCorgi: ['Chân ngắn mà chạy nhanh!', 'Mông tròn xinh không?', 'Gâu gâu!'], cat: ['Meo~', 'Vuốt ve đi, tớ cho phép.', 'Hộp đâu rồi?'], catBlack: ['Meo~', 'Mèo mun mà may mắn nha!', 'Đang rình chuột, suỵt!'],
-  catGrey: ['Méo!', 'Đang phơi nắng, đừng phiền.', 'Cá đâu?'], catLoaf: ['…', 'Tớ là ổ bánh mì.', 'Không nhúc nhích đâu.'], catBox: ['Hộp này của tớ!', 'Vừa khít luôn!'], theseus: ['Tấm ván này mới thay hôm qua.', 'Thay hết ván rồi, tớ có còn là tớ?', 'Thần Theseus từng đi tớ đấy!'], mobius: ['Kiến bò trên tớ mãi không hết đường.', 'Mặt trong là mặt ngoài!', 'Cắt đôi tớ ra thử xem?'], klein: ['Tớ không có bên trong, cũng chẳng có bên ngoài.', 'Rót nước vào tớ thử xem?', 'Nhà toán học thích tớ lắm!'],
-  chick: ['Chiếp chiếp!', 'Mẹ ơi chờ con!'], chicken: ['Ò ó o!', 'Dậy đi làm thôi!', 'Cục ta cục tác!'], pigeon: ['Gù gù~', 'Có bánh mì vụn không?', 'Tớ đi đưa thư nè.'],
-  rabbit: ['Có cà rốt không?', 'Tai tớ nghe hết đó!', 'Nhảy nhảy!'], pig: ['Ụt ịt!', 'Ăn xong lại ngủ.', 'Heo đất khổng lồ là họ hàng tớ!'], goat: ['Beee~', 'Cỏ chỗ này ngon ghê.'],
-  cow: ['Bòooo~', 'Sữa tươi mỗi sáng nè!'], buffalo: ['Ummmo~', 'Trâu chậm uống nước đục.', 'Đi cày về rồi đây.']
+  personP: ['Love this pink shirt!', 'Lovely day today.', 'Out for a walk too?'], personB: ["What's for lunch?", '10,000 steps a day!', 'What a cute city.'],
+  personY: ['Sunny, like my shirt!', 'Off to get coffee.', 'Hi there!'], personG: ['Live green, live well!', 'Remember to recycle.', 'Walking beats traffic.'],
+  personR: ["I'm late, got to go!", 'I feel lucky today.', 'Stop at red lights!'], personNon: ['Best hat for the sun!', 'Early market, fresh greens.', 'Have you eaten yet?'],
+  personOld: ['One, two, three, stretch!', 'I walk every morning.', "Exercise while you're young!"],
+  girlY: ['New dress, like it?', 'Coffee with a friend.', 'Take my picture, please!'], girlB: ['Two kilometres to go!', 'Hair up, ready to run.', 'Already ran five!'],
+  girlAoDai: ['Off to my graduation photos!', 'The wind loves this dress.', 'Nothing beats an ao dai!'], grandma: ['Cheap greens today, dear!', 'I bought you a sweet.', 'Have you eaten enough?', 'Put on a jacket!'],
+  memeMilkTea: ['All the toppings, half sugar!', 'Only my third cup today.', 'Boba is true love!'], memeTiktok: ['Caught the trend yet?', 'Five, six, seven, eight, spin!', "This one's going viral!"],
+  memeSleepy: ['Five more minutes…', 'Zzz…', 'Up late debugging…', 'Is it Monday again?'], memeShopping: ['Sold! Sold!', 'Free shipping for you!', 'Just scan the code!'],
+  memeUncle: ['Iced tea, kid?', 'I was a great roller once.', "Sit down, I'll tell you a story."], memeDino: ['Raaawr!', 'So hot in this costume.', 'Extinct? Says who?'],
+  memeBanana: ["I'm not ripe yet!", "Don't peel me!", 'Full of potassium.'], memeSelfie: ['Wait, one more photo!', 'This is my good side!', 'The light is perfect!'],
+  memeGym: ["It's chest day!", 'So tired of chicken breast.', 'Big enough yet?'], memeDeadline: ['The deadline is here!', 'It works on my machine…', 'Who merged straight to main?', 'Five minutes left, deploy!'],
+  memeDab: ['Time to dab!', 'Cool, right?', '2016 wants me back.'], catQ: ['Meow… or no meow?', 'Open the box to find out!', "Don't observe me!"],
+  dog: ['Woof woof!', 'Throw the ball?', 'Got a treat?'], dogBlack: ['Woof!', "I'm a great guard dog.", 'Grr… just kidding!'], dogSpot: ['Woof woof!', 'Count my spots!', 'Look at my tail wag!'],
+  dogCorgi: ['Short legs, fast feet!', 'Nice fluffy bottom, right?', 'Woof woof!'], cat: ['Meow~', 'You may pet me.', "Where's my box?"], catBlack: ['Meow~', 'Black cats are lucky!', 'Hunting mice, shh!'],
+  catGrey: ['Mrow!', 'Sunbathing. Do not disturb.', "Where's the fish?"], catLoaf: ['…', 'I am a loaf of bread.', "I'm not moving."], catBox: ['This box is mine!', 'If I fits, I sits!'], theseus: ['That plank was new yesterday.', 'With every plank replaced, am I still me?', 'Theseus himself sailed me!'], mobius: ['An ant could walk me forever.', 'My inside is my outside!', 'Try cutting me in half?'], klein: ['I have no inside, and no outside either.', 'Try pouring water in me?', 'Mathematicians love me!'],
+  chick: ['Cheep cheep!', 'Wait for me, Mum!'], chicken: ['Cock-a-doodle-doo!', 'Wake up, time for work!', 'Cluck cluck!'], pigeon: ['Coo coo~', 'Any breadcrumbs?', "I'm delivering a letter."],
+  rabbit: ['Got a carrot?', 'These ears hear everything!', 'Hop hop!'], pig: ['Oink oink!', 'Eat, then sleep again.', 'The giant piggy bank is my cousin!'], goat: ['Beee~', 'Tasty grass here.'],
+  cow: ['Moo~', 'Fresh milk every morning!'], buffalo: ['Mmmuh~', 'Slow and steady.', 'Back from the fields.']
 };
-const SAY_CAT = {'bạn đi ké': ['Chào bạn!', 'Hôm nay trời đẹp ghê.'], 'hội meme': ['Hí hí!'], 'thú cưng': ['…'], 'động vật': ['…']};
+const SAY_CAT = {'passengers': ['Hello!', 'Lovely day today.'], 'memes': ['Hee hee!'], 'pets': ['…'], 'animals': ['…']};
 // tap on something: its name, and whether you have it in your collection from the real game
 function exPickAt(sx, sy) {
   const g = exGround(sx, sy); if (!g) return; let best = null, bd = 1e9;
@@ -2376,26 +2131,26 @@ function exShowTag(best, talk) {
   const tag = $('#exTag'); if (!tag) return;
   if (SECRETS[best.k.id]) { tag.hidden = true; EX.pick = null; secretOpen(best); return; }   // a landmark: its secret card
   secretClose();
-  const l = best.k.label, st = !COLL_ALL.includes(l) || best.k.landmark ? '<small class="lm">Công trình đặc biệt</small>' : coll.has(l) ? '<small class="ok">✓ Đã có trong bộ sưu tập</small>' : '<small>Chưa có trong bộ sưu tập</small>';
+  const l = best.k.label, st = !COLL_ALL.includes(l) || best.k.landmark ? `<small class="lm">${T('Special landmark')}</small>` : coll.has(l) ? `<small class="ok">✓ ${T('In your collection')}</small>` : `<small>${T('Not in your collection yet')}</small>`;
   const lines = talk && (SAY[best.k.id] || SAY_CAT[best.k.cat]), fresh = lines && lines.filter(t => t !== EX.said), say = fresh && fresh.length && Math.random() < .7 ? pick(fresh) : null;
-  tag.className = 'exTag' + (say ? ' talk' : ''); tag.innerHTML = `${say ? '<q></q>' : ''}<b></b>${st}`; tag.querySelector('b').textContent = l; if (say) { tag.querySelector('q').textContent = say; EX.said = say; }
+  tag.className = 'exTag' + (say ? ' talk' : ''); tag.innerHTML = `${say ? '<q></q>' : ''}<b></b>${st}`; tag.querySelector('b').textContent = T(l); if (say) { tag.querySelector('q').textContent = T(say); EX.said = say; }
   EX.pick = best; EX.pickT = say ? 4.5 : 3.5; buzz(8); tone(990, .05, 'triangle', .05); if (say) setTimeout(() => tone(1320, .05, 'triangle', .04), 70);
 }
 // ---- secrets of the landmarks (explore only): tap the central tower, Primary, the giant piggy bank or the wallet for a short
 // note about the city. A sparkle marks what is still unread.
 const SECRETS = {
-  central: {name: 'Toà nhà Trung Tâm', sub: 'Công trình cao nhất thành phố', items: [
-    'Toà nhà Trung Tâm đứng giữa quảng trường, với con đường vòng tròn bao quanh. Từ trên cao nhìn xuống, cả thành phố xoay quanh nó.',
-    'Đây là công trình to nhất thành phố. Cache đối thủ không dám ăn nó, nên chỉ người chơi mới có thể nuốt trọn toà nhà này.']},
-  primary: {name: 'Tháp Primary', items: [
-    'Tháp Primary là nơi mọi bộ nhớ đệm bắt đầu: dữ liệu gốc nằm ở đây, còn các Cache chỉ giữ bản sao cho nhanh.',
-    ['Cao gần bằng toà nhà Trung Tâm', 'Nằm trên khu đất trống gần quảng trường', 'Rất khó nuốt, hãy lớn thật to trước']]},
-  pigM: {name: 'Heo đất khổng lồ', items: [
-    'Chú heo đất to bằng cả một toà nhà, bụng đầy đồng xu. Nghe nói nó tiết kiệm từ hồi thành phố còn là một cái ruộng.',
-    ['Đứng ở vòng giữa thành phố', 'Có đồng xu vàng nhô lên ở khe trên lưng', 'Ngoài ra còn có một chiếc đuôi xoắn nhỏ xíu']]},
-  walletM: {name: 'Ví khổng lồ', items: [
-    'Chiếc ví dựng đứng giữa thành phố, thẻ nhô ra một nửa và đồng xu vương vãi quanh chân.',
-    ['Nằm ở phía đối diện với heo đất', 'Có khoá cài lớn màu vàng', 'Nuốt cả bốn công trình để hoàn thành thử thách lớn']]}
+  central: {name: 'Central Tower', sub: 'The tallest building in the city', items: [
+    'The Central Tower stands in the middle of the square, with a ring road around it. From above, the whole city seems to turn around it.',
+    'It is also the biggest thing in town. Rival balls do not dare to eat it, so only you can swallow it whole.']},
+  primary: {name: 'Primary Tower', items: [
+    'The Primary Tower was here first. The Replica Towers around town are all smaller copies of it.',
+    ['Almost as tall as the Central Tower', 'Stands on open ground near the square', 'Very hard to swallow, so get really big first']]},
+  pigM: {name: 'Giant piggy bank', items: [
+    'A piggy bank as big as a building, with a belly full of coins. They say it has been saving since the city was just a rice field.',
+    ['Stands in the middle ring of the city', 'A gold coin sticks out of the slot in its back', 'And it has a tiny curly tail']]},
+  walletM: {name: 'Giant wallet', items: [
+    'A wallet standing upright in the city, with a card half out and coins scattered at its feet.',
+    ['Across the city from the piggy bank', 'Has a big golden clasp', 'Can you swallow all four landmarks in one game?']]}
 };
 const SECRET_IDS = Object.entries(SECRETS).flatMap(([id, s]) => s.items.map((_, i) => id + ':' + i));
 const secretRead = new Set(store.get('secrets', []).filter(k => SECRET_IDS.includes(k)));
@@ -2405,14 +2160,14 @@ function secretOpen(o, step = 0) {
   const el = $('#exSecret'); if (!el) return; const S = SECRETS[o.k.id], n = S.items.length;
   let i = EX.secret && EX.secret.o === o ? (EX.secret.i + step + n) % n : S.items.findIndex((_, k) => !secretRead.has(o.k.id + ':' + k)); if (i < 0) i = 0;
   EX.secret = {o, i}; const fresh = !secretRead.has(o.k.id + ':' + i); secretRead.add(o.k.id + ':' + i); store.set('secrets', [...secretRead]);
-  const all = secretRead.size === SECRET_IDS.length, it = S.items[i], l = o.k.label, st = coll.has(l) ? '<span class="ok">✓ Đã có trong bộ sưu tập</span>' : '<span>Chưa có trong bộ sưu tập</span>';
-  el.innerHTML = `<div class="esTop"><span class="esK">${SPARK}Bí mật, <b></b></span><button class="esX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  const all = secretRead.size === SECRET_IDS.length, it = S.items[i], l = o.k.label, st = coll.has(l) ? `<span class="ok">✓ ${T('In your collection')}</span>` : `<span>${T('Not in your collection yet')}</span>`;
+  el.innerHTML = `<div class="esTop"><span class="esK">${SPARK}${T('Secret')}, <b></b></span><button class="esX" aria-label="${T('Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <h3></h3>${S.sub ? '<div class="esSub"></div>' : ''}<div class="esBody"></div>
-    ${all && fresh ? '<div class="esAll">Bạn đã khám phá hết bí mật của thành phố!</div>' : ''}
-    <div class="esFoot"><span class="esN">${st}, Bí mật ${secretRead.size}/${SECRET_IDS.length}</span><div>${n > 1 ? `<button class="esNext">Tiếp ${i + 1}/${n}</button>` : ''}</div></div>`;
-  el.querySelector('.esK b').textContent = l; el.querySelector('h3').textContent = S.name; if (S.sub) el.querySelector('.esSub').textContent = S.sub;
+    ${all && fresh ? `<div class="esAll">${T('You have found every secret in the city!')}</div>` : ''}
+    <div class="esFoot"><span class="esN">${st}, ${T('Secret {0}/{1}', secretRead.size, SECRET_IDS.length)}</span><div>${n > 1 ? `<button class="esNext">${T('Next {0}/{1}', i + 1, n)}</button>` : ''}</div></div>`;
+  el.querySelector('.esK b').textContent = T(l); el.querySelector('h3').textContent = T(S.name); if (S.sub) el.querySelector('.esSub').textContent = T(S.sub);
   const body = el.querySelector('.esBody');
-  if (Array.isArray(it)) { const ul = document.createElement('ul'); it.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); body.appendChild(ul); } else { const p = document.createElement('p'); p.textContent = it; body.appendChild(p); }
+  if (Array.isArray(it)) { const ul = document.createElement('ul'); it.forEach(t => { const li = document.createElement('li'); li.textContent = T(t); ul.appendChild(li); }); body.appendChild(ul); } else { const p = document.createElement('p'); p.textContent = T(it); body.appendChild(p); }
   el.querySelector('.esX').onclick = secretClose; const nx = el.querySelector('.esNext'); if (nx) nx.onclick = () => secretOpen(o, 1);
   const wasOpen = !el.hidden; el.hidden = false; if (!wasOpen) { el.classList.remove('in'); void el.offsetWidth; } el.classList.add('in');
   EX.ui.querySelectorAll('.exSpots button').forEach(b => { const p = exSpots()[+b.dataset.i]; b.classList.toggle('unread', !!(p && p.id && SECRETS[p.id] && !secretDone(p.id))); });
@@ -2438,7 +2193,7 @@ function exEvBuild() {
 // it wraps up by itself, or once it has been out of sight for EXE_OUT seconds (then anything left over is tidied away unseen)
 const exSeen = (x, z, y = .3) => _fr.containsPoint(_v.set(x, y, z));
 const exShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const exIsPerson = o => (o.k.cat === 'bạn đi ké' || o.k.cat === 'hội meme') && o.k.id !== 'catQ';
+const exIsPerson = o => (o.k.cat === 'passengers' || o.k.cat === 'memes') && o.k.id !== 'catQ';
 const exProp = (id, sc = 1) => { const m = new THREE.Mesh(KINDS[id].geo, MAT); m.scale.setScalar(sc); m.castShadow = !LITE; return m; };
 const exNear = (x, z) => Math.hypot(x - EX.x, z - EX.z) < EX.d * .45 + 4 && exSeen(x, z);
 const exCells = pred => { const out = []; for (let i = 0; i < NC * NC; i++) if (exNear(cellX(i % NC), cellX(i / NC | 0)) && pred(i)) out.push(i); return out; };
@@ -2604,7 +2359,7 @@ const exClearJam = () => { for (const c of city.cars) { const m = c.mov; m.jam =
 function exJamBegin(onlyGT) {
   const seen = o => _fr.containsPoint(_v.set(o.x, .3, o.z)), m = o => o.mov;
   const straight = o => { const c = m(o).cell; return m(o).from !== m(o).to && m(o).to - c === c - m(o).from && N4(c).filter(j => city.lay.road[j]).length === 2; };
-  const near = city.cars.filter(o => o.alive && (!onlyGT || o.k.id === 'gtConv') && o.k.cat === 'ô tô' && o.k.id !== 'ambulance' && straight(o) && m(o).u > .3 && m(o).u < .7 && seen(o) && Math.hypot(o.x - EX.x, o.z - EX.z) < EX.d * .7 + 6);
+  const near = city.cars.filter(o => o.alive && (!onlyGT || o.k.id === 'gtConv') && o.k.cat === 'cars' && o.k.id !== 'ambulance' && straight(o) && m(o).u > .3 && m(o).u < .7 && seen(o) && Math.hypot(o.x - EX.x, o.z - EX.z) < EX.d * .7 + 6);
   if (!near.length || EX.d > 90) return false;                              // nothing to see from up there: try again a bit later
   const gt = near.filter(o => o.k.id === 'gtConv'), o = gt.length && Math.random() < .7 ? pick(gt) : pick(near), g = EXE.g,   // the German convertible breaks down far more often than anything else
     s = o.sc, L = o.k.s * s, ud = g.userData; o.mov.broken = true;
@@ -2637,7 +2392,7 @@ function exEvents(dt) {
 }
 // ---- the collection browser (explore only): every kind of thing there is to swallow, grouped, with what you already have.
 // Little 3D thumbnails are drawn once, a few per frame, into an offscreen target; tap one to fly to the nearest of it in town
-const CAT_NAME = c => c.charAt(0).toUpperCase() + c.slice(1);
+const CAT_NAME = c => { const t = T(c); return t.charAt(0).toUpperCase() + t.slice(1); };
 function collGroups() {
   const by = new Map(), seen = new Set();
   for (const k of KIND_LIST) { if (seen.has(k.label) || !COLL_ALL.includes(k.label)) continue; seen.add(k.label); (by.get(k.cat) || by.set(k.cat, []).get(k.cat)).push(k); }
@@ -2654,14 +2409,17 @@ function thumbInit() {
 }
 function thumbDraw(k) {
   const T = THUMB; if (T.cache.has(k.label)) return T.cache.get(k.label);
-  thumbInit(); const g = k.geo; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, r = Math.max(.02, bs.radius);
+  const img = thumbShot(k.geo); T.cache.set(k.label, img); return img;
+}
+function thumbShot(g) {
+  thumbInit(); const T = THUMB; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, r = Math.max(.02, bs.radius);
   T.mesh.geometry = g; const dist = r / Math.sin(14 * Math.PI / 180), a = .75, el = .5;   // three-quarter view from a little above
   T.cam.position.set(bs.center.x + Math.cos(el) * Math.cos(a) * dist, bs.center.y + Math.sin(el) * dist, bs.center.z + Math.cos(el) * Math.sin(a) * dist); T.cam.near = dist * .2; T.cam.far = dist * 3; T.cam.updateProjectionMatrix(); T.cam.lookAt(bs.center);
   renderer.getClearColor(T.cc); const ca = renderer.getClearAlpha(), sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
   renderer.setRenderTarget(T.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(T.scene, T.cam); renderer.readRenderTargetPixels(T.rt, 0, 0, TH, TH, T.px);
   renderer.setRenderTarget(null); renderer.setClearColor(T.cc, ca); renderer.shadowMap.enabled = sh;
   const img = new ImageData(TH, TH); for (let y = 0; y < TH; y++) img.data.set(T.px.subarray((TH - 1 - y) * TH * 4, (TH - y) * TH * 4), y * TH * 4);   // the target is upside down
-  T.cache.set(k.label, img); return img;
+  return img;
 }
 function thumbPump() {
   THUMB.raf = 0; const t0 = performance.now();
@@ -2673,13 +2431,13 @@ function thumbPump() {
 function collOpen() {
   if (!EX.on || EX.sheet) return; secretClose(); EX.keys.clear();
   const gs = collGroups(), n = coll.size, all = COLL_ALL.length, sh = document.createElement('div'); sh.className = 'exColl'; sh.id = 'exColl';
-  sh.innerHTML = `<div class="ecCard" role="dialog" aria-label="Bộ sưu tập"><div class="ecHead"><div><b>Bộ sưu tập</b><small>Đã nuốt <b>${n}</b>/${all} món trong game chính</small></div><button class="ecX" id="ecX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  sh.innerHTML = `<div class="ecCard" role="dialog" aria-label="${T('Collection')}"><div class="ecHead"><div><b>${T('Collection')}</b><small>${T('Swallowed {0} of {1} in the main game', `<b>${n}</b>`, all)}</small></div><button class="ecX" id="ecX" aria-label="${T('Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <div class="ecBar"><i style="width:${(n / all * 100).toFixed(1)}%"></i></div>
-    <div class="ecFilter"><button class="on" data-f="all">Tất cả</button><button data-f="have">Đã có, ${n}</button><button data-f="miss">Chưa có, ${all - n}</button></div>
+    <div class="ecFilter"><button class="on" data-f="all">${T('All')}</button><button data-f="have">${T('Found, {0}', n)}</button><button data-f="miss">${T('Missing, {0}', all - n)}</button></div>
     <div class="ecBody">${gs.map((g, gi) => `<section><h3>${CAT_NAME(g.cat)}<span>${g.items.filter(k => coll.has(k.label)).length}/${g.items.length}</span></h3><div class="ecGrid">${g.items.map((k, i) =>
       `<button class="ecIt ${coll.has(k.label) ? 'have' : 'miss'}" data-g="${gi}" data-i="${i}"><canvas width="${TH}" height="${TH}"></canvas><span></span></button>`).join('')}</div></section>`).join('')}</div>
-    <p class="ecFoot">Chạm vào một món để bay tới chỗ gần nhất có món đó</p></div>`;
-  sh.querySelectorAll('.ecIt').forEach(b => { const k = gs[+b.dataset.g].items[+b.dataset.i]; b.querySelector('span').textContent = k.label; b.title = k.label;
+    <p class="ecFoot">${T('Tap one to fly to the nearest')}</p></div>`;
+  sh.querySelectorAll('.ecIt').forEach(b => { const k = gs[+b.dataset.g].items[+b.dataset.i]; b.querySelector('span').textContent = b.title = T(k.label);
     THUMB.queue.push([k, b.querySelector('canvas')]); b.onclick = () => collGo(k); });
   sh.querySelectorAll('.ecFilter button').forEach(b => b.onclick = () => {
     sh.querySelectorAll('.ecFilter button').forEach(x => x.classList.toggle('on', x === b)); const f = b.dataset.f;
@@ -2694,18 +2452,18 @@ function collOpen() {
 function collClose() { const sh = EX.sheet; if (!sh) return; EX.sheet = null; sh._io && sh._io.disconnect(); THUMB.queue.length = 0; EX.ui && EX.ui.classList.remove('sheet'); sh.classList.remove('in'); setTimeout(() => sh.remove(), 220); }
 // the event slot machine (explore only): spin, and one of the street events happens right here, in view
 const SLOT_IC = '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5v7M15.5 8.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const EX_SLOT = [[exJamBegin, 'Siêu xe dở chứng'], [exSirenBegin, 'Xe cứu thương'], [exChicksBegin, 'Đàn gà con qua đường'], [exChaseBegin, 'Chó đuổi mèo'], [exMobBegin, 'Flashmob'], [exIceBegin, 'Xe kem']];
-const exSay = t => { const el = $('#exToast'); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 2400); };
+const EX_SLOT = [[exJamBegin, 'Supercar breakdown'], [exSirenBegin, 'Ambulance'], [exChicksBegin, 'Chicks crossing'], [exChaseBegin, 'Dog chases cat'], [exMobBegin, 'Flash mob'], [exIceBegin, 'Ice cream truck']];
+const exSay = t => { const el = $('#exToast'); if (!el) return; el.textContent = T(t); el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 2400); };
 // where to take the camera so a given event can happen (some need a particular car or dancer in view, all need you fairly low)
 const EX_ANCHOR = {
-  'Siêu xe dở chứng': () => { const o = pick(city.cars.filter(o => o.alive && o.k.cat === 'ô tô' && o.k.id !== 'ambulance')); return o && [o.x, o.z]; },
-  'Flashmob': () => { const o = pick(city.movers.filter(o => o.alive && o.k.id === 'memeTiktok' && !o.mov.ev)); return o && [o.x, o.z]; },
-  'Xe kem': () => { const o = pick(city.cars.filter(o => o.alive && o.k.id === 'icecream' && exPeople(o.x, o.z, 9, 1).length)) || pick(city.cars.filter(o => o.alive && o.k.id === 'icecream')); return o && [o.x, o.z]; },
-  'Chó đuổi mèo': () => { const ls = []; for (let i = 0; i < NC * NC; i++) if (!city.lay.road[i] && N4(i).length === 4 && N4(i).every(j => city.lay.road[j])) ls.push(i); const i = pick(ls); return i != null && [cellX(i % NC), cellX(i / NC | 0)]; },
+  'Supercar breakdown': () => { const o = pick(city.cars.filter(o => o.alive && o.k.cat === 'cars' && o.k.id !== 'ambulance')); return o && [o.x, o.z]; },
+  'Flash mob': () => { const o = pick(city.movers.filter(o => o.alive && o.k.id === 'memeTiktok' && !o.mov.ev)); return o && [o.x, o.z]; },
+  'Ice cream truck': () => { const o = pick(city.cars.filter(o => o.alive && o.k.id === 'icecream' && exPeople(o.x, o.z, 9, 1).length)) || pick(city.cars.filter(o => o.alive && o.k.id === 'icecream')); return o && [o.x, o.z]; },
+  'Dog chases cat': () => { const ls = []; for (let i = 0; i < NC * NC; i++) if (!city.lay.road[i] && N4(i).length === 4 && N4(i).every(j => city.lay.road[j])) ls.push(i); const i = pick(ls); return i != null && [cellX(i % NC), cellX(i / NC | 0)]; },
 };
 async function exSlot() {
   const sl = $('#exSlot'), slot = sl && sl.querySelector('.sm'); if (!slot || EX.slotBusy) return;
-  if (EXE.jam || EXE.ev) { exSay('Đang có sự kiện rồi, xem đã nhé'); return; }
+  if (EXE.jam || EXE.ev) { exSay('Something is already happening. Watch it first!'); return; }
   EX.slotBusy = true; EXE.next = Math.max(EXE.next, 20); EX.track = null;
   clearTimeout(sl._t); sl.classList.remove('out'); sl.hidden = false; slot.classList.remove('won'); const strip = slot.querySelector('.slotStrip'); strip.style.transform = ''; strip.innerHTML = '<div>? ? ?</div>';
   slot.classList.add('wind'); tone(330, .05, 'square', .03, .8); tone(392, .05, 'square', .03, .8, .14); setTimeout(() => { slot.classList.remove('wind'); if (EX.slotBusy && !slot.classList.contains('spin')) slot.classList.add('idle'); }, 520);
@@ -2722,8 +2480,8 @@ async function exSlot() {
   if (!EX.on) { EX.slotBusy = false; return; }
   slot.classList.remove('idle');
   const done = () => { EX.slotBusy = false; sl._t = setTimeout(() => { sl.classList.add('out'); sl._t = setTimeout(() => { sl.hidden = true; }, 260); }, 1500); };
-  slotSpin(slot, hit ? hit[1] : 'Yên ắng quá…', EX_SLOT.map(e => e[1]), done);
-  if (!hit) { exSay('Chỗ này yên ắng quá, bay thấp xuống hoặc sang khu khác rồi quay lại nhé'); return; }
+  slotSpin(slot, T(hit ? hit[1] : 'All quiet…'), EX_SLOT.map(e => T(e[1])), done);
+  if (!hit) { exSay('It is too quiet here. Fly lower or try another part of town'); return; }
   recent.push(hit[1]); if (recent.length > 3) recent.shift();
   // fly down to it and keep it in frame for a few seconds (some of them move)
   const at = EXE.jam ? (o => () => o.alive && [o.x, o.z])(EXE.jam.o) : (E => () => EXE.ev === E && E.at())(EXE.ev), p0 = at();
@@ -2733,7 +2491,7 @@ function collGo(k) {
   let best = null, bd = 1e9; const cx = EX.gx, cz = EX.gz;
   for (const o of city.objs) if (o.alive && o.k.label === k.label) { const d = Math.hypot(o.x - cx, o.z - cz); if (d < bd) { bd = d; best = o; } }
   const toast = $('#exToast');
-  if (!best) { if (toast) { toast.textContent = `Thành phố này hiện không có ${k.label.toLowerCase()}`; toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { toast.hidden = true; }, 2200); } return; }
+  if (!best) { if (toast) { toast.textContent = T('Not in this city right now: {0}', T(k.label)); toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { toast.hidden = true; }, 2200); } return; }
   collClose(); EX.pick = null; const h = best.k.h * best.sc; exFly(best.x, best.z, Math.max(EX_DMIN + 1, Math.min(70, 7 + h * 5)), best);
 }
 { // input, only while exploring
@@ -2760,113 +2518,58 @@ function collGo(k) {
   addEventListener('blur', () => EX.keys && EX.keys.clear && EX.keys.clear());
 }
 
-/* bonus question at the end: general tech knowledge, one per game, never the same one twice in a row */
-const QUIZ = [
-  {q: 'Dữ liệu cần tìm đã có sẵn trong cache nên được trả về ngay. Trường hợp này gọi là gì?', o: ['Cache hit', 'Cache miss', 'Timeout'], why: 'Tìm thấy sẵn trong cache là cache hit: nhanh và không phải hỏi tới nguồn gốc.'},
-  {q: 'Dữ liệu không có trong cache, hệ thống phải đọc từ database. Trường hợp này gọi là gì?', o: ['Cache miss', 'Cache hit', 'Replication'], why: 'Không có trong cache thì phải hỏi nguồn gốc: đó là cache miss.'},
-  {q: 'Dữ liệu gốc vừa thay đổi. Việc xoá hoặc làm mới bản đã lưu trong cache gọi là gì?', o: ['Cache invalidation', 'Cache warming', 'Load balancing'], why: 'Bản trong cache đã cũ so với dữ liệu gốc nên phải bỏ đi hoặc nạp lại: cache invalidation.'},
-  {q: 'Cache vừa khởi động lại, chưa lưu gì nên hầu hết yêu cầu đều miss. Tình trạng này gọi là gì?', o: ['Cache lạnh (cold cache)', 'Cache nóng (hot cache)', 'Cache đầy'], why: 'Cache trống chưa có dữ liệu nên hit rate rất thấp. Có thể nạp trước dữ liệu hay dùng (cache warming).'},
-  {q: 'TTL (time-to-live) của một mục trong cache dùng để làm gì?', o: ['Đặt thời gian tối đa mục đó được giữ trước khi hết hạn', 'Đo tốc độ mạng', 'Giới hạn số người dùng'], why: 'Hết TTL thì mục bị coi là cũ và phải lấy lại từ nguồn, nhờ vậy dữ liệu không cũ mãi.'},
-  {q: 'Cache đầy, cần bỏ bớt. Chiến lược LRU sẽ bỏ mục nào trước?', o: ['Mục lâu nhất chưa được dùng tới', 'Mục mới được thêm vào nhất', 'Mục có kích thước lớn nhất'], why: 'LRU (Least Recently Used) bỏ mục lâu nhất không ai đụng tới, vì khả năng cần lại thấp nhất.'},
-  {q: 'Một key rất hot vừa hết hạn, hàng nghìn request cùng lúc đổ về database. Hiện tượng này gọi là gì?', o: ['Cache stampede', 'Cache hit', 'Replication lag'], why: 'Nhiều request cùng miss một lúc dồn hết về nguồn (thundering herd). Cách chữa: khoá khi nạp lại, hoặc làm mới trước khi hết hạn.'},
-  {q: 'Cache phù hợp nhất với loại dữ liệu nào?', o: ['Đọc nhiều, ít thay đổi', 'Ghi liên tục, mỗi lần đọc một khác', 'Chỉ đọc đúng một lần'], why: 'Dữ liệu đọc nhiều mà ít đổi thì cache trả lời hộ được nhiều lần, ít phải làm mới.'},
-  {q: 'Trong mô hình Primary/Replica, thao tác ghi (thêm, sửa, xoá) nên gửi tới đâu?', o: ['Primary', 'Replica gần nhất', 'Bất kỳ Replica nào'], why: 'Chỉ bản gốc nhận ghi để dữ liệu không bị lệch, sau đó các Replica chép theo.'},
-  {q: 'Replica luôn chậm hơn Primary vài mili giây tới vài giây. Hiện tượng này gọi là gì?', o: ['Replication lag', 'Cache hit', 'Deadlock'], why: 'Thay đổi phải mất thời gian để chép từ bản gốc tới bản sao: replication lag.'},
-  {q: 'Vừa đổi ảnh đại diện xong, mở lại hồ sơ vẫn thấy ảnh cũ. Nguyên nhân hay gặp nhất là gì?', o: ['Lần đọc đi vào Replica chưa kịp cập nhật', 'Ảnh mới bị xoá', 'Primary lưu sai'], why: 'Đọc ngay sau khi ghi mà trúng bản sao cũ. Nhiều hệ thống cho đọc từ Primary trong vài giây đầu (read-your-writes).'},
-  {q: 'Thêm nhiều Replica giúp ích cho loại tải nào?', o: ['Tải đọc', 'Tải ghi', 'Cả hai như nhau'], why: 'Replica chia bớt việc đọc. Ghi vẫn phải qua Primary, còn tốn thêm công đồng bộ cho từng bản sao.'},
-  {q: 'Primary bị sập, một Replica được nâng lên làm Primary mới. Quá trình này gọi là gì?', o: ['Failover', 'Sharding', 'Caching'], why: 'Failover là chuyển vai trò sang máy dự phòng để hệ thống tiếp tục chạy.'},
-  {q: 'Chia dữ liệu ra nhiều database, mỗi database giữ một phần người dùng. Kỹ thuật này gọi là gì?', o: ['Sharding', 'Replication', 'Caching'], why: 'Sharding chia nhỏ dữ liệu theo khoá (ví dụ theo ID) để mỗi máy chỉ gánh một phần.'},
-  {q: 'Load balancer làm nhiệm vụ gì?', o: ['Chia request đều cho nhiều server', 'Nén dữ liệu', 'Mã hoá mật khẩu'], why: 'Chia tải để không server nào bị dồn quá sức, và bỏ qua server đang lỗi.'},
-  {q: 'Request chờ quá giới hạn thời gian cho phép rồi bị huỷ. Lỗi này gọi là gì?', o: ['Timeout', 'Cache hit', 'Failover'], why: 'Quá thời gian chờ thì request bị huỷ, người dùng thấy lỗi dù server có thể vẫn chạy.'},
-  {q: 'Gửi lại một yêu cầu thanh toán nhiều lần mà tiền chỉ bị trừ đúng một lần. Tính chất này gọi là gì?', o: ['Idempotency', 'Latency', 'Sharding'], why: 'Thao tác idempotent cho cùng kết quả dù chạy lại bao nhiêu lần: rất quan trọng khi mạng chập chờn phải retry.'},
-  {q: 'Thời gian một request đi từ người dùng tới server và quay về gọi là gì?', o: ['Độ trễ (latency)', 'Băng thông (bandwidth)', 'Dung lượng (storage)'], why: 'Latency đo một request mất bao lâu. Throughput đo bao nhiêu request xử lý được mỗi giây.'},
-  {q: 'Tìm đường ngắn nhất (ít bước nhất) giữa hai người trong mạng bạn bè nên dùng thuật toán nào?', o: ['BFS (tìm kiếm theo chiều rộng)', 'Sắp xếp nổi bọt', 'Tìm kiếm nhị phân'], why: 'BFS loang ra từng lớp: bạn, bạn của bạn… nên gặp người cần tìm ở lớp nào thì đó là số bước ít nhất.'},
-  {q: "Tính năng 'Những người bạn có thể biết' thường dựa chủ yếu vào điều gì?", o: ['Số bạn chung giữa hai người', 'Tên giống nhau', 'Thời điểm tạo tài khoản'], why: 'Càng nhiều bạn chung thì càng có khả năng hai người quen nhau ngoài đời.'},
-  {q: 'Người dùng mới chưa có lịch sử hay kết nối nào, hệ thống khó gợi ý cho họ. Bài toán này gọi là gì?', o: ['Cold start', 'Cache miss', 'Deadlock'], why: 'Chưa có dữ liệu để dựa vào: phải dùng thông tin khác như danh bạ, sở thích khai báo, hoặc gợi ý phổ biến.'},
-  {q: 'Chia khách hàng thành các nhóm có chung đặc điểm để gửi đúng ưu đãi gọi là gì?', o: ['Phân khúc (segmentation)', 'Sao chép (replication)', 'Cân bằng tải'], why: 'Segmentation giúp nhắm đúng người, đỡ lãng phí và đỡ làm phiền khách.'},
-  {q: 'Một khách vừa rút lại đồng ý nhận quảng cáo. Hệ thống nên ngừng gửi khi nào?', o: ['Ngay lập tức', 'Cuối tháng', 'Sau chiến dịch đang chạy'], why: 'Consent phải được tôn trọng ngay khi khách đổi ý: gửi tiếp là vi phạm quyền riêng tư.'},
-  {q: 'Tỉ lệ người nhận ưu đãi thực sự dùng nó gọi là gì?', o: ['Tỉ lệ chuyển đổi (conversion rate)', 'Tỉ lệ cache hit', 'Uptime'], why: 'Conversion rate cho biết chiến dịch hiệu quả thật hay chỉ gửi cho đẹp số.'},
-  {q: 'Giới hạn số lần gửi thông báo cho mỗi người trong một khoảng thời gian gọi là gì?', o: ['Frequency cap', 'Rate of return', 'Cache TTL'], why: 'Gửi quá dày làm khách mệt và tắt thông báo: frequency cap giữ trải nghiệm dễ chịu.'}
-];
-const QUIZ_M = 1;   // a right answer adds 1 m
-const QUIZ_T = 30;  // seconds before an unanswered question skips itself
-function quiz() {
-  const last = store.get('lastq', ''), pool = QUIZ.filter(q => q.q !== last), Q = pick(pool); store.set('lastq', Q.q);
-  const order = Q.o.map((o, n) => n).sort(() => Math.random() - .5);
-  panel(`<p class="ctx">Câu hỏi thưởng, trả lời đúng được +${QUIZ_M} m</p><h2 class="qh">${Q.q}</h2>
-    <div class="quiz">${order.map(n => `<button data-n="${n}"><span>${Q.o[n]}</span></button>`).join('')}</div>
-    <p id="why" class="why"></p><button class="go" id="qNext" hidden>Xem kết quả</button><button class="linkbtn" id="qSkip">Bỏ qua, xem kết quả, <b>${QUIZ_T}</b> giây</button>`);
-  // nobody answers in QUIZ_T s (the player walked off): no answer, no bonus, on to the results
-  const sk = $('#qSkip'), cd = sk.querySelector('b'); let left = QUIZ_T;
-  const tick = setInterval(() => { if (!sk.isConnected || sk.hidden) return clearInterval(tick); cd.textContent = --left; if (left <= 0) { clearInterval(tick); cityShot(); } }, 1000);
-  sk.onclick = () => { clearInterval(tick); cityShot(); };
-  document.querySelectorAll('.quiz button').forEach(b => b.onclick = () => {
-    const ok = +b.dataset.n === 0; clearInterval(tick); sk.hidden = true; b.classList.add('picked');
-    document.querySelectorAll('.quiz button').forEach(x => {
-      x.disabled = true;
-      if (+x.dataset.n === 0) { x.classList.add('ok'); x.insertAdjacentHTML('beforeend', '<i class="mk">✓</i>'); }
-      else if (x !== b) x.classList.add('fade');
-    });
-    if (ok) { G.quizM = QUIZ_M; sfx.level(); buzz(30); } else { b.classList.add('no'); b.insertAdjacentHTML('beforeend', '<i class="mk">✕</i>'); buzz([20, 30, 20]); }
-    $('#why').innerHTML = `<b class="${ok ? 'okc' : 'noc'}">${ok ? `Chính xác! +${QUIZ_M} m.` : 'Chưa đúng.'}</b> ${Q.why}`;
-    const nx = $('#qNext'); nx.hidden = false; nx.onclick = () => cityShot();
-  });
-}
-const rankOf = m => m >= RANK.S ? 'S' : m >= RANK.A ? 'A' : m >= RANK.B ? 'B' : 'C';
 /* ---------------- a title for this run, drawn on a little slot machine ----------------
    Just for fun (it never changes the rank): it reads how you played, the reel spins and stops on it. */
-const TITLE_CAT = {'đồ ăn vặt': 'Thánh ăn vặt', 'thú cưng': 'Kẻ thù của mèo cún', 'hội meme': 'Chúa tể meme', 'ô tô': 'Kẻ thù của kẹt xe', 'xe cộ': 'Ông trùm bãi xe',
-  'nhà': 'Đội giải toả', 'cao ốc': 'Kẻ nuốt chọc trời', 'quán xá': 'Khách quen mọi quán', 'cây cối': 'Kẻ phá vườn', 'bạn đi ké': 'Bạn đồng hành quốc dân',
-  'động vật': 'Bạn của sở thú', 'đồ lặt vặt': 'Thánh nhặt đồ rơi'};
-const TITLE_ALL = [...new Set(Object.values(TITLE_CAT).concat(['Huyền thoại Cache', 'Kẻ nuốt Toà Trung Tâm', 'Thợ săn Cache', 'Ăn miếng trả miếng', 'Bao cát di động', 'Cuồng không phanh',
-  'Cache hit 99,9%', 'Chiến thần nhiệm vụ', 'Tân binh Cache Lăn', 'Bữa trưa của đối thủ']))];
+const TITLE_CAT = {'snacks': 'Snack champion', 'pets': 'Terror of cats and dogs', 'memes': 'Lord of memes', 'cars': 'End of the traffic jam', 'bikes': 'Boss of the bike park',
+  'houses': 'Demolition crew', 'office blocks': 'Skyscraper eater', 'shops': 'Regular everywhere', 'plants': 'Garden wrecker', 'passengers': "Everybody's ride",
+  'animals': 'Friend of the zoo', 'clutter': 'Lost property office'};
+const TITLE_ALL = [...new Set(Object.values(TITLE_CAT).concat(['Rolling legend', 'Tower swallower', 'Rival hunter', 'An eye for an eye', 'Rolling punchbag', 'No brakes',
+  'Never missed a bite', 'Rookie roller', 'Lunch for a rival']))];
 function runTitle(dead) {
-  if (dead) return `Bữa trưa của ${G.dead.name}`;
-  if (B.cats['toà Trung Tâm']) return 'Kẻ nuốt Toà Trung Tâm';
+  if (dead) return T('Lunch for {0}', T(G.dead.name));
+  if (B.cats['central tower']) return 'Tower swallower';
   const m = B.rT * M_PER_R, c = [];
-  if (rankOf(m) === 'S') c.push('Huyền thoại Cache');
-  if ((G.rivalsEaten || 0) >= 1) c.push('Thợ săn Cache');
-  if ((G.counters || 0) >= 2) c.push('Ăn miếng trả miếng');
-  if ((G.bites || 0) >= 4) c.push('Bao cát di động');
-  if ((G.fevers || 0) >= 5) c.push('Cuồng không phanh');
-  if ((B.maxCombo || 0) >= 1500) c.push('Cache hit 99,9%');
-  if (MS.list.length >= 2 && MS.list.every(q => q.done)) c.push('Chiến thần nhiệm vụ');
+  if (rankOf(m) === 'S') c.push('Rolling legend');
+  if ((G.rivalsEaten || 0) >= 1) c.push('Rival hunter');
+  if ((G.counters || 0) >= 2) c.push('An eye for an eye');
+  if ((G.bites || 0) >= 4) c.push('Rolling punchbag');
+  if ((G.fevers || 0) >= 5) c.push('No brakes');
+  if ((B.maxCombo || 0) >= 1500) c.push('Never missed a bite');
   const top = Object.entries(B.cats).filter(([k]) => TITLE_CAT[k]).sort((a, b) => b[1] - a[1])[0]; if (top && top[1] >= 15) c.push(TITLE_CAT[top[0]]);
-  return c.length ? pick(c) : 'Tân binh Cache Lăn';
+  return c.length ? pick(c) : 'Rookie roller';
 }
 // one line under the title in the popup: why you got it
 function titleWhy(title, dead) {
   const top = Object.entries(B.cats).sort((a, b) => b[1] - a[1])[0];
-  if (dead) return `Bị ${G.dead.name} nuốt mất trước khi hết giờ`;
-  const W = {'Kẻ nuốt Toà Trung Tâm': 'Nuốt trọn Toà nhà Trung Tâm, công trình to nhất thành phố',
-    'Huyền thoại Cache': `Đạt hạng S với ${fmtBig(B.rT * M_PER_R)} m`, 'Thợ săn Cache': `Nuốt được ${G.rivalsEaten || 0} Cache đối thủ`,
-    'Ăn miếng trả miếng': `Cắn trả đối thủ ${G.counters || 0} lần`, 'Bao cát di động': `Bị đối thủ cắn ${G.bites || 0} lần`,
-    'Cuồng không phanh': `Vào chế độ cuồng ${G.fevers || 0} lần`, 'Cache hit 99,9%': `Combo dài nhất x${B.maxCombo || 0}`,
-    'Chiến thần nhiệm vụ': `Hoàn thành cả ${MS.list.length} nhiệm vụ đã chọn`, 'Tân binh Cache Lăn': 'Ván này chưa có gì nổi bật, lăn thêm ván nữa nhé!'};
+  if (dead) return T('Swallowed by {0} before time ran out', T(G.dead.name));
+  const W = {'Tower swallower': T('Swallowed the Central Tower, the biggest building in the city'),
+    'Rolling legend': T('Reached rank S with {0}', fmtBig(B.rT * M_PER_R) + ' m'), 'Rival hunter': T('Rival balls swallowed: {0}', G.rivalsEaten || 0),
+    'An eye for an eye': T('Times you bit back: {0}', G.counters || 0), 'Rolling punchbag': T('Times you were bitten: {0}', G.bites || 0),
+    'No brakes': T('Frenzies: {0}', G.fevers || 0), 'Never missed a bite': T('Longest combo: x{0}', B.maxCombo || 0), 'Rookie roller': T('Nothing special this time. Roll again!')};
   if (W[title]) return W[title];
   const cat = Object.keys(TITLE_CAT).find(k => TITLE_CAT[k] === title);
-  return cat ? `Nuốt ${B.cats[cat] || 0} ${cat}${top && top[0] === cat ? ', nhiều nhất ván này' : ''}` : '';
+  return cat ? T('Swallowed: {0} × {1}', T(cat), B.cats[cat] || 0) : '';
 }
 const slotHTML = (id, label) => `<div class="sm"${id ? ` id="${id}"` : ''}><div class="smBody"><div class="smTop"><i></i><i></i><i></i><b>${label}</b><i></i><i></i><i></i></div><div class="smWin"><i class="pl"></i><div class="slotWin"><div class="slotStrip"></div></div><i class="pl r"></i></div></div><div class="smLever"><i class="smBase"></i><i class="smStick"></i><i class="smKnob"></i></div></div>`;
 // the title popup, on a player's very first game only (after that just the badge): pull the lever (or wait 30 s), watch it land, then it sits on the results as a plain badge
 function titleShow(title, after, why = '', reel = true) {
-  const badge = () => { const b = $('#tBadge'); if (b) { b.textContent = title; b.title = why; b.hidden = false; b.classList.add('pop'); } after && after(); };
+  const badge = () => { const b = $('#tBadge'); if (b) { b.textContent = T(title); b.title = why; b.hidden = false; b.classList.add('pop'); } after && after(); };
   if (!reel || CALM || window.__autoDeal && !window.__reel) { badge(); return; }
   const ov = document.createElement('div'); ov.className = 'tOv';
-  ov.innerHTML = `<b class="tK">Danh hiệu ván này</b>${slotHTML('', '✦ Danh hiệu ✦')}<p class="tWhy"></p><small class="tNote">Chạm vào máy để quay, tự quay sau <b>30</b> giây</small>`;
+  ov.innerHTML = `<b class="tK">${T('Your title this time')}</b>${slotHTML('', `✦ ${T('Title')} ✦`)}<p class="tWhy"></p><small class="tNote">${T('Tap the machine to spin. It spins by itself in {0} s', '<b>30</b>')}</small>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
   const sm = ov.querySelector('.sm'), note = ov.querySelector('.tNote'); let left = 30, state = 'wait', ct = 0;
   sm.querySelector('.slotStrip').innerHTML = '<div>? ? ?</div>'; sm.classList.add('idle');   // a soft bob while it waits for a tap
   const close = () => { if (state === 'gone') return; state = 'gone'; clearInterval(iv); clearTimeout(ct); removeEventListener('keydown', key, true); ov.classList.remove('in'); setTimeout(() => ov.remove(), 220); badge(); };
   const pull = () => { if (state !== 'wait') return; state = 'spin'; clearInterval(iv); note.textContent = '';
     sm.classList.remove('idle'); sm.classList.add('wind'); tone(330, .05, 'square', .03, .8); tone(392, .05, 'square', .03, .8, .14); tone(440, .05, 'square', .03, .8, .28);   // it shivers and hops first...
-    setTimeout(() => { sm.classList.remove('wind'); slotSpin(sm, title, TITLE_ALL, () => { state = 'won'; const w = ov.querySelector('.tWhy'); w.textContent = why; w.classList.add('in'); note.textContent = 'Chạm để tiếp tục'; ct = setTimeout(close, why ? 4200 : 2600); }); }, 560); };   // ...then spins
+    setTimeout(() => { sm.classList.remove('wind'); slotSpin(sm, T(title), TITLE_ALL.map(t => T(t)), () => { state = 'won'; const w = ov.querySelector('.tWhy'); w.textContent = why; w.classList.add('in'); note.textContent = T('Tap to continue'); ct = setTimeout(close, why ? 4200 : 2600); }); }, 560); };   // ...then spins
   const iv = setInterval(() => { if (!ov.isConnected) { clearInterval(iv); return; } left--; const lb = note.querySelector('b'); if (lb) lb.textContent = left; if (left <= 0) pull(); }, 1000);
   const key = e => { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); e.stopPropagation(); if (state === 'wait') pull(); else if (state === 'won') close(); };
   addEventListener('keydown', key, true);
   ov.onclick = e => { if (state === 'wait' && e.target.closest('.sm')) pull(); else if (state === 'won') close(); };
 }
-function slotSpin(el, title, pool = TITLE_ALL, onDone) {
+function slotSpin(el, title, pool, onDone) {
   const win = el.querySelector('.slotWin'), strip = win.querySelector('.slotStrip'), N = 14, rows = []; el.classList.remove('won');
   for (let k = 0; k < N - 1; k++) rows.push(pick(pool.filter(t => t !== title && t !== rows[rows.length - 1])));
   rows.push(title); strip.replaceChildren(...rows.map(t => { const d = document.createElement('div'); d.textContent = t; return d; }));
@@ -2879,40 +2582,36 @@ function slotSpin(el, title, pool = TITLE_ALL, onDone) {
     if (k < 1) requestAnimationFrame(step); else { el.classList.remove('spin'); end(); tone(1319, .08, 'triangle', .06); tone(1760, .14, 'triangle', .06, 1, .08); buzz(15); onDone && onDone(); } };
   setTimeout(() => requestAnimationFrame(step), 280);   // ...and the reel starts as it hits the bottom
 }
-function missScore() {
-  for (const q of MS.list) if (q.quantum) q.done = q.have >= q.n;   // the box is opened only now
-  G.missM = G.dead ? 0 : Math.round(MS.list.reduce((t, q) => t + (q.done ? mB(q) : -MISS_PEN[q.tier]), 0) * 10) / 10;   // a hard one is a bet: missed, it costs you
-}
 function results() {
   $('#tags').hidden = true;
-  missScore();
-  const m = Math.round((B.rT * M_PER_R + (G.dead ? 0 : (G.quizM || 0) + G.missM)) * 10) / 10, dead = !!G.dead, rank = dead ? 'D' : rankOf(m), best = store.get('best', 0), rec = !dead && m > best;
+  const m = Math.round(B.rT * M_PER_R * 10) / 10, dead = !!G.dead, rank = dead ? 'D' : rankOf(m), best = store.get('best', 0), rec = !dead && m > best;
   const reel = !store.get('titled', false) && !best; store.set('titled', true);   // (a best size from before this rule: not new here)
   if (rec) { store.set('best', m); store.set('bestN', B.eaten); }
   const exNew = !dead && !store.get('explore', false); if (exNew) store.set('explore', true);   // playing one game to the end unlocks the explore mode
   const cats = Object.entries(B.cats).sort((a, b) => b[1] - a[1]).slice(0, 6), runT = runTitle(dead), why = titleWhy(runT, dead);
-  const CMP = [[.25, 'ly trà sữa'], [.5, 'chú mèo'], [1.9, 'xe máy'], [4.5, 'ô tô'], [11, 'xe buýt'], [20, 'toà nhà 6 tầng']];
+  const CMP = [[.25, 'cups of bubble tea'], [.5, 'cats'], [1.9, 'scooters'], [4.5, 'cars'], [11, 'buses'], [20, 'six-storey buildings']];
   const cmp = CMP.filter(c => m >= c[0]).pop() || CMP[0], times = m / cmp[0], nCmp = times >= 10 ? Math.round(times) : Math.round(times * 10) / 10;
-  // so close: if the next rank is within reach, say exactly how close (the best reason to press "Lăn lại")
+  // so close: if the next rank is within reach, say exactly how close (the best reason to press "Roll again")
   const nextRank = {C: 'B', B: 'A', A: 'S'}[rank] || null, need = nextRank ? Math.round((RANK[nextRank] - m) * 10) / 10 : 0;
   const nearNext = nextRank && need <= RANK[nextRank] * .35 ? nextRank : null;
-  const line = {D: `Bị ${dead ? G.dead.name : ''} nuốt mất rồi! Né Cache có nhãn CHẠY nhé.`, S: 'Cả thành phố run sợ!', A: 'Một cục Cache đáng gờm!', B: 'Lớn nhanh đấy, thêm chút nữa!', C: 'Khởi động thôi, lăn lại nào!'}[rank];
-  panel(`<p class="ctx">${dead ? 'Bị nuốt' : 'Hết giờ'}</p>
-    <div class="rank"><div class="L ${rank} slam">${rank}</div><div><div class="rmRow"><strong id="resM">0 m</strong><span class="tBadge" id="tBadge" hidden></span></div><small>${line}${!dead && (G.quizM || G.missM) ? `<br>Gồm ${[G.quizM && `+${G.quizM} m câu hỏi`, G.missM && `${G.missM > 0 ? '+' : '−'}${fmtBig(Math.abs(G.missM))} m nhiệm vụ`].filter(Boolean).join(', ')}` : ''}${rec && best ? ', Kỷ lục mới!' : best ? `, Kỷ lục ${fmtBig(best)} m` : ''}</small></div></div>
-    ${nearNext ? `<div class="tease">Chỉ thiếu <b>${fmtBig(need)} m</b> nữa là hạng ${nearNext}!</div>` : ''}
+  const line = T({D: '{0} swallowed you! Steer clear of balls marked RUN!', S: 'The whole city is trembling!', A: 'One fearsome ball!', B: 'Growing fast. Just a little more!', C: 'That was a warm-up. Roll again!'}[rank], dead ? T(G.dead.name) : '');
+  panel(`<p class="ctx">${dead ? T('Swallowed') : T('Time up')}</p>
+    <div class="rank"><div class="L ${rank} slam">${rank}</div><div><div class="rmRow"><strong id="resM">0 m</strong><span class="tBadge" id="tBadge" hidden></span></div><small>${line}${rec && best ? ` <b>${T('New record!')}</b>` : best ? ` ${T('Best: {0}', fmtBig(best) + ' m')}` : ''}</small></div></div>
+    ${ballsWon()}
+    ${nearNext ? `<div class="tease">${T('Only {0} short of rank {1}!', `<b>${fmtBig(need)} m</b>`, nearNext)}</div>` : ''}
     ${lbBlock()}
-    ${missResults(dead)}
-    <div class="stats"><div><b>${B.eaten}</b><small>món đã nuốt</small></div><div><b class="txt">${B.biggest ? B.biggest.label : 'Chưa có'}</b><small>món to nhất</small></div><div><b>x${B.maxCombo || 0}</b><small>combo dài nhất</small></div></div>
-    <div class="cmp">To bằng <b>${fmtBig(nCmp)} ${cmp[1]}</b> xếp hàng${G.rivalsEaten ? `, nuốt <b>${G.rivalsEaten} Cache đối thủ</b>` : ''}</div>
-    <div class="coll">Bộ sưu tập <b>${coll.size}/${COLL_ALL.length}</b> món${collNew ? `, <b>+${collNew} mới</b> ván này` : ''}</div>
-    ${cats.length ? `<div class="ate">${cats.map(([c, n]) => `<span>${n} ${c}</span>`).join('')}</div>` : ''}
-    ${exNew ? `<div class="exNew">${MINI.map}Đã mở khoá <b>Khám phá thành phố</b>! Vào từ màn chính.</div>` : ''}
-    <button class="go out" id="cardBtn">${MINI.share}<span class="lbl">Tạo ảnh chia sẻ</span></button>
-    <button class="go" id="again">Lăn lại</button><button class="go alt" id="home">Màn chính</button>`);
+    <div class="stats"><div><b>${B.eaten}</b><small>${T('things swallowed')}</small></div><div><b class="txt">${B.biggest ? T(B.biggest.label) : T('None yet')}</b><small>${T('biggest thing')}</small></div><div><b>x${B.maxCombo || 0}</b><small>${T('longest combo')}</small></div></div>
+    <div class="cmp">${T('As long as {0} in a row', `<b>${fmtBig(nCmp)} ${T(cmp[1])}</b>`)}${G.rivalsEaten ? `. ${T('Rival balls swallowed: {0}', `<b>${G.rivalsEaten}</b>`)}` : ''}</div>
+    <div class="coll">${T('Collection')} <b>${coll.size}/${COLL_ALL.length}</b>${collNew ? `, <b>${T('+{0} new', collNew)}</b>` : ''}</div>
+    ${cats.length ? `<div class="ate">${cats.map(([c, n]) => `<span>${T(c)} × ${n}</span>`).join('')}</div>` : ''}
+    ${exNew ? `<div class="exNew">${MINI.map}${T('<b>Explore the city</b> is unlocked! Open it from the home screen.')}</div>` : ''}
+    <button class="go out" id="cardBtn">${MINI.share}<span class="lbl">${T('Make a picture to share')}</span></button>
+    <button class="go" id="again">${T('Roll again')}</button><button class="go alt" id="home">${T('Home')}</button>`);
+  ballsWonWire();
   $('#again').onclick = startGame; $('#home').onclick = () => { endCineCleanup(); buildCity(); resetBalls(); title(); };
   lbResults();
-  G.share = {m, rank, line: dead ? `Bị ${G.dead.name} nuốt mất rồi!` : line, eaten: B.eaten, combo: B.maxCombo || 0, biggest: B.biggest ? B.biggest.label : '', dead, title: runT};
-  setTimeout(() => titleShow(runT, openBoxes, why, reel), CALM ? 0 : 900);   // after the rank letter has landed: the title popup, then the cat boxes open
+  G.share = {m, rank, line: dead ? T('Swallowed by {0}!', T(G.dead.name)) : line, eaten: B.eaten, combo: B.maxCombo || 0, biggest: B.biggest ? T(B.biggest.label) : '', dead, title: T(runT)};
+  setTimeout(() => titleShow(runT, null, why, reel), CALM ? 0 : 900);   // after the rank letter has landed: the title popup
   $('#cardBtn').onclick = shareOpen;
   // the size counts up from zero, then the rank letter slams down
   { const el = $('#resM'), t0 = performance.now(), D = CALM ? 1 : 750; const stepN = () => { const k = Math.min(1, (performance.now() - t0) / D), v = m * (1 - Math.pow(1 - k, 3)); if (!el.isConnected) return; el.textContent = fmtBig(Math.round(v * 10) / 10) + ' m'; if (k < 1) { requestAnimationFrame(stepN); if (Math.random() < .3) tone(600 + 900 * k, .03, 'square', .02, 1); } else { tone(880, .12, 'triangle', .1, 1.5); } }; requestAnimationFrame(stepN); }
@@ -2922,7 +2621,7 @@ function results() {
 /* ---------------- the share card: one picture of this run, for social media ----------------
    The whole city as the camera sees it right now (with the pink path you rolled), how big you got, your rank, and a QR code
    back to the game. Drawn on a 1080x1350 canvas (a 4:5 post); shared straight from the phone where it can, else saved. */
-const SHARE_URL = 'https://cache-lan.onrender.com/', SHARE_HOST = 'cache-lan.onrender.com';
+const SHARE_URL = 'https://ltd-2005.github.io/cache-lan-plus/', SHARE_TXT = SHARE_URL.slice(8, -1), HOME_HOST = 'cache-lan.onrender.com';   // HOME_HOST: the site with the leaderboard and the multiplayer server behind it
 const RANK_COL = {S: ['#b8431a', '#7e2c0f'], A: ['#5ea5bc', '#4d8395'], B: ['#bcb0b3', '#b09a83'], C: ['#bcb0b3', '#b09a83'], D: ['#735537', '#543e28']};
 function shotCity(w, h) {
   const ss = LITE ? 1 : 1.5, W = Math.round(w * ss), Hh = Math.round(h * ss), rt = new THREE.WebGLRenderTarget(W, Hh); rt.texture.encoding = THREE.sRGBEncoding;
@@ -2952,13 +2651,14 @@ const loadImg = src => new Promise(res => { const i = new Image(); i.onload = ()
 async function shareCard(S) {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]); } catch (e) {}
   const W = 1080, Hc = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc; const x = cv.getContext('2d');
-  const F = (w, s) => `${w} ${s}px "Space Mono", "IBM Plex Mono", ui-monospace, monospace`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', DEEP = '#7a2f10';
+  const F = (w, s) => `${w} ${s}px "Space Mono", "IBM Plex Mono", ui-monospace, monospace, "PingFang SC", "Hiragino Sans", "Noto Sans CJK SC", sans-serif`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', DEEP = '#7a2f10';
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const fit = (t, w, s, max) => { x.font = F(w, s); const k = max / x.measureText(t).width; if (k < 1) x.font = F(w, Math.floor(s * k)); };   // smaller letters when a language needs more room
   x.fillStyle = '#f5ecd6'; x.fillRect(0, 0, W, Hc);
   // header: the game's name
-  x.textBaseline = 'alphabetic'; x.font = F(900, 52); const wL = x.measureText('Lăn').width;
-  x.textAlign = 'left'; x.fillStyle = INK; x.fillText('Cache ', 60, 84); const wC = x.measureText('Cache ').width; x.fillStyle = PINK; x.fillText('Lăn', 60 + wC, 84);
-  x.fillStyle = MUTED; x.font = F(600, 24); x.fillText('Minigame, Đội Core Service', 60, 118); x.textAlign = 'right';
+  x.textBaseline = 'alphabetic'; x.font = F(900, 52); x.textAlign = 'left';
+  { let at = 60; for (const [, , a, b] of T('<span>Bowl</span> Over').matchAll(/(<span>(.*?)<\/span>)|([^<]+)/g)) { x.fillStyle = a ? PINK : INK; x.fillText(a || b, at, 84); at += x.measureText(a || b).width; } }
+  x.fillStyle = MUTED; x.font = F(600, 24); x.fillText(T('Swallow everything smaller than you'), 60, 118);
   // the city, with the path
   const sx = 40, sy = 140, sw = W - 80, sh = 620, shot = shotCity(sw, sh);
   x.save(); rr(sx, sy, sw, sh, 40); x.clip(); x.drawImage(shot, sx, sy, sw, sh);
@@ -2966,9 +2666,9 @@ async function shareCard(S) {
     x.fillStyle = 'rgba(59,35,22,.25)'; x.beginPath(); x.ellipse(px, py + 2, 16, 7, 0, 0, 7); x.fill();
     x.fillStyle = PINK; x.strokeStyle = '#f8f1e2'; x.lineWidth = 6; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - 8, py - 18, px - 26, py - 30, px - 26, py - 50); x.arc(px, py - 50, 26, Math.PI, 0); x.bezierCurveTo(px + 26, py - 30, px + 8, py - 18, px, py); x.closePath(); x.stroke(); x.fill();
     x.fillStyle = '#f8f1e2'; x.beginPath(); x.arc(px, py - 50, 10, 0, 7); x.fill();
-    x.font = F(800, 30); const t = 'Bạn', tw = x.measureText(t).width; rr(px - tw / 2 - 18, py - 132, tw + 36, 48, 24); x.fillStyle = '#f8f1e2'; x.fill(); x.fillStyle = INK; x.textAlign = 'center'; x.fillText(t, px, py - 97); x.textAlign = 'left'; }
+    x.font = F(800, 30); const t = T('You'), tw = x.measureText(t).width; rr(px - tw / 2 - 18, py - 132, tw + 36, 48, 24); x.fillStyle = '#f8f1e2'; x.fill(); x.fillStyle = INK; x.textAlign = 'center'; x.fillText(t, px, py - 97); x.textAlign = 'left'; }
   x.restore();
-  if (!S.dead) { x.font = F(700, 30); const t = 'Đường lăn của bạn', tw = x.measureText(t).width; rr(sx + 24, sy + sh - 78, tw + 82, 54, 27); x.fillStyle = 'rgba(255,250,240,.94)'; x.fill();
+  if (!S.dead) { x.font = F(700, 30); const t = T('The way you rolled'), tw = x.measureText(t).width; rr(sx + 24, sy + sh - 78, tw + 82, 54, 27); x.fillStyle = 'rgba(255,250,240,.94)'; x.fill();
     x.fillStyle = PINK; x.beginPath(); x.arc(sx + 56, sy + sh - 51, 11, 0, 7); x.fill(); x.fillStyle = INK; x.textAlign = 'left'; x.fillText(t, sx + 80, sy + sh - 40); }
   // rank tile and size
   const [c1, c2] = RANK_COL[S.rank] || RANK_COL.C, ty = 800;
@@ -2979,32 +2679,32 @@ async function shareCard(S) {
     rr(296, ty + 146, tw + 48, 60, 30); x.fillStyle = '#3b2316'; x.fill(); x.fillStyle = '#f8f1e2'; x.fillText(t, 320, ty + 188); }
   else { x.fillStyle = MUTED; x.font = F(600, 36); let line = S.line; while (x.measureText(line).width > W - 356 && line.length > 4) line = line.slice(0, -2) + '…'; x.fillText(line, 300, ty + 172); }
   // three little facts
-  const chips = [S.eaten && `${S.eaten} món đã nuốt`, S.combo > 1 && `Combo x${S.combo}`, S.biggest && `To nhất: ${S.biggest}`].filter(Boolean); x.font = F(700, 31); let cx = 60; const cy = 1040;
+  const chips = [S.eaten && T('{0} things swallowed', S.eaten), S.combo > 1 && T('Combo x{0}', S.combo), S.biggest && T('Biggest: {0}', S.biggest)].filter(Boolean); x.font = F(700, 31); let cx = 60; const cy = 1040;
   for (const t of chips) { const w = x.measureText(t).width + 48; if (cx + w > W - 60) break; rr(cx, cy, w, 62, 31); x.fillStyle = '#f0e5db'; x.fill(); x.fillStyle = INK; x.fillText(t, cx + 24, cy + 42); cx += w + 14; }
   // footer: an invitation and the QR code back to the game
   x.fillStyle = '#e2cebd'; x.fillRect(60, 1134, W - 120, 3);
-  x.fillStyle = INK; x.font = F(800, 44); x.fillText('Bạn lăn được bao xa?', 60, 1196);
-  x.fillStyle = MUTED; x.font = F(600, 29); x.fillText('Quét mã để chơi, ' + SHARE_HOST, 60, 1238);
+  x.fillStyle = INK; x.font = F(800, 44); fit(T('How big can you get?'), 800, 44, W - 330); x.fillText(T('How big can you get?'), 60, 1196);
+  x.fillStyle = MUTED; { const t = `${T('Scan to play')}: ${SHARE_TXT}`; fit(t, 600, 29, W - 330); x.fillText(t, 60, 1238); }
   if (typeof qrcode === 'function') { const q = qrcode(0, 'M'); q.addData(SHARE_URL); q.make(); const n = q.getModuleCount(), cell = Math.floor(118 / n), qs = cell * n, qx = W - 60 - qs - 10, qy = 1160;
     rr(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fillStyle = '#f8f1e2'; x.fill(); x.fillStyle = INK;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * cell, qy + r * cell, cell, cell); }
   return cv;
 }
 async function shareOpen() {
-  const btn = $('#cardBtn'); if (!G.share || (btn && btn.disabled)) return; const lbl = btn && btn.querySelector('.lbl'); if (btn) { btn.disabled = true; lbl.textContent = 'Đang tạo ảnh…'; }
+  const btn = $('#cardBtn'); if (!G.share || (btn && btn.disabled)) return; const lbl = btn && btn.querySelector('.lbl'); if (btn) { btn.disabled = true; lbl.textContent = T('Making the picture…'); }
   let cv; try { cv = await shareCard(G.share); } catch (e) { console.error(e); }
-  if (btn) { btn.disabled = false; lbl.textContent = 'Tạo ảnh chia sẻ'; } if (!cv) return;
+  if (btn) { btn.disabled = false; lbl.textContent = T('Make a picture to share'); } if (!cv) return;
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (!blob) return;
-  const url = URL.createObjectURL(blob), file = new File([blob], 'cache-lan.png', {type: 'image/png'});
+  const url = URL.createObjectURL(blob), file = new File([blob], 'bowl-over.png', {type: 'image/png'});
   const canShare = !!(navigator.canShare && navigator.canShare({files: [file]})), el = document.createElement('div'); el.className = 'cardSheet';
-  el.innerHTML = `<div class="cardBox"><img alt="Ảnh kết quả Cache Lăn"><div class="cardBtns">${canShare ? `<button class="go" id="shGo">${MINI.share}Chia sẻ</button>` : ''}<a class="go ${canShare ? 'out' : ''}" id="shDl" download="cache-lan.png">${MINI.dl}Tải ảnh</a></div>
-    <p>${!DESK ? 'Hoặc nhấn giữ ảnh để lưu' : 'Ảnh 1080 × 1350, hợp để đăng lên mạng xã hội'}</p><button class="linkbtn" id="shX">Đóng</button></div>`;
+  el.innerHTML = `<div class="cardBox"><img alt="${T('Your result')}"><div class="cardBtns">${canShare ? `<button class="go" id="shGo">${MINI.share}${T('Share')}</button>` : ''}<a class="go ${canShare ? 'out' : ''}" id="shDl" download="bowl-over.png">${MINI.dl}${T('Save picture')}</a></div>
+    <p>${!DESK ? T('Or press and hold the picture to save it') : T('1080 × 1350, a good size for social media')}</p><button class="linkbtn" id="shX">${T('Close')}</button></div>`;
   el.querySelector('img').src = url; el.querySelector('#shDl').href = url;
   const close = () => { el.remove(); URL.revokeObjectURL(url); };
   el.querySelector('#shX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
-  if (DLCAP) el.querySelector('#shDl').onclick = e => { e.preventDefault(); DLCAP.save({filename: 'cache-lan.png', data: blob}).catch(err => {
-    if (err && err.code !== 'declined' && err.code !== 'rate_limited') { const p = el.querySelector('p'); if (p) p.textContent = 'Không tải được ở đây, hãy nhấn giữ ảnh để lưu'; } }); };
-  if (canShare) el.querySelector('#shGo').onclick = () => navigator.share({files: [file], title: 'Cache Lăn', text: `Mình lăn được ${fmtBig(G.share.m)} m, hạng ${G.share.rank}! Bạn lăn được bao xa? ${SHARE_URL}`}).catch(() => {});
+  if (DLCAP) el.querySelector('#shDl').onclick = e => { e.preventDefault(); DLCAP.save({filename: 'bowl-over.png', data: blob}).catch(err => {
+    if (err && err.code !== 'declined' && err.code !== 'rate_limited') { const p = el.querySelector('p'); if (p) p.textContent = T('Saving does not work here. Press and hold the picture instead'); } }); };
+  if (canShare) el.querySelector('#shGo').onclick = () => navigator.share({files: [file], title: T('Bowl Over'), text: `${T('I rolled up to {0}, rank {1}! How big can you get?', fmtBig(G.share.m) + ' m', G.share.rank)} ${SHARE_URL}`}).catch(() => {});
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); tone(1175, .06, 'triangle', .05);
 }
 
@@ -3037,7 +2737,7 @@ function loop(now) {
   const real = (now - last) / 1000, dt = Math.min(.05, real); last = now;
   if (G.mode === 'explore') exUpdate(dt);
   else if (MP.on) { const t = Math.min(.25, real), n = Math.ceil(t / .05); for (let k = 0; k < n; k++) mpUpdate(t / n); updateCamera(dt); }   // a slow phone must not fall behind the shared clock
-  else if (G.mode !== 'pause') {
+  else if (G.mode !== 'pause' && G.mode !== 'boost') {
     const k = G.mode === 'end' ? Math.max(.15, 1 - (G.clock - G.ended) * 1.2) : 1;
     const slow = G.slow > 0 && !CALM ? .3 : 1; G.slow = Math.max(0, G.slow - dt);
     update(dt * k * slow); updateCamera(dt);

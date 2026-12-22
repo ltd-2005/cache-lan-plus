@@ -1,6 +1,6 @@
 'use strict';
 /* Nicknames: up to 16 characters, no control or markup characters, and nothing rude (accents, spacing and look-alike
-   digits do not get round the filter). A refused name becomes "Cache <number>". */
+   digits do not get round the filter). A refused name becomes "Ball <number>". */
 const BAD = ['dit', 'djt', 'dmm', 'dcm', 'vcl', 'vkl', 'lon', 'cac', 'buoi', 'deo', 'cave', 'fuck', 'shit', 'bitch', 'dick', 'cunt', 'nigger', 'nigga', 'porn', 'sex', 'rape'];
 // words that are harmless with other accents (lớn, các, bưởi, đeo...): only refused with these exact accents
 const EXACT = {lon: ['lồn', 'lozn'], cac: ['cặc', 'cak'], buoi: ['buồi'], deo: ['đéo'], dit: ['địt']};
@@ -11,6 +11,6 @@ function rude(name) {
 }
 function cleanName(v) {
   const s = [...String(v ?? '').normalize('NFC').replace(/[\p{C}<>&"'`\\]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('').trim();
-  return s && !rude(s) ? s : 'Cache ' + (100 + Math.floor(Math.random() * 900));
+  return s && !rude(s) ? s : 'Ball ' + (100 + Math.floor(Math.random() * 900));
 }
 module.exports = {cleanName, rude};

@@ -1,4 +1,4 @@
-# Phone screenshots: title, play, rivals, frenzy, bonus question, results.
+# Phone screenshots: title, play, rivals, frenzy, boosts, balls, results.
 # python3 tools/shot_gameplay.py docs/media
 from playwright.sync_api import sync_playwright
 import pathlib
@@ -19,8 +19,9 @@ with sync_playwright() as p:
     pg.evaluate("__ev('const t = rivals.find(r => r.k === 2); if (t) { t.x = B.x + B.r * 3.2; t.z = B.z - B.r * 2.5; t.rT = t.r = B.r * 1.3; } const g = rivals.find(r => r.k === 0); if (g) { g.x = B.x - B.r * 3; g.z = B.z - B.r * 1.5; g.rT = g.r = B.r * .55; } B.combo = 17; B.comboT = 1; showCombo()')")
     pg.wait_for_timeout(400); pg.evaluate("__ev('document.querySelector(\"#toastBox\").innerHTML = \"\"')"); pg.screenshot(path=f'{OUT}/screen-rivals.png')
     pg.evaluate("__ev('startFever(); B.dashCd = 1.2')"); pg.wait_for_timeout(1000); pg.screenshot(path=f'{OUT}/screen-fever.png')
-    pg.evaluate("__ev('endFever(); B.rT = 26.4 / M_PER_R; B.r = B.rT; G.t = .05')"); pg.wait_for_timeout(2700)
-    pg.screenshot(path=f'{OUT}/screen-quiz.png')
-    pg.click('.quiz button[data-n="0"]'); pg.wait_for_timeout(600); pg.click('#qNext'); pg.wait_for_timeout(700); pg.mouse.click(200, 150); pg.wait_for_selector('.rank .L', timeout=15000); pg.wait_for_timeout(1600)
+    pg.evaluate("__ev('endFever(); G.boosts = {magnet: 1}; window.__boost = true; boostDeal([\\'speed\\', \\'magnet\\', \\'charge\\'], T(\\'You passed {0}\\', \\'8 m\\'))')"); pg.wait_for_timeout(700)
+    pg.screenshot(path=f'{OUT}/screen-boost.png'); pg.click('.bcard'); pg.wait_for_timeout(300)
+    pg.evaluate("__ev('B.rT = 26.4 / M_PER_R; B.r = B.rT; G.boostI = 99; G.t = .05')"); pg.wait_for_function('!!G.cine', timeout=20000); pg.wait_for_timeout(700); pg.mouse.click(200, 150); pg.wait_for_selector('.rank .L', timeout=15000); pg.wait_for_timeout(1600)
     pg.screenshot(path=f'{OUT}/screen-results.png')
+    pg.evaluate("__ev('store.set(\\'best\\', 26.4); title(); ballsPage()')"); pg.wait_for_timeout(700); pg.screenshot(path=f'{OUT}/screen-balls.png')
     print(errs); b.close()
