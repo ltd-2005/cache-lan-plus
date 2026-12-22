@@ -23,6 +23,7 @@ Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại
 - [Danh mục model](#danh-mục-model)
 - [Kỹ thuật](#kỹ-thuật)
 - [Chạy, build và kiểm thử](#chạy-build-và-kiểm-thử)
+- [App Android (APK)](#app-android-apk)
 - [Giả lập kết quả người chơi](#giả-lập-kết-quả-người-chơi)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Ghi công và giấy phép](#ghi-công-và-giấy-phép)
@@ -282,6 +283,19 @@ python3 tools/shot_map.py docs/media                               # toàn bộ 
 python3 tools/shot_models.py tools/model_sheets.json docs/media    # danh mục model
 LEXEND=Lexend.ttf python3 tools/shot_og.py assets/og.png          # ảnh xem trước link
 ```
+
+## App Android (APK)
+
+Cả trò chơi nằm gọn trong một file APK: mã game, three.js và font. App không xin quyền mạng nên chơi được hoàn toàn offline, từ Android 8 trở lên. Phần cần server (chơi cùng bạn bè, bảng xếp hạng) không có trong app.
+
+```bash
+npm ci                              # three.js và font, đúng phiên bản đã khoá
+python3 tools/build_android.py      # -> build/cache-lan.apk (cần JDK 17+ và Android SDK)
+python3 tests/android.py            # ruột của app chạy khi mọi kết nối mạng bị chặn
+bash tests/android_device.sh        # cài và mở trên điện thoại hoặc máy ảo đang nối adb
+```
+
+Script luôn ghép lại từ `src/`, nên sửa game xong chỉ cần chạy lại là có APK mới. Muốn cài đè lên bản cũ mà giữ kỷ lục thì phải ký cùng một khoá: đặt `ANDROID_KEYSTORE` và `ANDROID_KEYSTORE_PASSWORD` trước khi build. Không đặt thì APK được ký bằng khoá debug của máy. GitHub Actions (**Android app**) tự build và mở thử trên máy ảo ở mỗi lần push.
 
 ## Giả lập kết quả người chơi
 

@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+// Set by tools/build_android.py when a signing key is given; without one the APK is signed with the debug key.
+def keystore = System.getenv('ANDROID_KEYSTORE')
+
+android {
+    namespace 'io.github.ltd2005.cachelan'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.ltd2005.cachelan'
+        minSdk 26
+        targetSdk 35
+        // Minutes since 1970: every build is newer than the last one, so it always installs over it.
+        versionCode((System.currentTimeMillis() / 60000L) as int)
+        versionName new Date().format('yyyy.MM.dd')
+    }
+    signingConfigs {
+        if (keystore) release {
+            storeFile file(keystore)
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'cachelan'
+            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
