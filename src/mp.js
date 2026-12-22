@@ -77,12 +77,12 @@ function mpHear(m) {
   if (!MP.on) return;
   if (t === 'count') { if (missDeal.close) missDeal.close(); mpCount(); }
   else if (t === 'go') { $('#count').hidden = true; if (missDeal.close) missDeal.close(); G.mode = 'play'; if (DESK || !store.get('seen', false)) $('#hint').hidden = false; callout('Lăn!', 'gold', true); tone(880, .12, 'triangle', .12, 1.05); if (MP.cup) toast(MP.cup.final ? 'CHUNG KẾT' : `VÒNG ${MP.cup.round}`, MP.cup.final ? 'Ai lớn nhất là quán quân!' : 'Hai người đứng đầu đi tiếp', 'lvl'); }
-  else if (t === 'fix') { B.x = m.x; B.z = m.z; B.vx = B.vz = 0; seek.on = false; }
+  else if (t === 'fix') { B.x = m.x; B.z = m.z; B.vx = B.vz = 0; }
   else if (t === 'bump' || t === 'bite') mpHit(m);
   else if (t === 'gulp') mpGulp(m);
   else if (t === 'spawn') {
     const e = rv(m.s); e.q = []; e.x = m.x; e.z = m.z; e.vx = e.vz = 0; e.r = .05; e.rT = m.r; e.gone = false; e.ballG.visible = true; e.blob.visible = LITE;
-    if (e === B) { MP.dead = 0; MP.life = m.life; MP.ops = []; B.srv = m.r; seek.on = false; mpNote(''); tone(660, .1, 'triangle', .1, 1.5); callout('Lăn tiếp!', 'gold', true); G.tapNudge = 0; seek.ended = G.clock; }
+    if (e === B) { MP.dead = 0; MP.life = m.life; MP.ops = []; B.srv = m.r; mpNote(''); tone(660, .1, 'triangle', .1, 1.5); callout('Lăn tiếp!', 'gold', true); }
   }
   else if (t === 'time') mpTime();
   else if (t === 'end') mpResults(m.rows);
@@ -144,14 +144,14 @@ function mpBuild(buf, d) {
     e.tag = document.createElement('div'); e.tag.className = 'rtag'; e.tag.style.setProperty('--c', e.color); $('#tags').appendChild(e.tag); rivals.push(e); return e;
   });
   Object.assign(B, {isPlayer: true, lastDrop: 0, bumpTip: true, bigTip: true, combo: 0, comboT: 0, fever: 0, dashCd: 0, srv: B.r}); MP.ops = []; MP.seq = 0; MP.top = 0; MP.life = MP.first[MP.you].life; MP.dead = 0; MP.off = null; MP.clock = 0; MP.sendT = 0;
-  DUR = MP.dur; Object.assign(G, {t: DUR, lastSec: DUR + 1, mode: 'count', ended: 0, dead: null, tut: false, rivalsEaten: 0, quizM: 0, missM: 0, path: [], pathT: 0, slow: 0, seek: null, tapNudge: 0, fevers: 0, bites: 0, rage: 0, counters: 0, rageAt: 0, phewAt: -9, camD: camDist(), moved: 0, respawn: [], shake: 0, punch: 0});
-  seek.on = false; seek.ended = 0; wallTip = false; collNew = 0; hudKey = ''; callEl.hidden = true; comboEl.hidden = true; endFever(); input.keys.clear(); $('#tags').hidden = false; $('#hud').classList.remove('off'); rageUI(); { const mb = $('#missBar'); if (mb) mb.hidden = true; }
+  DUR = MP.dur; Object.assign(G, {t: DUR, lastSec: DUR + 1, mode: 'count', ended: 0, dead: null, tut: false, rivalsEaten: 0, quizM: 0, missM: 0, path: [], pathT: 0, slow: 0, seek: null, fevers: 0, bites: 0, rage: 0, counters: 0, rageAt: 0, phewAt: -9, camD: camDist(), moved: 0, respawn: [], shake: 0, punch: 0});
+  wallTip = false; collNew = 0; hudKey = ''; callEl.hidden = true; comboEl.hidden = true; endFever(); input.keys.clear(); $('#tags').hidden = false; $('#hud').classList.remove('off'); rageUI(); { const mb = $('#missBar'); if (mb) mb.hidden = true; }
   updateCamera(0, true); hud(); missPick(); missDeal.close = null;
   missDeal(() => { missDeal.close = null; if (G.mode === 'count' && MP.on) { mpTell({t: 'ready'}); if ($('#count').hidden) mpNote('Chờ mọi người chọn nhiệm vụ…'); } });
 }
 function mpRejoin(m) {   // back after a dropped connection: the server's picture of things wins
   MP.stage = 'game'; mpNote(''); MP.ops = []; MP.off = null;
-  m.balls.forEach((f, k) => { const e = MP.balls[k]; e.q = []; e.gone = f.dead > 0; e.ballG.visible = !e.gone; if (e === B) { Object.assign(B, {x: f.x, z: f.z, vx: 0, vz: 0, srv: f.r, rT: f.r}); MP.life = f.life; MP.dead = f.dead; seek.on = false; } });
+  m.balls.forEach((f, k) => { const e = MP.balls[k]; e.q = []; e.gone = f.dead > 0; e.ballG.visible = !e.gone; if (e === B) { Object.assign(B, {x: f.x, z: f.z, vx: 0, vz: 0, srv: f.r, rT: f.r}); MP.life = f.life; MP.dead = f.dead; } });
   if (m.state === 'deal') return;   // (still picking a mission)
   if (missDeal.close) missDeal.close(); $('#count').hidden = true;
   G.mode = m.state === 'play' ? 'play' : m.state === 'end' ? 'end' : 'count';
@@ -162,7 +162,7 @@ function mpCount() {
 }
 function mpTime() {
   if (G.mode === 'end') return; const last = MP.dead; G.mode = 'end'; G.ended = G.clock; if (B.ballG.visible && !last) mpSend(); document.body.classList.remove('danger'); G.dangerOn = false; mpNote('');
-  sfx.end(); buzz([30, 60, 30]); comboEl.hidden = true; endFever(); joyOff(); $('#dashBtn').hidden = true; $('#hint').hidden = true; closePanel(); seek.on = false; store.set('seen', true);
+  sfx.end(); buzz([30, 60, 30]); comboEl.hidden = true; endFever(); joyOff(); $('#dashBtn').hidden = true; $('#hint').hidden = true; closePanel(); store.set('seen', true);
   missScore(); mpTell({t: 'bonus', m: G.missM}); toast('HẾT GIỜ', 'Đang cộng điểm…', 'lvl');
 }
 function mpUpdate(dt) {
@@ -205,7 +205,7 @@ function mpGulp(m) {
   const by = MP.balls[m.by], s = MP.balls[m.s]; if (!by || !s) return; s.gone = true; s.q = []; s.ballG.visible = false; s.blob.visible = false; if (s.tag) s.tag.hidden = true;
   const load = s.items.filter(i => i.s > m.r * .5); load.forEach(i => s.rollG.remove(i.m)); s.items = s.items.filter(i => !load.includes(i));   // a smaller ball carries less
   if (s === B) {
-    MP.dead = 3; MP.ops = []; B.rT = m.r; B.vx = B.vz = 0; B.combo = 0; B.comboT = 0; comboEl.hidden = true; endFever(); seek.on = false; sfx.gulp(); fxSwallow(by); buzz([80, 40, 160]); G.punch = .5; G.shake = .5; callout('BỊ NUỐT!', '', true); shoutAt(by.x, by.r * 2.2, by.z, pick(['Ngon quá!', 'Măm măm!', 'Cảm ơn nha!']));
+    MP.dead = 3; MP.ops = []; B.rT = m.r; B.vx = B.vz = 0; B.combo = 0; B.comboT = 0; comboEl.hidden = true; endFever(); sfx.gulp(); fxSwallow(by); buzz([80, 40, 160]); G.punch = .5; G.shake = .5; callout('BỊ NUỐT!', '', true); shoutAt(by.x, by.r * 2.2, by.z, pick(['Ngon quá!', 'Măm măm!', 'Cảm ơn nha!']));
   } else if (by === B) { G.rivalsEaten++; knockout(s); G.slow = 0; }
   else callout(`${by.name} nuốt ${s.name}!`, 'small', true);
 }
@@ -253,10 +253,8 @@ function mpLobby() {
 function mpMenuInGame() {   // the match goes on behind it
   if (document.hidden || G.mode !== 'play') return; if (!veil.hidden) { closePanel(); return; }
   panel(`<p class="ctx">Ván vẫn đang chạy</p><h2>Tuỳ chọn</h2><label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
-    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Kéo để lái</button></div></div>`}
     <button class="go" id="resume" type="button">Chơi tiếp</button><button class="linkbtn" id="mpOut" type="button">${MP.cup ? 'Bỏ cuộc, rời giải' : 'Rời ván'}</button>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); }; $('#resume').onclick = closePanel; $('#mpOut').onclick = () => { mpQuit(); title(); };
-  if (!DESK) { const setC = c => { CTL = c; store.set('ctl', c); $('#ctlP').classList.toggle('on', c === 'tap'); $('#ctlS').classList.toggle('on', c === 'stick'); seek.on = false; setHint(); }; $('#ctlP').onclick = () => setC('tap'); $('#ctlS').onclick = () => setC('stick'); }
 }
 const mpRank = rows => `<div class="mpRank">${rows.map((r, i) => `<div class="${r.slot === MP.you ? 'me' : ''}" style="--i:${i}"><em>${i + 1}</em><i style="background:${MP_COL[r.slot][0]}"></i><span>${mpEsc(r.name)}<small>${[`${r.eaten} món`, r.swallows && `nuốt ${r.swallows} Cache`, r.deaths && `bị nuốt ${r.deaths} lần`, r.bonus && `nhiệm vụ ${r.bonus > 0 ? '+' : '−'}${fmtBig(Math.abs(r.bonus))} m`].filter(Boolean).join(', ')}</small></span><b>${fmtBig(r.m)} m</b></div>`).join('')}</div>`;
 

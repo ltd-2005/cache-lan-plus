@@ -50,7 +50,7 @@ try:
         # swallowed (the rules themselves are tested in tests/room.js): hidden, a countdown, then back and smaller
         ev(C, 'mpHear({t: "gulp", by: 0, s: 1, r: .32})'); C.wait_for_timeout(500); shot(C, '9-swallowed'); g = ev(C, '[B.ballG.visible, document.querySelector("#mpNote").textContent]')
         ev(C, 'mpHear({t: "spawn", s: 1, x: 3, z: 3, r: .32, life: MP.life})'); C.wait_for_timeout(400); check('swallowed, then back', g[0] is False and g[1].startswith('Hồi sinh') and ev(C, 'B.ballG.visible && !MP.dead'), g)
-        for pg in (A, C): ev(pg, 'readInput = () => [0, 0]; seek.on = false; B.vx = B.vz = 0')
+        for pg in (A, C): ev(pg, 'readInput = () => [0, 0]; B.vx = B.vz = 0')
         A.wait_for_function("__ev('G.mode') === 'end'", timeout=60000); [pg.wait_for_selector('.mpRank', timeout=8000) for pg in (A, C)]; A.wait_for_timeout(900); shot(A, '7-results'); shot(C, '8-results')
         rows = [pg.eval_on_selector_all('.mpRank b', 'e => e.map(x => x.textContent)') for pg in (A, C)]; check('same standings on both phones', rows[0] == rows[1] and len(rows[0]) == 4, rows[0])
         check('names shown as text', C.query_selector('.mpRank span b') is None)
@@ -59,7 +59,7 @@ try:
         check('single player works afterwards', ev(C, '[MP.on, DUR, rivals.length, Math.round(G.t / 10)]') == [False, 60, 4, 6], ev(C, '[MP.on, DUR, rivals.length, G.t]'))
         # what the name tags and the calls say about who can bite whom (the server is cut off, the balls are put in place)
         D, ed = phone(360, 740); D.click('#toMp'); D.fill('#mpName', 'Dũng'); D.click('#mpNew'); D.wait_for_selector('#mpGo', timeout=8000); D.click('#mpGo'); D.wait_for_function("__ev('MP.on && G.mode') === 'play'", timeout=45000)
-        ev(D, "MP.ws.onmessage = null; readInput = () => [0, 0]; seek.on = false; B.vx = B.vz = 0; B.rT = B.r = 1; MP.foe = (a, sh) => { rivals.forEach((e, i) => { e.gone = false; e.safe = false; e.shield = !!sh; e.rT = e.r = a[i]; e.q = [[MP.clock, B.x + [-3.4, 3.4, 0][i], B.z + [-2, -2, 4][i]]]; }); }")
+        ev(D, "MP.ws.onmessage = null; readInput = () => [0, 0]; B.vx = B.vz = 0; B.rT = B.r = 1; MP.foe = (a, sh) => { rivals.forEach((e, i) => { e.gone = false; e.safe = false; e.shield = !!sh; e.rT = e.r = a[i]; e.q = [[MP.clock, B.x + [-3.4, 3.4, 0][i], B.z + [-2, -2, 4][i]]]; }); }")
         tags = lambda: ev(D, "rivals.map(e => ['prey', 'bite', 'duel', 'danger', 'deadly'].filter(c => e.tag.classList.contains(c)).join('+'))")
         ev(D, 'MP.foe([.75, 1.1, 1.4])'); D.wait_for_timeout(500); t1 = tags(); shot(D, 't1-tags'); ev(D, 'MP.foe([.5, .5, 2])'); D.wait_for_timeout(400); t2 = tags(); ev(D, 'MP.foe([.5, .5, 2], 1); B.shield = true'); D.wait_for_timeout(400); t3 = tags()
         check('name tags: bite, dash to bite, beware, eat, run; nobody is eaten behind a shield', (t1, t2, t3) == (['bite', 'duel', 'danger'], ['prey', 'prey', 'deadly'], ['bite', 'bite', 'danger']), [t1, t2, t3])

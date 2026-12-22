@@ -7,7 +7,7 @@ Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại
 ![Cache Lăn trên điện thoại: màn chính, đối thủ, chế độ cuồng, câu hỏi thưởng, kết quả](docs/media/hero.jpg)
 
 - Một file HTML duy nhất, dùng three.js r128. Chơi một mình không cần server; chơi cùng bạn bè cần server nhỏ trong `server/`.
-- Làm cho điện thoại trước: chạm để đi, có chế độ đồ hoạ nhẹ cho máy yếu. Trên máy tính chơi bằng bàn phím.
+- Làm cho điện thoại trước: chạm và kéo để lái, có chế độ đồ hoạ nhẹ cho máy yếu. Trên máy tính chơi bằng bàn phím.
 - Thành phố được dựng ngẫu nhiên mỗi lần chơi, có xe cộ và người đi lại.
 
 ## Mục lục
@@ -32,14 +32,14 @@ Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại
 
 | | Điện thoại | Máy tính |
 |---|---|---|
-| Di chuyển | Kéo **cần gạt** ở góc dưới bên trái, hoặc chạm vào chỗ hay món muốn tới, bóng tự lăn và ăn tiếp vài món gần đó. Trong cài đặt có thể đổi chạm sang **Kéo để lái** (kéo ở bất kỳ đâu trên màn hình) | `WASD`, phím mũi tên, hoặc kéo cần gạt bằng chuột |
+| Di chuyển | Chạm vào bất kỳ đâu, **cần gạt** hiện ra ngay chỗ đó, kéo để lái; nhấc tay thì cần gạt biến mất | `WASD`, phím mũi tên, hoặc nhấn giữ chuột rồi kéo |
 | Lướt (⚡) | Chạm 2 lần hoặc bấm nút ⚡ | `Space` |
 | Tạm dừng | Nút ⏸ | `P` hoặc `Esc` |
 | Bắt đầu / chơi lại | Nút trên màn hình | `Enter` |
 
 - **Nuốt đồ nhỏ hơn mình.** Món có bán kính không quá 0,8 lần của bạn thì nuốt được. Mỗi món nuốt vào dính lên quả bóng, và bạn lớn theo diện tích của món (`r² += k, s²`).
 - **Đâm vào thứ quá to** thì bị nảy ra. Từ 10 m trở lên, đâm mạnh sẽ làm rơi đồ và nhỏ đi một chút. Đang lướt thì không bị rơi đồ.
-- **Màn chính** vừa một màn hình, không phải kéo, kể cả máy 320×568: Bắt đầu lăn, Cache Invalidation, Chơi cùng bạn bè, rồi một hàng ô nhỏ Xếp hạng, Khám phá, Cách chơi, Cài đặt. Cách chơi và Cài đặt (âm thanh, đồ hoạ nhẹ, kiểu điều khiển) có trang riêng.
+- **Màn chính** vừa một màn hình, không phải kéo, kể cả máy 320×568: Bắt đầu lăn, Cache Invalidation, Chơi cùng bạn bè, rồi một hàng ô nhỏ Xếp hạng, Khám phá, Cách chơi, Cài đặt. Cách chơi và Cài đặt (âm thanh, đồ hoạ nhẹ) có trang riêng.
 - **Điện thoại cầm dọc** dùng HUD gọn (các luật `.ph` trong `src/head.html`, biến `PH` trong `src/game.js`): máy quay lùi xa hơn khi bóng lớn, đối thủ ngoài màn hình thành dấu ở mép kèm mũi tên (bát giác đầu lâu: CHẠY, tam giác: NÉ, tròn xanh lá: ĂN, tròn xanh dương: CẮN/LƯỚT, không có dấu: ngang cỡ), mỗi lúc chỉ hiện một thông báo. Máy tính và điện thoại cầm ngang giữ HUD đầy đủ. Ở mọi máy, dưới chân đối thủ có vòng màu theo mức nguy hiểm.
 - **Combo:** nuốt liên tục để giữ combo. Đủ 25 món thì vào **Chế độ cuồng** trong 6 giây: lăn nhanh hơn, hút mọi thứ nhỏ xung quanh. Sau đó cứ mỗi 50 món lại vào một lần.
 - **Lên cỡ:** thanh trên cùng cho biết cỡ tiếp theo và những món sẽ nuốt được khi đạt cỡ đó.
@@ -219,7 +219,7 @@ Tất cả model được dựng bằng code từ các khối cơ bản (hộp b
   - Khoá 30 khung hình/giây.
   - Tự hạ độ phân giải nếu máy vẫn không theo kịp.
 - **Va chạm:** bộ xếp chỗ đảm bảo không có vật nào chồng lên nhau hay nằm trên mặt đường. Lưới băm không gian dùng để tìm vật ở gần.
-- **Điều khiển "Chạm để đi":** bóng tự lăn tới chỗ được chạm, rồi tự ăn tiếp 2 món gần nhất (30 món khi ở Chế độ cuồng). Ở Chế độ cuồng, trên điện thoại, nút lướt thỉnh thoảng tự bấm.
+- **Cần gạt:** đẩy khoảng 14 px là đã chạy hết tốc độ; hướng đi được bẻ nhẹ về phía món ngon nhất ngay trước mặt.
 
 Các thông số cân bằng chính nằm ở đầu `src/sim.js` (`GROW` tốc độ lớn, `EAT` ngưỡng nuốt, `BITE_Q`, `SWALLOW_Q`, `GRACE`) và `src/game.js` (`DUR` thời gian, `RANK` mốc hạng, `RIVAL_BAND`, `LA_MAX`, `TIM_EARLY`).
 
@@ -299,7 +299,7 @@ Script luôn ghép lại từ `src/`, nên sửa game xong chỉ cần chạy l�
 
 ## Giả lập kết quả người chơi
 
-`sim/player.js` mô phỏng người chơi điện thoại thật (chạm để đi) ở 3 mức: người mới, trung bình, quen game. Các mức khác nhau ở nhịp chạm, độ lệch tay, lúc lơ đãng, việc né đối thủ và dùng lướt.
+`sim/player.js` mô phỏng người chơi điện thoại thật (lái bằng cần gạt) ở 3 mức: người mới, trung bình, quen game. Các mức khác nhau ở nhịp đổi hướng, độ lệch tay, lúc lơ đãng, việc né đối thủ và dùng lướt.
 
 ```bash
 python3 sim/run.py novice,average,skilled 70 4 sim/runs.json   # 210 ván

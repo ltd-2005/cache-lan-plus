@@ -15,7 +15,7 @@ with sync_playwright() as p:
     pg.evaluate('f => { window.__font = f; }', FONT)
     pg.evaluate("""() => __ev(`(() => {
       endFever(); document.body.classList.remove('fever', 'danger'); G.mode = 'pause'; readInput = () => [0, 0];
-      document.querySelectorAll('#hud,.hud,#tags,#dashBtn,#hint,#toastBox,#callout,#combo,.combo,#veil,#fx,#tapDot,#newBadge,.cm,#seek,.seek,.ptr,#feverBox').forEach(e => e && (e.style.display = 'none'));
+      document.querySelectorAll('#hud,.hud,#tags,#dashBtn,#hint,#toastBox,#callout,#combo,.combo,#veil,#fx,#newBadge,.cm,#seek,.seek,.ptr,#feverBox').forEach(e => e && (e.style.display = 'none'));
       updateCamera(0, true); camera.setViewOffset(innerWidth, innerHeight, -innerWidth * .2, innerHeight * .04, innerWidth, innerHeight); renderer.render(scene, camera); renderer.render = () => {};
       const st = document.createElement('style'); st.textContent = "@font-face{font-family:LexendL;src:url(${window.__font})}";
       document.head.appendChild(st);
