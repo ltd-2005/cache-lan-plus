@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page's own icon (src/head.html) in the retro colours, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="22" android:translateY="21">
+        <group android:rotation="-18" android:pivotX="10" android:pivotY="44">
+            <path android:fillColor="#2a8f8a" android:pathData="M6,40h9v9h-9z" />
+        </group>
+        <group android:rotation="24" android:pivotX="52" android:pivotY="13">
+            <path android:fillColor="#5e7020" android:pathData="M47,10h10v7h-10z" />
+        </group>
+        <path android:fillColor="#b8431a" android:pathData="M12,33a20,20 0,1 1,40 0a20,20 0,1 1,-40 0z" />
+        <path android:fillColor="#f8f1e2" android:pathData="M35,18L25,35h7l-3,12 11,-18h-7z" />
+    </group>
+</vector>
