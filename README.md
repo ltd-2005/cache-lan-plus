@@ -2,7 +2,7 @@
 
 **Chơi ngay: https://ltd-2005.github.io/cache-lan-plus/**
 
-Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại TechDay Open Office. Bạn là một cục **Cache** bé xíu, có **60 giây** để lăn quanh thành phố và nuốt mọi thứ nhỏ hơn mình để lớn dần: ly trà sữa, xe máy, ô tô, rồi cả toà nhà MoMo. Lối chơi lấy cảm hứng từ thể loại Katamari.
+Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại sự kiện nội bộ. Bạn là một cục **Cache** bé xíu, có **60 giây** để lăn quanh thành phố và nuốt mọi thứ nhỏ hơn mình để lớn dần: ly trà sữa, xe máy, ô tô, rồi cả toà nhà Trung Tâm. Lối chơi lấy cảm hứng từ thể loại Katamari.
 
 ![Cache Lăn trên điện thoại: màn chính, đối thủ, chế độ cuồng, câu hỏi thưởng, kết quả](docs/media/hero.jpg)
 
@@ -54,7 +54,7 @@ Chơi hết một ván 60 giây (không bị nuốt) là mở khoá vĩnh viễn
 - Không có quả bóng, đồng hồ hay điểm. Các Cache đối thủ được ẩn; xe, người và thú vẫn đi lại như thường.
 - **Điện thoại:** kéo 1 ngón để di chuyển, chụm/mở 2 ngón để phóng to, xoay 2 ngón để xoay, chạm 2 lần để bay tới chỗ đó. **Máy tính:** kéo chuột hoặc `WASD`/mũi tên, lăn chuột để phóng to, chuột phải hoặc `Q`/`E` để xoay, nháy đúp để bay tới, `Esc` để thoát.
 - Camera nghiêng thấp khi ở gần (thấy cả người đi bộ) và nhìn từ trên cao khi ở xa; không bao giờ lùi tới mức lộ rìa thế giới.
-- Thanh "Đi tới" bay nhanh tới Quảng trường MoMo, Tháp Primary, Heo đất, Ví MoMo, Hồ nước, Ruộng bậc thang.
+- Thanh "Đi tới" bay nhanh tới Quảng trường Trung Tâm, Tháp Primary, Heo đất, Ví khổng lồ, Hồ nước, Ruộng bậc thang.
 - **Chạm vào một đồ vật** để xem tên và biết nó đã có trong bộ sưu tập (từ các ván chơi thật) hay chưa.
 - Thoát ra màn chính thì thành phố được dựng lại, ván chơi tiếp theo y như bình thường.
 
@@ -167,12 +167,12 @@ Trong thành phố còn 4 cục Cache khác. Nhãn trên đầu mỗi con cho bi
 
 ![Toàn cảnh thành phố và vùng thiên nhiên xung quanh](docs/media/map-overview.jpg)
 
-- **Thành phố:** lưới 30 × 30 ô, mỗi ô 4 m. Các vùng xếp theo vòng tròn như một màn Katamari: đồ nhỏ, công viên và chợ ở vòng ngoài (chỗ bắt đầu), nhà ở vòng giữa, cao ốc ở trung tâm quanh quảng trường MoMo. Mỗi lần tải trang, đường sá và nhà cửa được dựng lại ngẫu nhiên.
+- **Thành phố:** lưới 30 × 30 ô, mỗi ô 4 m. Các vùng xếp theo vòng tròn như một màn Katamari: đồ nhỏ, công viên và chợ ở vòng ngoài (chỗ bắt đầu), nhà ở vòng giữa, cao ốc ở trung tâm quanh quảng trường Trung Tâm. Mỗi lần tải trang, đường sá và nhà cửa được dựng lại ngẫu nhiên.
 - **Đường:** vành đai quanh quảng trường, các trục chính và đường nội khu nhiều kiểu (vòng quanh khu nhà, ngã tư có vòng xoay, đường cong trong công viên, ngõ cụt). Có bước nối các đoạn đường bị tách rời để mạng đường luôn liền.
 - **Người và thú:** người đi dạo (cả nam lẫn nữ: cô áo dài trắng, bà ngoại đi chợ…), chó mèo, gà, bồ câu, thỏ, heo, dê, trâu, bò đi lang thang trong khu của mình. Lại gần là chúng bỏ chạy và kêu theo kiểu riêng ("Gâu gâu!", "Ò ó o!", "Ụt ịt!"…). Thỉnh thoảng gặp **hội meme**: chú ba lỗ bụng bia, bạn mặc đồ khủng long, bạn mặc đồ quả chuối, thánh sống ảo, anh gym tay to, dân văn phòng chạy deadline, bạn đang dab, cô nàng trà sữa full topping, bạn nhảy TikTok, bạn ngủ gật ôm gối, chị chốt đơn live, và **mèo của Schrödinger** (nửa sống nửa không, ngồi trong hộp có nhãn cảnh báo; nuốt vào là "mở hộp" xem mèo còn sống không), cùng **lọ của Klein** (lọ thuỷ tinh có cổ vòng ngược vào thân, không có bên trong: nuốt vào là tuột ra phía bên kia bóng, phải nuốt đúng lọ đó 3 lần mới giữ được; có nhiệm vụ đặc biệt "Chứa được lọ Klein"), **con tàu của Theseus** (thuyền gỗ ván cũ ván mới lẫn lộn, chỉ nổi giữa hồ nước, 30% mỗi hồ: nuốt xong thì nó được đóng lại một lần tại chỗ bằng ván mới; nhiệm vụ: nuốt cả con tàu cũ lẫn con tàu đóng lại) và **dải Möbius** (tượng dải băng một mặt, nửa hồng nửa vàng: nhiệm vụ "Đi hết dải Möbius" là nuốt nó, lăn thật xa rồi quay về đúng chỗ đó, có vòng hồng đánh dấu). Mèo, lọ và dải Möbius mỗi thứ có 4,5% ở mỗi ô công viên hay sân vườn. Các trò riêng (lọ tuột ra, tàu đóng lại) chỉ có khi chơi một mình: trong phòng chơi nhiều người, server quyết định ai nuốt gì. Tất cả đều là nhân vật tự nghĩ ra, không dựa trên người thật.
 - **Easter egg:** thỉnh thoảng sẽ gặp "Chiến mã xanh rêu", một chiếc SUV mini vuông vức màu xanh rêu có giá nóc đen, chạy ngoài đường hoặc đỗ trước nhà. Đây là xe nhà tác giả.
 - **Giao thông:** xe đi theo làn bên phải, giữ khoảng cách với xe trước, dừng khi bóng chắn đường. Tới ngõ cụt thì quay đầu chữ U thật sự. Người đi bộ tránh nhau.
-- **Công trình đặc biệt:** Tháp Primary, Toà nhà MoMo, Ví MoMo và Heo đất MoMo khổng lồ. Các Cache đối thủ không ăn những công trình này, để dành cho người chơi.
+- **Công trình đặc biệt:** Tháp Primary, Toà nhà Trung Tâm, Ví khổng lồ và Heo đất khổng lồ. Các Cache đối thủ không ăn những công trình này, để dành cho người chơi.
 - **Thiên nhiên quanh thành phố:** đồi, núi, ruộng bậc thang, hồ nước có thuyền, nền cỏ kiểu tam giác low-poly.
 
 | Bản đồ nhìn từ trên xuống | Thành phố nhìn nghiêng |
@@ -319,7 +319,6 @@ src/
   inf.js                chế độ Cache Invalidation
 db/leaderboard.sql      bảng và hàm trên Supabase cho bảng xếp hạng
 server/                 server phòng chơi nhiều người (Node + ws)
-assets/brand.json       logo và hình nhận diện (ảnh base64), chèn vào lúc build
 assets/og.jpg           ảnh xem trước khi chia sẻ link (Open Graph)
 tools/
   build.py              ghép src/ thành index.html và build/test.html
@@ -341,4 +340,3 @@ Mã nguồn được phát hành theo giấy phép **GNU General Public License 
 - **three.js** r128 (giấy phép MIT), tải từ cdnjs khi chạy, không nằm trong repo.
 - **Font Lexend** (SIL Open Font License), tải từ Google Fonts.
 - **Phong cách đồ hoạ 3D low-poly** tham khảo game [Rune Race](https://github.com/QingTian1927/rune-race).
-- **Tên, logo và hình ảnh nhận diện MoMo** là nhãn hiệu của chủ sở hữu và **không** thuộc phạm vi giấy phép GPL. Phần này gồm ảnh trong `assets/brand.json`, chữ "MoMo" và logo trên các model, và hình nhận diện sự kiện TechDay. Nếu tái sử dụng dự án, hãy thay hoặc gỡ các phần này.

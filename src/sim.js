@@ -30,7 +30,7 @@ const N4 = i => { const r = i / NC | 0, c = i % NC, o = []; for (const [a, b] of
 const manh = (a, b) => Math.abs((a / NC | 0) - (b / NC | 0)) + Math.abs(a % NC - b % NC);
 function tryLayout() {
   const road = new Uint8Array(NC * NC), resv = new Uint8Array(NC * NC), dist = new Uint8Array(NC * NC);
-  const M0 = NC / 2 - 1; // the MoMo plaza: 2x2 cells in the middle, a ring road round it
+  const M0 = NC / 2 - 1; // the central plaza: 2x2 cells in the middle, a ring road round it
   for (let r = M0 - 1; r <= M0 + 2; r++) for (let c = M0 - 1; c <= M0 + 2; c++) { if (r < M0 || r > M0 + 1 || c < M0 || c > M0 + 1) road[cid(r, c)] = 1; else resv[cid(r, c)] = 1; }
   const set = (r, c, d = 0) => { if (!inG(r, c) || resv[cid(r, c)] || r < 1 || c < 1 || r > NC - 2 || c > NC - 2) return false; road[cid(r, c)] = 1; if (d) dist[cid(r, c)] = d; return true; };
   // arterials: out from the middle of each side of the ring, with a jog or two on the way
@@ -164,7 +164,7 @@ function tryLayout() {
   const zone = new Array(NC * NC).fill('yard');
   for (let i = 0; i < NC * NC; i++) {
     if (road[i]) { zone[i] = 'road'; continue; }
-    if (resv[i]) { zone[i] = 'momo'; continue; }
+    if (resv[i]) { zone[i] = 'central'; continue; }
     const r = i / NC | 0, c = i % NC;
     if (r === 0 || c === 0 || r === NC - 1 || c === NC - 1) { zone[i] = 'edge'; continue; }
     const ring = ringOf(r, c);
@@ -193,8 +193,8 @@ function cityPlan(lite) {
   const flock = (x0, z0, lead, kid, n) => { if (lead) put(lead, x0 + rnd(.8, S - .8), z0 + rnd(.8, S - .8), rnd(0, 6.3), 1, walkIn(x0, z0, S, S)); for (let k = 0; k < n; k++) put(kid, x0 + rnd(.6, S - .6), z0 + rnd(.6, S - .6), rnd(0, 6.3), rnd(.9, 1.1), walkIn(x0, z0, S, S)); };
   const used = new Uint8Array(NC * NC);
   city.ponds = [];
-  // the two landmarks: MoMo in the plaza, Primary on the nearest free 2x2 lot
-  put('momo', cellX(M0) + S / 2, cellX(M0) + S / 2, 0, 1);
+  // the two landmarks: the central tower in the plaza, Primary on the nearest free 2x2 lot
+  put('central', cellX(M0) + S / 2, cellX(M0) + S / 2, 0, 1);
   for (let r = M0 - 1; r <= M0 + 2; r++) for (let c = M0 - 1; c <= M0 + 2; c++) used[cid(r, c)] = 1;
   {
     let best = null, bd = 1e9;
@@ -206,7 +206,7 @@ function cityPlan(lite) {
     }
     if (best) { const [r, c, cells] = best; cells.forEach(i => { used[i] = 1; zone[i] = 'down'; }); put('primary', cellX(c) + S / 2, cellX(r) + S / 2, 0, 1); city.primaryCells = cells; city.plazas = [cells]; }
   }
-  // the giant MoMo wallet and piggy bank: free 2x2 lots in the middle ring, on opposite sides of the city
+  // the giant wallet and piggy bank: free 2x2 lots in the middle ring, on opposite sides of the city
   {
     const lots = [];
     for (let r = 1; r < NC - 2; r++) for (let c = 1; c < NC - 2; c++) {

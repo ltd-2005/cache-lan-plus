@@ -1,5 +1,5 @@
 /* ============================================================================================
-   CACHE LĂN - a Katamari-style booth game. A tiny pink Cache rolls through a low-poly MoMo City
+   CACHE LĂN - a Katamari-style booth game. A tiny pink Cache rolls through a low-poly Cache City
    and swallows everything smaller than itself. 60 seconds, drag to roll, grow as big as you can.
    ============================================================================================ */
 const $ = s => document.querySelector(s);
@@ -12,7 +12,6 @@ if (!window.THREE) { document.body.insertAdjacentHTML('beforeend', '<div class="
 
 const LITE = (() => { if (location.hash === '#lite') return true; if (location.hash === '#full') return false; const v = store.get('gfx', null); if (v) return v === 'lite'; return (navigator.deviceMemory || 8) <= 4; })();
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TD_LOCK = '{{LOCK}}', TD_KEYS = '{{KEYS}}', TD_KEYS_W = '{{KEYSW}}';
 
 /* ---------------- tuning ---------------- */
 let DUR = 60;                   // seconds per run (a multiplayer match sets its own)
@@ -20,7 +19,7 @@ const CAP = LITE ? 36 : 64;     // most objects kept visibly stuck to the ball
 const TIERS = [                 // [radius, name, what it unlocks]
   [.3, 'Cache tí hon', 'trà sữa, nón, mèo'], [.4, 'Cỡ ghế đá', 'ghế, xe máy, cây'], [.75, 'Cỡ ô tô', 'ô tô, ki-ốt'],
   [1.44, 'Cỡ ngôi nhà', 'nhà, xe buýt'], [2.25, 'Cỡ cao ốc', 'cao ốc'], [3, 'Cỡ tháp Primary', 'tháp Primary'],
-  [4, 'Cỡ toà MoMo', 'toà nhà MoMo'], [5.5, 'Nuốt cả thành phố!', '']];
+  [4, 'Cỡ toà Trung Tâm', 'toà nhà Trung Tâm'], [5.5, 'Nuốt cả thành phố!', '']];
 const RANK = {S: 35, A: 25, B: 9};       // metres
 
 /* ---------------- renderer, scene, camera ---------------- */
@@ -35,7 +34,7 @@ const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
 renderer.outputEncoding = THREE.sRGBEncoding;
 const SKY = new THREE.Color('#f0d6a0'); scene.background = SKY; scene.fog = new THREE.Fog(lin('#f0d6a0'), 30, 90);
 const camera = new THREE.PerspectiveCamera(42, 1, .3, 500);
-const hemi = new THREE.HemisphereLight('#f6e2b8', '#6f6347', .3); scene.add(hemi);   // MoMo City's warm light: soft sky, strong low sun
+const hemi = new THREE.HemisphereLight('#f6e2b8', '#6f6347', .3); scene.add(hemi);   // the city's warm light: soft sky, strong low sun
 const sun = new THREE.DirectionalLight('#ffd9a0', 1.12);
 sun.castShadow = !LITE; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .02;
 scene.add(sun, sun.target);
@@ -77,7 +76,7 @@ const Sp = (rx, ry, rz, x, y, z, c, low = false) => part(low ? PRIM.ico : PRIM.s
 const wheel = (r, x, y, z, w = .05) => Cy(r, w, x, y, z, '#3b2316', 8, Math.PI / 2);
 const prism = (len, w, h, x, y, z, c) => { const g = new THREE.CylinderGeometry(1, 1, 1, 3); const p = part(g, c, [x, y, z], [0, 0, Math.PI / 2], [h, len, w * .58]); g.dispose(); return p; };
 
-/* rounded, bevelled boxes (the MoMo City look): soft corners that catch the light. Light graphics fall back to plain boxes */
+/* rounded, bevelled boxes (the city look): soft corners that catch the light. Light graphics fall back to plain boxes */
 const RBG = {};
 function rboxGeo(w, h, d, r) {
   const bs = LITE ? 0 : Math.min(.06, h / 5, r * .7), bv = bs / .8;
@@ -108,14 +107,14 @@ const Ball = (rx, ry, rz, x, y, z, c) => { const m = Math.max(rx, ry, rz); retur
 /* ---------------- what the city is made of ----------------
    s: footprint radius (swallow test + collision), h: height, cat: group name for the results screen.
    Models face +z (doors, shop fronts) and vehicles drive towards +x */
-const P = {pink: '#b8431a', momo: '#7a2f10', white: '#f8f1e2', cream: '#f4e5d7', ink: '#3b2316', grey: '#ae9780', dark: '#705c48', leaf: '#869f63', leaf2: '#95af71', leafD: '#6a804c', trunk: '#805a38', wood: '#c28653', glass: '#86a8a0', glassD: '#6b8a84', sand: '#ebdab2', orange: '#e88f41', yellow: '#e6b237', cyan: '#459e9b', blue: '#55aac6', red: '#e36338', skin: '#eebd93', skin2: '#c28957', hair: '#362c22', tire: '#312c2d', glow: '#f0d189', tail: '#eb815e', podium: '#e6d5c7', lot: '#e0cab7'};
+const P = {pink: '#b8431a', deep: '#7a2f10', white: '#f8f1e2', cream: '#f4e5d7', ink: '#3b2316', grey: '#ae9780', dark: '#705c48', leaf: '#869f63', leaf2: '#95af71', leafD: '#6a804c', trunk: '#805a38', wood: '#c28653', glass: '#86a8a0', glassD: '#6b8a84', sand: '#ebdab2', orange: '#e88f41', yellow: '#e6b237', cyan: '#459e9b', blue: '#55aac6', red: '#e36338', skin: '#eebd93', skin2: '#c28957', hair: '#362c22', tire: '#312c2d', glow: '#f0d189', tail: '#eb815e', podium: '#e6d5c7', lot: '#e0cab7'};
 const ROOFS = ['#9a4a22', '#b8431a', '#6b4a35', '#4f5d2a', '#8a3a1e', '#7a5a3a'];   // 70s: rust, brown and olive shingles
 function kind(id, label, cat, s, h, build) { KINDS[id] = {id, label, cat, s, h, geo: merge(build()), _parts: build}; }
 
 // small things
 kind('cup', 'Ly trà sữa', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#edcfb4', 10, 0, 0, .045), Cyl(.05, .035, 0, .025, 0, '#543d28', 10), Cyl(.064, .03, 0, .175, 0, P.white, 10), Cyl(.012, .14, .02, .24, 0, P.pink, 6, 0, .25)]);
 kind('cone', 'Nón giao thông', 'đồ lặt vặt', .1, .26, () => [Rb(.2, .035, .2, 0, .018, 0, P.orange, .03), Co(.085, .22, 0, .14, 0, P.orange, 10), Cyl(.058, .04, 0, .13, 0, P.white, 10, 0, 0, .066)]);
-kind('coin', 'Đồng xu MoMo', 'đồ lặt vặt', .1, .2, () => [Cyl(.095, .035, 0, .1, 0, P.pink, 16, Math.PI / 2), Cyl(.07, .04, 0, .1, 0, '#f4dbd7', 16, Math.PI / 2), Rb(.05, .05, .044, 0, .1, 0, P.white, .015)]);
+kind('coin', 'Đồng xu', 'đồ lặt vặt', .1, .2, () => [Cyl(.095, .035, 0, .1, 0, P.pink, 16, Math.PI / 2), Cyl(.07, .04, 0, .1, 0, '#f4dbd7', 16, Math.PI / 2), Rb(.05, .05, .044, 0, .1, 0, P.white, .015)]);
 kind('flowerP', 'Chậu hoa', 'cây cối', .1, .26, () => [Cyl(.075, .1, 0, .05, 0, '#d2843f', 8, 0, 0, .055), Ball(.075, .06, .075, 0, .14, 0, P.leaf), Ball(.035, .035, .035, .03, .2, .02, P.pink), Ball(.03, .03, .03, -.04, .19, -.02, P.yellow)]);
 kind('flowerY', 'Khóm hoa', 'cây cối', .1, .22, () => [Ball(.09, .07, .09, 0, .06, 0, P.leaf2), Ball(.035, .035, .035, .03, .13, .02, P.yellow), Ball(.03, .03, .03, -.04, .12, -.03, P.white), Ball(.03, .03, .03, 0, .12, .05, '#ef8d7e'), Ball(.028, .028, .028, -.05, .11, .04, '#dba0af')]);
 kind('banhmi', 'Ổ bánh mì', 'đồ ăn vặt', .12, .1, () => [Ball(.13, .05, .055, 0, .05, 0, '#e4a369'), Rb(.16, .02, .03, 0, .09, 0, '#bc7538', .01), Ball(.09, .015, .04, 0, .075, .035, '#95af71')]);
@@ -241,8 +240,8 @@ const wheelP = (r, x, y, z, w = .05, hub = P.white) => [Cyl(r, w, x, y, z, P.tir
 kind('bike', 'Xe đạp', 'xe cộ', .26, .42, () => [...wheelP(.11, -.17, .11, 0, .025, '#dcd2c8'), ...wheelP(.11, .17, .11, 0, .025, '#dcd2c8'), Rb(.34, .03, .03, 0, .2, 0, '#459e9b', .01, 0, 0, .3), Rb(.26, .03, .03, -.02, .24, 0, '#459e9b', .01, 0, 0, -.5), Rb(.1, .03, .06, -.08, .33, 0, P.ink, .012), Rb(.03, .03, .16, .14, .34, 0, P.ink, .01)]);
 const scooterKit = c => () => [...wheelP(.1, -.2, .1, 0, .06), ...wheelP(.1, .2, .1, 0, .06), Rb(.42, .13, .15, -.02, .2, 0, c, .05), Rb(.18, .06, .14, -.07, .3, 0, P.ink, .025), Rb(.06, .24, .08, .19, .3, 0, c, .025, 0, 0, -.25), Rb(.03, .03, .26, .22, .43, 0, P.ink, .01), Rb(.03, .04, .06, .235, .37, 0, '#f6e1b2', .01)];
 kind('scooter', 'Xe máy', 'xe cộ', .3, .45, scooterKit('#e36338'));
-kind('scooterM', 'Xe máy giao hàng MoMo', 'xe cộ', .3, .55, () => [...scooterKit(P.pink)(), Rb(.2, .17, .22, -.17, .43, 0, P.pink, .04), Rb(.21, .04, .23, -.17, .53, 0, P.white, .02)]);
-// greenery: MoMo City's three-tier pines, round trees with a couple of lumps
+kind('scooterM', 'Xe máy giao hàng', 'xe cộ', .3, .55, () => [...scooterKit(P.pink)(), Rb(.2, .17, .22, -.17, .43, 0, P.pink, .04), Rb(.21, .04, .23, -.17, .53, 0, P.white, .02)]);
+// greenery: the city's three-tier pines, round trees with a couple of lumps
 kind('bush', 'Bụi cây', 'cây cối', .25, .36, () => [Ball(.25, .18, .22, 0, .16, 0, '#738856'), Ball(.15, .13, .15, .12, .22, .06, '#869f63'), Ball(.13, .11, .13, -.1, .2, -.06, '#738856')]);
 const pineKit = c => () => [Cyl(.06, .3, 0, .15, 0, P.trunk, 7, 0, 0, .085), Co(.34, .5, 0, .48, 0, c, 7), Co(.27, .42, 0, .74, 0, c, 7, .45), Co(.18, .34, 0, .97, 0, c, 7, .9)];
 kind('pine', 'Cây thông', 'cây cối', .3, 1.15, pineKit('#5d6b4b'));
@@ -251,7 +250,7 @@ kind('tree', 'Cây xanh', 'cây cối', .4, 1.15, () => [Cyl(.07, .45, 0, .22, 0
 // street food and shops
 kind('cart', 'Xe đẩy bán hàng', 'quán xá', .42, .95, () => [...wheelP(.12, -.22, .12, .22, .04), ...wheelP(.12, -.22, .12, -.22, .04), Rb(.66, .36, .42, 0, .36, 0, P.white, .05), Rb(.68, .06, .44, 0, .57, 0, P.pink, .03), Rb(.4, .14, .03, 0, .4, .22, '#f4dbd7', .02), Cyl(.015, .32, .0, .74, 0, P.grey, 6), Co(.42, .16, 0, .95, 0, P.pink, 10), Ball(.04, .04, .04, 0, 1.04, 0, P.white)]);
 kind('kiosk', 'Ki-ốt Cache', 'quán xá', .55, 1.2, () => [Rb(1.1, .1, .95, 0, .05, 0, P.podium, .06), Rb(.95, .74, .82, 0, .46, -.02, P.white, .1), Rb(1.05, .1, .95, 0, .87, -.02, P.pink, .06), Rb(1.1, .1, .45, 0, .78, .4, P.pink, .04, 0, .35), Rb(.6, .3, .05, 0, .5, .4, P.glass, .03), Rb(.26, .22, .05, 0, .5, .42, P.yellow, .03), Rb(.5, .26, .06, 0, 1.06, -.1, P.white, .05), Rb(.38, .12, .065, 0, 1.06, -.1, P.pink, .03)]);
-// vehicles: MoMo City's car models, scaled up (body, glass cabin with a coloured roof slab, lights, wheels with hubs)
+// vehicles: the city's car models, scaled up (body, glass cabin with a coloured roof slab, lights, wheels with hubs)
 const K = 3.4;
 const cabin = (m, x, y, L, Ht, Wd) => [Rb(L * K, Ht * K, Wd * K, x * K, y * K, 0, P.glass, .035 * K), Rb((L - .02) * K, .025 * K, (Wd - .012) * K, x * K, (y + Ht / 2 + .008) * K, 0, m, .012 * K)];
 const lights = (front, back, y, wd = .06) => [wd, -wd].flatMap(z => [Rb(.012 * K, .025 * K, .035 * K, front * K, y * K, z * K, P.glow, .004 * K), Rb(.012 * K, .022 * K, .03 * K, back * K, y * K, z * K, P.tail, .004 * K)]);
@@ -271,12 +270,12 @@ kind('carR', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#e36338'));
 kind('carB', 'Ô tô', 'ô tô', .65, .65, () => CAR.sedan('#2f8a86'));
 kind('carW', 'Ô tô', 'ô tô', .62, .85, () => CAR.suv('#e8d9b0'));
 kind('carG', 'Ô tô', 'ô tô', .6, .7, () => CAR.hatch('#739346'));
-kind('taxi', 'Taxi MoMo', 'ô tô', .65, .85, () => [...CAR.sedan(P.pink), Rb(.22, .1, .14, -.07, .72, 0, P.white, .04), Rb(.16, .04, .145, -.07, .72, 0, P.pink, .015)]);
+kind('taxi', 'Taxi', 'ô tô', .65, .85, () => [...CAR.sedan(P.pink), Rb(.22, .1, .14, -.07, .72, 0, P.white, .04), Rb(.16, .04, .145, -.07, .72, 0, P.pink, .015)]);
 kind('van', 'Xe tải nhỏ', 'ô tô', .78, .95, () => CAR.truck('#e68835'));
 kind('pickup', 'Xe bán tải', 'ô tô', .65, .65, () => CAR.pickup('#e47e24'));
 kind('minivan', 'Xe van', 'ô tô', .66, .85, () => CAR.van('#e8a317'));
 kind('bus', 'Xe buýt', 'xe buýt', 1.35, 1.15, () => [Rb(2.5, .7, .8, 0, .5, 0, '#e6b237', .14), Rb(2.46, .3, .82, -.02, .7, 0, P.glass, .1), Rb(2.4, .08, .74, 0, .9, 0, P.white, .06), Rb(.06, .34, .6, 1.24, .66, 0, P.glass, .03), Rb(1.6, .06, .83, -.2, .42, 0, P.pink, .02), Rb(.5, .14, .4, -.5, .99, 0, P.white, .05), ...[.3, -.3].flatMap(z => [Rb(.04, .08, .1, 1.26, .3, z, P.glow, .02), Rb(.04, .08, .1, -1.26, .3, z, P.tail, .02)]), ...[.8, -.8].flatMap(x => [.4, -.4].flatMap(z => wheelP(.18, x, .18, z, .08)))]);
-// homes: MoMo City's chapter 2/3 house styles at street scale
+// homes: the city's chapter 2/3 house styles at street scale
 const SCL = 2.9, sc = v => v * SCL;
 const yard = () => Rb(sc(.86), .08, sc(.82), 0, .04, 0, P.lot, .12);
 const winF = (w, h, x, y, z, ry = 0) => [Rb(w + .06, h + .06, .04, x, y, z, P.white, .02, ry), Rb(w, h, .05, x + (ry ? .012 : 0), y, z + (ry ? 0 : .012), P.glass, .02, ry)];
@@ -288,7 +287,7 @@ kind('houseF', 'Nhà vườn', 'nhà', 1.2, 2.3, () => [yard(), Rb(sc(.52), sc(.
 kind('shop', 'Nhà phố bán hàng', 'quán xá', 1.2, 2.3, () => [yard(), Rb(sc(.72), sc(.5), sc(.5), 0, sc(.25) + .08, sc(-.06), '#f4e5d7', .1), Rb(sc(.74), .16, sc(.52), 0, sc(.5) + .1, sc(-.06), '#e36338', .06), Rb(sc(.5), sc(.24), .05, 0, sc(.18) + .08, sc(.19), '#425358', .05), ...[0, 1, 2, 3, 4, 5].map(k => Rb(sc(.12), .06, sc(.2), sc(-.3 + k * .12), sc(.42), sc(.3), k % 2 ? P.white : '#e36338', .02, 0, .45)), Rb(sc(.46), sc(.16), .14, 0, sc(.7), sc(-.06), '#e36338', .06), Rb(sc(.36), sc(.06), .16, 0, sc(.7), sc(-.06), P.white, .03), Rb(.28, .22, .28, sc(-.26), .19, sc(.36), '#af7949', .03), Rb(.28, .22, .28, sc(.3), .19, sc(.36), '#af7949', .03)]);
 kind('dorm', 'Ký túc xá', 'nhà', 1.2, 2.9, () => { const o = [yard(), Rb(sc(.66), sc(.74), sc(.5), 0, sc(.37) + .08, sc(-.04), '#93bcca', .1)]; [.3, .54].forEach(y => o.push(Rb(sc(.68), .09, sc(.52), 0, sc(y), sc(-.04), P.white, .03))); o.push(Rb(sc(.7), .15, sc(.54), 0, sc(.76), sc(-.04), P.white, .05)); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o.push(Rb(.32, .26, .05, sc(-.22 + c * .22), sc(.16 + r * .24), sc(.21), P.glow, .03)); o.push(Cyl(.24, .4, sc(-.18), sc(.86), sc(-.1), P.white, 12), Rb(.4, .18, .3, sc(.15), sc(.83), sc(.05), P.white, .05)); return o; });
 kind('cafe', 'Quán cà phê', 'quán xá', 1.25, 1.7, () => [Rb(2.4, .08, 2.2, 0, .04, 0, '#edcfb4', .14), Rb(2, 1.1, 1.3, 0, .63, -.35, '#f4e5d7', .12), Rb(2.1, .14, 1.4, 0, 1.24, -.35, P.wood, .06), ...[0, 1, 2, 3, 4].map(k => Rb(.4, .06, .5, -.8 + k * .4, 1.02, .42, k % 2 ? P.white : '#459e9b', .02, 0, .45)), Rb(1.4, .55, .05, 0, .5, .31, P.glass, .04), Rb(1, .32, .12, 0, 1.48, -.1, '#459e9b', .06), ...[-.6, .6].flatMap(x => [Cyl(.2, .04, x, .5, .8, P.white, 12), Cyl(.02, .7, x, .45, .8, P.grey, 6), Co(.38, .2, x, .9, .8, '#459e9b', 10), Cyl(.07, .22, x - .3, .15, .8, P.wood, 8), Cyl(.07, .22, x + .3, .15, .8, P.wood, 8)])]);
-// towers: MoMo City's glass towers, Profile tower and Replica, at city scale
+// towers: the city's glass towers, Profile tower and Replica, at city scale
 const towerKit = (W, Ht, body, band, crown) => () => { const o = [Rb(W + .5, .2, W + .5, 0, .1, 0, P.podium, .12), Rb(W, Ht, W, 0, .2 + Ht / 2, 0, body, .14)]; for (let y = .9; y < Ht - .3; y += .62) o.push(Rb(W + .06, .2, W + .06, 0, .2 + y, 0, band, .1)); o.push(Rb(W * .62, .35, W * .62, 0, .2 + Ht + .17, 0, crown, .1), Cyl(.04, .7, W * .2, .2 + Ht + .65, W * .2, P.white, 6), Ball(.09, .09, .09, W * .2, .2 + Ht + 1.02, W * .2, P.glow)); return o; };
 kind('office', 'Cao ốc văn phòng', 'cao ốc', 1.8, 4.9, towerKit(2.4, 3.9, '#ddeaee', '#93bcca', P.white));
 kind('office2', 'Cao ốc', 'cao ốc', 1.85, 3.9, () => [...towerKit(2.5, 3, '#f4e5d7', '#a8ceda', '#f3c69f')(), Rb(1.2, .5, .06, 0, 1.3, 1.26, '#e88f41', .05)]);
@@ -296,12 +295,12 @@ const faceKit = (W, y, col) => { const g = new THREE.CircleGeometry(1, 20), out 
 kind('replica', 'Tháp Replica', 'tháp', 1.1, 3.9, () => [...towerKit(1.7, 3, '#9dcede', P.glass, P.white)(), ...faceKit(1.7, 2.6, '#9dcede')]);
 kind('water', 'Tháp nước', 'tháp', 1.3, 3.3, () => [...[[.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([x, z]) => Cyl(.06, 2, x, 1, z, P.grey, 8)), Rb(1.5, .08, .08, 0, 1, .7, P.grey, .03), Rb(.08, .08, 1.5, .7, 1, 0, P.grey, .03), Cyl(1, 1, 0, 2.5, 0, '#459e9b', 18), Cyl(1.02, .12, 0, 2.2, 0, P.white, 18), Co(1.08, .5, 0, 3.25, 0, '#3a8a87', 18), Ball(.1, .1, .1, 0, 3.55, 0, P.white)]);
 kind('primary', 'Tháp Primary', 'tháp', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#e86b57', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#e86b57')); const dish = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
-kind('momo', 'Toà nhà MoMo', 'toà MoMo', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#f4dbd7', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.momo, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
+kind('central', 'Toà nhà Trung Tâm', 'toà Trung Tâm', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#f4dbd7', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.deep, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
 /* ---- more variety: Vietnamese street life, more homes, towers, cars and bikes ---- */
 // small things
 kind('coffee', 'Cà phê sữa đá', 'đồ ăn vặt', .07, .22, () => [Cyl(.05, .15, 0, .075, 0, '#dceaef', 10, 0, 0, .04), Cyl(.046, .09, 0, .05, 0, '#8f6642', 10, 0, 0, .038), Rb(.04, .03, .04, .01, .13, .01, '#f8f1e2', .01), Cyl(.01, .12, .02, .19, 0, P.ink, 6, 0, .2)]);
 kind('cupT', 'Trà đào', 'đồ ăn vặt', .08, .26, () => [Cyl(.055, .16, 0, .08, 0, '#eeac73', 10, 0, 0, .045), Cyl(.064, .03, 0, .175, 0, P.white, 10), Ball(.025, .02, .025, .02, .13, .045, '#e88f41'), Cyl(.012, .14, -.02, .24, 0, '#739346', 6, 0, -.25)]);
-kind('phone', 'Điện thoại MoMo', 'đồ lặt vặt', .09, .05, () => [Rb(.11, .02, .2, 0, .012, 0, P.pink, .02), Rb(.09, .005, .16, 0, .024, 0, '#3b2316', .01), Rb(.03, .004, .03, 0, .028, -.02, P.white, .005)]);
+kind('phone', 'Điện thoại', 'đồ lặt vặt', .09, .05, () => [Rb(.11, .02, .2, 0, .012, 0, P.pink, .02), Rb(.09, .005, .16, 0, .024, 0, '#3b2316', .01), Rb(.03, .004, .03, 0, .028, -.02, P.white, .005)]);
 kind('gift', 'Hộp quà', 'đồ lặt vặt', .1, .2, () => [Rb(.16, .13, .16, 0, .065, 0, P.pink, .02), Rb(.17, .02, .035, 0, .135, 0, P.white, .005), Rb(.035, .02, .17, 0, .135, 0, P.white, .005), Ball(.035, .03, .02, -.03, .16, 0, P.white), Ball(.035, .03, .02, .03, .16, 0, P.white)]);
 kind('stool', 'Ghế nhựa đỏ', 'đồ lặt vặt', .1, .24, () => [Rb(.17, .03, .17, 0, .22, 0, '#e36338', .02), ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => Bx(.025, .21, .025, a * .065, .105, b * .065, '#d15830', 0, b * .12, -a * .12))]);
 kind('lantern', 'Đèn lồng', 'đồ lặt vặt', .09, .28, () => [Ball(.08, .09, .08, 0, .14, 0, '#e36338'), Cyl(.04, .03, 0, .235, 0, '#e6b237', 8), Cyl(.04, .03, 0, .05, 0, '#e6b237', 8), Cyl(.008, .05, 0, .015, 0, '#e6b237', 4)]);
@@ -411,7 +410,7 @@ const riderKit = (sx, sy, hx, hy, shirt, helmet, lean = 0, skin = P.skin, pants 
 };
 kind('scooterR', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#e36338')(), ...riderKit(-.08, .33, .21, .43, '#55aac6', P.white)]);
 kind('scooterR2', 'Xe máy', 'xe cộ', .3, .85, () => [...scooterKit('#739346')(), ...riderKit(-.08, .33, .21, .43, '#e6b237', '#e36338', 0, P.skin2)]);
-kind('scooterMR', 'Xe máy giao hàng MoMo', 'xe cộ', .3, .85, () => [...KINDS.scooterM._parts(), ...riderKit(-.04, .33, .21, .43, P.pink, P.pink)]);
+kind('scooterMR', 'Xe máy giao hàng', 'xe cộ', .3, .85, () => [...KINDS.scooterM._parts(), ...riderKit(-.04, .33, .21, .43, P.pink, P.pink)]);
 kind('pklR', 'Mô tô phân khối lớn', 'xe cộ', .34, .85, () => [...KINDS.pkl._parts(), ...riderKit(-.2, .48, .17, .56, '#3b2416', '#e36338', .45, P.skin, '#3b2416')]);
 kind('cruiserR', 'Mô tô chopper', 'xe cộ', .4, .9, () => [...KINDS.cruiser._parts(), ...riderKit(-.2, .43, .16, .64, '#714b29', '#3b2416', -.1, P.skin2, '#425358')]);
 // the cyclo driver pedals: sits on the saddle behind the passenger, feet on the pedals by the back wheel, hands on the bar
@@ -422,18 +421,18 @@ kind('cycloR', 'Xích lô', 'xe cộ', .45, 1.25, () => { const sx = -.38, sy = 
   o.push(Rb(.14, .26, .2, sx + .05, sy + .17, 0, shirt, .05, 0, 0, -.35), Ball(.065, .07, .065, sx + .14, sy + .39, 0, P.skin2), part(new THREE.ConeGeometry(1, 1, 8), '#c28550', [sx + .14, sy + .45, 0], [0, 0, 0], [.13, .08, .13]));
   for (const z of [.1, -.1]) o.push(seg(sx + .1, sy + .27, -.06, .76, z, .05, shirt));
   return o; });
-// giant MoMo things: as big as the Primary tower, set in the middle ring
-kind('walletM', 'Ví MoMo khổng lồ', 'MoMo khổng lồ', 2.3, 5.2, () => { const o = [Rb(5, .3, 3.2, 0, .15, 0, P.podium, .3)];
+// giant things: as big as the Primary tower, set in the middle ring
+kind('walletM', 'Ví khổng lồ', 'khổng lồ', 2.3, 5.2, () => { const o = [Rb(5, .3, 3.2, 0, .15, 0, P.podium, .3)];
   o.push(Rb(4.2, 3.6, 1.1, 0, 2.1, -.2, P.pink, .45), Rb(4.24, .12, 1.14, 0, 2.1, -.2, '#7e2c0f', .05));            // the wallet, standing up, with its seam
   o.push(Rb(2.8, 1.6, .12, -.3, 4.15, -.3, P.white, .12), Rb(2.8, .3, .13, -.3, 4.5, -.3, P.pink, .04), Rb(.6, .4, .14, -1.2, 3.95, -.3, '#e6b237', .08)); // a card sticking out
   o.push(Rb(1.5, 1.2, .2, 1.1, 2.6, .45, '#f4dbd7', .3), Cyl(.18, .14, 1.7, 2.6, .55, '#e6b237', 14, Math.PI / 2));     // the clasp
-  o.push(Rb(1.5, 1.5, .1, -.85, 1.8, .38, P.white, .3));                                                               // the MoMo badge: a white tile
-  [[-1.15, 2.05], [-.55, 2.05], [-1.15, 1.5], [-.55, 1.5]].forEach(([x, y]) => o.push(Rb(.42, .42, .1, x, y, .42, P.momo, .12)));
+  o.push(Rb(1.5, 1.5, .1, -.85, 1.8, .38, P.white, .3));                                                               // the badge: a white tile
+  [[-1.15, 2.05], [-.55, 2.05], [-1.15, 1.5], [-.55, 1.5]].forEach(([x, y]) => o.push(Rb(.42, .42, .1, x, y, .42, P.deep, .12)));
   [[1.9, .9], [-1.9, 1.1], [1.3, -1.2], [-1.4, -1.1], [2.1, -.3]].forEach(([x, z], k) => o.push(Cyl(.42, .14, x, .37 + (k % 2) * .14, z, '#e6b237', 14), Cyl(.3, .15, x, .38 + (k % 2) * .14, z, '#d59d1a', 14)));
   return o; });
 // the piggy bank, kept simple like a real one: a round body, big soft ears, dot eyes, a flat snout, four stubby legs
 const PIGSPH = new THREE.SphereGeometry(1, 28, 20), PIGEAR = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () => { const pk = '#f2a497', pkD = '#ee9284', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
+kind('pigM', 'Heo đất khổng lồ', 'khổng lồ', 2.5, 5.3, () => { const pk = '#f2a497', pkD = '#ee9284', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
   o.push(part(PIGSPH, pk, [0, 2.6, 0], [0, 0, 0], [2.5, 2.25, 2.3]));                                                        // body
   [[-1.1, -1.05], [-1.1, 1.05], [1.1, -1.05], [1.1, 1.05]].forEach(([x, z]) => o.push(Cyl(.46, .75, x, .66, z, pkD, 16, 0, 0, .5)));  // stubby legs
   [1, -1].forEach(sd => o.push(part(PIGEAR, pk, [.85, 4.25, sd * 1.2], [sd * -.4, 0, -.45], [.62, 1.0, .38]), part(PIGEAR, '#f4b4aa', [.95, 4.2, sd * 1.2], [sd * -.4, 0, -.45], [.48, .8, .3])));  // big soft ears, tipped forward                    // big soft ears
@@ -444,19 +443,6 @@ kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () =
   o.push(part(PIGSPH, pkD, [-.3, 4.78, 0], [0, 0, 0], [.72, .1, .26]), Rb(1.0, .1, .13, -.3, 4.8, 0, '#52231b', .04),
     Cyl(.56, .12, -.3, 4.98, 0, '#e6b237', 20, Math.PI / 2), Cyl(.42, .13, -.3, 4.98, 0, '#d59d1a', 20, Math.PI / 2));
   { const tor = new THREE.TorusGeometry(.26, .085, 8, 16, Math.PI * 1.6); o.push(part(tor, pkD, [-2.62, 2.95, 0], [0, 0, 1.2], [1, 1, 1])); tor.dispose(); } // a little curly tail on its back
-  // the MoMo logo on both flanks: a magenta tile that follows the curve of the body, "mo / mo" in white strokes on top
-  const A = 2.5 * 1.012, Bv = 2.25 * 1.012, C = 2.3 * 1.012, Y0 = 2.6, cx = -.35, cy = 2.78;
-  [1, -1].forEach(sd => {
-    const ph = Math.atan2(sd * .988, .14), tile = new THREE.SphereGeometry(1, 12, 10, ph - .3, .6, 1.5 - .32, .64);
-    o.push(part(tile, P.momo, [0, Y0, 0], [0, 0, 0], [A, Bv, C])); tile.dispose();
-    const W = (x, y, w, h) => { const X = cx + sd * x, Y = cy + y, q = 1 - (X / A) ** 2 - ((Y - Y0) / Bv) ** 2, Z = sd * (C * Math.sqrt(Math.max(0, q)) + .02);
-      const nx = X / (A * A), ny = (Y - Y0) / (Bv * Bv), nz = Z / (C * C); o.push(Rb(w, h, .06, X, Y, Z, P.white, .02, Math.atan2(nx, nz) - (sd < 0 ? Math.PI : 0), -Math.atan2(ny, Math.hypot(nx, nz)) * sd)); };
-    for (const y of [.25, -.25]) {
-      const m = -.27, oo = .27;                                                  // "m" then "o", reading left to right from outside
-      W(m - .16, y - .02, .085, .28); W(m, y - .02, .085, .28); W(m + .16, y - .02, .085, .28); W(m, y + .12, .4, .085);
-      W(oo - .14, y, .085, .28); W(oo + .14, y, .085, .28); W(oo, y + .12, .36, .085); W(oo, y - .12, .36, .085);
-    }
-  });
   return o; });
 // Klein's bottle: a glass bottle whose neck bends over and goes back in through its own side. It has no inside, so you can't
 // keep one: swallowed, it comes out the other side of the ball (twice; the third time it stays). Last in the list, so the
@@ -484,7 +470,7 @@ kind('pigM', 'Heo đất MoMo khổng lồ', 'MoMo khổng lồ', 2.5, 5.3, () =
   kind('mobius', 'Dải Möbius', 'hội meme', .24, .64, () => [Cyl(.16, .08, 0, .04, 0, '#c2c8ca', 10), Cyl(.11, .03, 0, .095, 0, '#b5a08b', 10), Cyl(.02, .12, 0, .16, 0, '#b5a08b', 6),
     S(0, Math.PI, P.pink), S(Math.PI, Math.PI * 2, P.yellow)]); }
 KINDS.walletM.landmark = KINDS.pigM.landmark = true;
-KINDS.primary.landmark = KINDS.momo.landmark = true;
+KINDS.primary.landmark = KINDS.central.landmark = true;
 const KIND_LIST = Object.values(KINDS);
 // the ground's own material: across the land the colour drifts very gently, a little warmer here, a little cooler there
 // (computed per pixel from the world position, so it is never blurry and has no edges or shapes of its own)
@@ -513,8 +499,8 @@ GROUND_MAT.onBeforeCompile = sh => {
 
 
 /* ---------------- the city layout ----------------
-   Not a grid any more. The city is laid out on 4 m cells like MoMo City's boards:
-   a ring road round the MoMo plaza, a few winding arterials, and neighbourhoods each with their own street pattern
+   Not a grid any more. The city is laid out on 4 m cells like the city's boards:
+   a ring road round the central plaza, a few winding arterials, and neighbourhoods each with their own street pattern
    (a loop of houses, a market cross with a roundabout, a small downtown, a winding park lane, a campus cul-de-sac),
    joined to the rest with chapter-2 style street planning and a few short loops. Roads are drawn chapter-1 style:
    rounded corners, kerbs, sidewalks, dashed centre lines, zebra crossings and little roundabouts where 2x2 roads meet. */
@@ -532,7 +518,7 @@ function settleFloaters(dt) {
   }
 }
 /* --- building the city for one game --- */
-const ZONE_FILL = {start: '#b1b456', down: '#ccbcad', market: '#e1bb9a', houses: '#b4b764', park: '#aeb152', campus: '#cccd97', yard: '#b3b65d', edge: '#a2a454', momo: '#decab9'};
+const ZONE_FILL = {start: '#b1b456', down: '#ccbcad', market: '#e1bb9a', houses: '#b4b764', park: '#aeb152', campus: '#cccd97', yard: '#b3b65d', edge: '#a2a454', plaza: '#decab9'};
 // pre: a city planned elsewhere (the multiplayer server sends one); without it a new one is planned here
 function buildCity(pre) {
   floaters.clear();
@@ -566,7 +552,7 @@ function hideInst(o) { _m4.makeScale(0, 0, 0); o.im.setMatrixAt(o.n, _m4); o.im.
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ground: real flat geometry (crisp at any size). Kerb, sidewalk and asphalt are drawn per street cell as a rounded
-   square plus an arm towards each joining street, MoMo City chapter 1 style, so corners come out rounded */
+   square plus an arm towards each joining street, city chapter 1 style, so corners come out rounded */
 const PLANE = new THREE.PlaneGeometry(1, 1), DISC = new THREE.CircleGeometry(1, 28);
 const RSQ = {};
 function rsqGeo(w, r) { const k = w + '|' + r; if (RSQ[k]) return RSQ[k]; const s = new THREE.Shape(), h = w / 2; s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return RSQ[k] = new THREE.ShapeGeometry(s, 4); }
@@ -595,7 +581,7 @@ function makeGround(lay) {
   }
   // roundabout islands where a 2x2 of street meets
   blocks.forEach(([r, c]) => { const x = cellX(c) + S / 2, z = cellX(r) + S / 2; parts.push(rsq(x, z, 1.7, .5, Y4, '#b9b2a2'), rsq(x, z, 1.55, .45, Y4 + .01, '#d7d0c0'), rsq(x, z, 1.2, .35, Y5, '#9da044')); });
-  // markings, MoMo City style: dashed centre lines on plain streets; one zebra crossing on each arm leaving a junction
+  // markings, city style: dashed centre lines on plain streets; one zebra crossing on each arm leaving a junction
   // (two junctions side by side share a single crossing on the edge between them); round a 2x2 roundabout, a dashed
   // lane ring about its island, and crossings on the roads leading out of it
   const blockOf = new Int32Array(NC * NC).fill(-1);
@@ -614,7 +600,7 @@ function makeGround(lay) {
       else if (i < j) zebra(x, z, a, b, 2);                                                    // junction next to junction: one crossing, on the shared edge
     });
   }
-  // round each roundabout island (MoMo City chapter 1): a crossing from the island out to the pavement in the middle of
+  // round each roundabout island (city chapter 1): a crossing from the island out to the pavement in the middle of
   // each side, and the lane line round the island as L-shaped corners. Measured so nothing touches:
   // island kerb to 0.85, lane line on the street centres at 2, tarmac edge at 3.3
   blocks.forEach(([r, c]) => {
@@ -630,7 +616,7 @@ function makeGround(lay) {
       for (const m of [1.55, .9]) parts.push(flat(cx + sx * m, cz + sz * h, .4, .12, Y4, W), flat(cx + sx * h, cz + sz * m, .12, .4, Y4, W));
     }
   });
-  // ponds, and the plazas round MoMo and Primary
+  // ponds, and the plazas round the central tower and Primary
   (city.ponds || []).forEach(([x, z]) => parts.push(disc(x, z, 1.55, 1.25, Y1, '#c2bcad', .3), disc(x, z, 1.4, 1.1, Y2, '#709ead', .3), disc(x, z, 1.2, .9, Y3, '#92bcca', .3)));
   const mc = cellX(lay.M0) + S / 2; parts.push(disc(mc, mc, 3.9, 3.9, Y1, '#f8f1e2'), disc(mc, mc, 3.7, 3.7, Y2, '#f4dbd7'));
   (city.plazas || []).forEach(cells => { const i = cells[0], x = cellX(i % NC) + S / 2, z = cellX(i / NC | 0) + S / 2; parts.push(rsq(x, z, 7.4, 1.2, Y1, '#f2e5d9'), rsq(x, z, 6, 1, Y2, '#f4dbd7')); });
@@ -645,7 +631,7 @@ function makeGround(lay) {
 }
 
 /* ---------------- scenery outside the city: built once, never edible ----------------
-   North: wooded hills under MoMo City's pointed grey peaks with snow caps. West: rice terraces. South: flower meadows.
+   North: wooded hills under the city's pointed grey peaks with snow caps. West: rice terraces. South: flower meadows.
    East: a lake with sandy shores, peaks behind it. The land sits a little below the city slab, so the city reads as a diorama. */
 const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const noise2 = (x, z) => (Math.sin(x * .11) + Math.sin(z * .13 + 1.7) + Math.sin((x + z) * .07 + .5) + Math.sin((x - z) * .19) * .6) / 3.6;
@@ -731,7 +717,7 @@ function makeScenery() {
   }
   for (let k = 0; k < 6; k++) { const z = rnd(-LAKE.b * .7, LAKE.b * .7), x = LAKE.x + rnd(-LAKE.a * .6, LAKE.a * .6); if (landAt(x, z).h < -1) place(boat, x, -.35, z, 1.4, rnd(0, 6)); }
 
-  // MoMo City's mountains: a base ring, a ridge ring, a shoulder ring and a blunt apex; the snowy ones get a zig-zag snow line
+  // the city's mountains: a base ring, a ridge ring, a shoulder ring and a blunt apex; the snowy ones get a zig-zag snow line
   const seeded = n => { let v = n * 9301 + 49297; return () => { v = (v * 9301 + 49297) % 233280; return v / 233280; }; };
   const peak = (seed, seg, snow, x, y, z, Rr, Hh, rot, rockC) => {
     const Rn = seeded(seed), V = (a, b, c2) => new THREE.Vector3(a, b, c2), Pp = [], Q = [], T = [], off = Rn() * 6, pos2 = [], cols = [];
@@ -796,7 +782,7 @@ function removeBall(e) { if (e.tag) e.tag.remove(); world.remove(e.ballG); world
 let B = null, rivals = [];
 function resetBalls() {
   if (B) removeBall(B); rivals.forEach(removeBall); rivals = [];
-  B = makeBall(P.pink, P.momo); B.isPlayer = true;
+  B = makeBall(P.pink, P.deep); B.isPlayer = true;
   B.x = city.start[0]; B.z = city.start[1]; B.lastDrop = 0; B.bumpTip = false; B.combo = 0; B.comboT = 0; B.fever = 0; B.dashCd = 0;
   // four rivals start in other parts of town, some smaller and some bigger than you
   const sizes = [.22, .26, .42, .58], taken = [city.start];   // two you can soon eat, one biter, one that could swallow you
@@ -812,7 +798,7 @@ function spawnRival(k, x, z, r) {
   e.name = name; e.k = k; e.x = x; e.z = z; e.r = e.rT = e.r0 = r; e.think = 0; e.goal = null; e.tired = 0; e.stuck = 0;
   e.pers = pers; e.hunter = e.pers === 'tease'; e.bitesLeft = bitesFor(e); e.chaseT = 0; e.seekT = 0;
   // a little load already stuck on, sized to the ball, so it looks like it has been busy
-  const load = KIND_LIST.filter(kd => kd.s <= r * .55 && kd.s >= r * .12 && !['primary', 'momo'].includes(kd.id));
+  const load = KIND_LIST.filter(kd => kd.s <= r * .55 && kd.s >= r * .12 && !['primary', 'central'].includes(kd.id));
   for (let n = 0; n < 9 && load.length; n++) { const kd = pick(load), m = new THREE.Mesh(kd.geo, MAT); _d.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(r * .8); m.position.copy(_d); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); e.rollG.add(m); e.items.push({m, s: kd.s, label: kd.label, cat: kd.cat, h: kd.h}); }
   e.tag = document.createElement('div'); e.tag.className = 'rtag'; e.tag.style.setProperty('--c', col); $('#tags').appendChild(e.tag);
   rivals.push(e); return e;
@@ -1416,7 +1402,7 @@ function rivalAI(e, dt) {
   else if (e.goal.flee) { wx = -dx; wz = -dz; if (INF) { const n = d || 1; [wx, wz] = infFlee(e, wx / n, wz / n); } }
   else if (e.goal.o) { if (!e.goal.o.alive) e.think = 0; wx = e.goal.o.x - e.x; wz = e.goal.o.z - e.z; }
   else { wx = e.goal.x - e.x; wz = e.goal.z - e.z; if (Math.hypot(wx, wz) < 2) e.think = 0; }
-  // the landmarks (Primary, MoMo) are the player's prize: rivals never aim for them and steer round them when close,
+  // the landmarks (Primary, the central tower) are the player's prize: rivals never aim for them and steer round them when close,
   // so they only get swallowed by a rival in a real accident (being chased into one, say)
   { const nm = Math.hypot(wx, wz) || 1; wx /= nm; wz /= nm; }
   for (const lm of city.landmarks) {
@@ -1814,7 +1800,7 @@ function floatLabel(text, big, shout, cls) {
   pinsEl.appendChild(el); pinX(el, x + rnd(-30, 30)); setTimeout(() => el.remove(), 1150);
 }
 
-/* ---------------- sparkles (TechDay style, solid colours) ---------------- */
+/* ---------------- sparkles (solid colours) ---------------- */
 const sparkLayer = document.createElement('div'); sparkLayer.className = 'sparkfx'; document.body.appendChild(sparkLayer);
 const STAR = 'M12 0C12.9 6.6 17.4 11.1 24 12C17.4 12.9 12.9 17.4 12 24C11.1 17.4 6.6 12.9 0 12C6.6 11.1 11.1 6.6 12 0Z';
 function sparkle(x, y, light, spread = 22, rise = 0) {
@@ -1826,17 +1812,12 @@ function sparkle(x, y, light, spread = 22, rise = 0) {
   el.animate([{transform: `translate(${x0}px,${y0}px) scale(0)`, opacity: 0}, {transform: `translate(${x0 + dx * .25}px,${y0 + dy * .2}px) scale(1) rotate(${r * .3}deg)`, opacity: 1, offset: .2}, {transform: `translate(${x0 + dx}px,${y0 + dy}px) scale(0) rotate(${r}deg)`, opacity: 0}], {duration: t, easing: 'ease-out'}).onfinish = () => el.remove();
 }
 function sparkleAt3D(power) { const [x, y] = screenOf(B.x, B.r * 1.4, B.z); for (let k = 0; k < Math.round(5 * power); k++) sparkle(x, y, true, 60 * power, 50 * power); }
-{
-  let lx = -99, ly = -99, lt = 0; const SEL = '.tdh, .tdhead a, .tdband, .tdlink';
-  document.addEventListener('pointermove', e => { const host = e.target.closest && e.target.closest(SEL); if (!host) return; const now = performance.now(); if (Math.hypot(e.clientX - lx, e.clientY - ly) < 9 && now - lt < 60) return; lx = e.clientX; ly = e.clientY; lt = now; sparkle(e.clientX, e.clientY, !host.classList.contains('tdh')); if (Math.random() < .5) sparkle(e.clientX, e.clientY, !host.classList.contains('tdh')); }, {passive: true});
-  document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const host = e.target.closest && e.target.closest(SEL); if (!host) return; for (let k = 0; k < 4; k++) sparkle(e.clientX, e.clientY, !host.classList.contains('tdh')); }, {passive: true});
-}
 // press feedback for buttons (set by script: :active is unreliable on iPhone) and a ripple
 {
   const unpress = () => document.querySelectorAll('.pressed').forEach(x => x.classList.remove('pressed'));
   ['pointerup', 'pointercancel', 'blur'].forEach(t => addEventListener(t, unpress, true));
   document.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('button, .tdlink'); if (!b || b.disabled) return; b.classList.add('pressed');
+    const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return; b.classList.add('pressed');
     if (!b.classList.contains('go')) return; const r = b.getBoundingClientRect();
     let w = b.querySelector(':scope > .ripw'); if (!w) { w = document.createElement('span'); w.className = 'ripw'; b.appendChild(w); }
     const d = document.createElement('span'); d.className = 'rip'; d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px'; d.style.setProperty('--rs', Math.ceil(Math.hypot(r.width, r.height) / 8));
@@ -1848,9 +1829,6 @@ function sparkleAt3D(power) { const [x, y] = screenOf(B.x, B.r * 1.4, B.z); for 
 const veil = $('#veil'), panelEl = $('#panel');
 function panel(html) { panelEl.innerHTML = html; veil.hidden = false; panelEl.scrollTop = 0; }
 function closePanel() { veil.hidden = true; }
-const TD_BRAND = `<div class="brandbar"><img src="${TD_LOCK}" alt="MoMo TechDay '26"></div>`;
-const TD_HEAD = `<div class="tdhead">${TD_BRAND}<a href="https://techday.momo.vn/" target="_blank" rel="noopener"><b>Imagine The Future Workspace</b><span>Human centered ✦ AI powered</span></a></div>`;
-const TD_BAND = `<a class="tdband" href="https://techday.momo.vn/" target="_blank" rel="noopener"><img src="${TD_KEYS}" alt=""><div><b>Imagine The Future Workspace</b><span>Human centered ✦ AI powered</span></div><i>→</i></a>`;
 // small line icons for links and notes (they take the text colour)
 const MINI = {
   people: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.8 19.5c.5-3.6 3-5.6 6.2-5.6s5.7 2 6.2 5.6M15.6 4.8a3.4 3.4 0 0 1 0 6.4M17.6 14.4c2 .7 3.3 2.4 3.6 5.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -1888,7 +1866,7 @@ function title() {
   const best = store.get('best', 0), seen = store.get('seen', false), exOk = store.get('explore', false), lb = !!lbUrl();
   // one screen, no scrolling on a small phone: play first, the two other modes under it, then a row of small tiles.
   // How to play and the settings have pages of their own (a first game starts with the tutorial anyway)
-  panel(`${TD_HEAD}<h1>Cache <span>Lăn</span></h1>
+  panel(`<h1>Cache <span>Lăn</span></h1>
     <p class="tagline"><b>Nuốt mọi thứ nhỏ hơn mình</b> để lớn dần. Có <b>${DUR} giây</b></p>
     <button class="go" id="start">Bắt đầu lăn${best ? `<small class="gsub">Kỷ lục của bạn ${fmtBig(best)} m</small>` : ''}</button>
     <button class="go inf" id="toInf"${seen ? '' : ' disabled'}>${INF_EM}<span class="infTx"><b>CACHE INVALIDATION</b><small class="gsub">${!seen ? `${MINI.lock}Chơi 1 ván để mở` : store.get('infBest', 0) ? `Kỷ lục ${infFmt(store.get('infBest', 0))}` : 'Chế độ vô tận'}</small></span></button>
@@ -1917,16 +1895,11 @@ function settings() {
   $('#setBack').onclick = title;
 }
 function about(back) {
-  const rings = [34, 58, 82, 106, 130, 154].map(r => `<rect x="${170 - r}" y="${100 - r}" width="${2 * r}" height="${2 * r}" rx="${Math.round(r * .32)}"/>`).join('');
-  panel(`<div class="tdtop">${TD_BRAND}<button class="tdi" id="abInfo" aria-label="Thông tin">i</button></div>
-    <div class="tdh"><svg class="tdrings" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${rings}</svg><img class="tdkc" src="${TD_KEYS_W}" alt="">
-      <div class="tdt"><small>MOMO TECHDAY 2026</small><h2>Imagine<br>The Future<br>Workspace</h2><span>Human centered ✦ AI powered</span></div></div>
-    <div class="tdacts"><div><i>✦</i><b>Tech Contest</b><small>Cuộc thi AI cho sinh viên</small></div><div><i>✦</i><b>TechDay</b><small>Khám phá AI phía sau MoMo</small></div><div><i>✦</i><b>MoMo Talent 2027</b><small>Tài năng công nghệ trẻ</small></div></div>
-    <a class="tdlink" href="https://techday.momo.vn/" target="_blank" rel="noopener"><img src="${TD_KEYS}" alt=""><span><b>Khám phá TechDay</b><small>techday.momo.vn</small></span><i>→</i></a>
-    <button class="go alt" id="abBack">Quay lại</button>
-    <p class="tdsecret" id="abSecret" hidden>Cache Lăn, Bùi Việt Dũng, Core Service, đồ hoạ tham khảo <a href="https://github.com/QingTian1927/rune-race" target="_blank" rel="noopener">Rune Race</a></p>`);
+  panel(`<h2>Giới thiệu</h2>
+    <p class="aboutTx">Cache Lăn, minigame 3D của Đội Core Service. Lăn một cục Cache khắp thành phố, nuốt mọi thứ nhỏ hơn mình để lớn dần.</p>
+    <p class="aboutTx">Tác giả Bùi Việt Dũng. Đồ hoạ tham khảo <a href="https://github.com/QingTian1927/rune-race" target="_blank" rel="noopener">Rune Race</a>.</p>
+    <button class="go alt" id="abBack">Quay lại</button>`);
   $('#abBack').onclick = back;
-  $('#abInfo').onclick = () => { const p = $('#abSecret'); p.hidden = !p.hidden; if (!p.hidden) p.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 }
 function startGame() {
   endTutorial();
@@ -2018,7 +1991,7 @@ function missPick() {
   }
   if (best >= 15) {
     pool[2].push({type: 'combo', n: 2500}, {type: 'fever', n: 10}, {type: 'size', m: 30, by: 50}, {type: 'clean', m: 25});
-    const momo = land('momo'); if (momo) pool[2].push({type: 'eat', label: momo.k.label, n: 1, icon: momo.k, land: true, by: 40});
+    const central = land('central'); if (central) pool[2].push({type: 'eat', label: central.k.label, n: 1, icon: central.k, land: true, by: 40});
     if (best >= 25 && rivals[3] && !MP.on) pool[2].push({type: 'rival', rv: rivals[3], n: 1});   // Lá: only 35 m will do
   } else {
     pool[2].push({type: 'combo', n: 1200}, {type: 'fever', n: 6}, {type: 'size', m: 22, by: 50}, {type: 'clean', m: 15});
@@ -2031,10 +2004,10 @@ function missPick() {
   MS.deal = tiers.map(t => { const q = pickOne(t, used); if (!q) return null; used.add(q.type === 'cat' ? 'cat' : q.type); if (q.type === 'eat') used.add('eat:' + q.label);
     return Object.assign(q, {tier: t, have: 0, done: false, fail: false, text: missText(q)}); }).filter(Boolean);
   // now and then a special one in place of an easy card: Schrödinger's cat. How many have you swallowed? Nobody knows until the box is opened
-  // or, for players who have been 20 m, the big one in place of the hard card: swallow all four MoMo landmarks
-  const LANDS = [['walletM', 'Ví MoMo'], ['primary', 'Tháp Primary'], ['pigM', 'Heo đất'], ['momo', 'Toà MoMo']], hi = MS.deal.findIndex(q => q.tier === 2);
+  // or, for players who have been 20 m, the big one in place of the hard card: swallow all four landmarks
+  const LANDS = [['walletM', 'Ví khổng lồ'], ['primary', 'Tháp Primary'], ['pigM', 'Heo đất'], ['central', 'Toà Trung Tâm']], hi = MS.deal.findIndex(q => q.tier === 2);
   if (best >= 20 && hi >= 0 && !MP.on && LANDS.every(([id]) => { const o = land(id); return o && o.alive; }) && Math.random() < .2)
-    MS.deal[hi] = {type: 'lands', labels: LANDS.map(([id]) => KINDS[id].label), short: LANDS.map(([, n]) => n), got: [], n: 4, icon: KINDS.momo, tier: 3, cost: 2, bonus: 2.5, have: 0, done: false, fail: false, text: 'Nuốt trọn 4 biểu tượng MoMo', note: 'Toà MoMo, tháp Primary, heo đất, ví MoMo'};
+    MS.deal[hi] = {type: 'lands', labels: LANDS.map(([id]) => KINDS[id].label), short: LANDS.map(([, n]) => n), got: [], n: 4, icon: KINDS.central, tier: 3, cost: 2, bonus: 2.5, have: 0, done: false, fail: false, text: 'Nuốt trọn 4 biểu tượng của thành phố', note: 'Toà Trung Tâm, tháp Primary, heo đất, ví'};
   const cats = live.filter(o => o.k.id === 'catQ').length, has = (id, n = 1) => live.filter(o => o.k.id === id).length >= n, SP = [];
   if (has('theseus')) SP.push({type: 'theseus', n: 2, icon: KINDS.theseus, text: 'Con tàu của Theseus', note: 'Nuốt con tàu, chờ nó được đóng lại bằng ván mới, rồi nuốt tiếp', doneMsg: 'Vẫn là con tàu đó chứ?'});
   if (has('mobius')) SP.push({type: 'mobius', n: 2, icon: KINDS.mobius, text: 'Đi hết dải Möbius', note: 'Nuốt dải Möbius, lăn thật xa rồi quay về đúng chỗ đó', doneMsg: 'Đã đi hết một vòng!'});
@@ -2354,7 +2327,7 @@ function endCineCleanup() {
    It lives beside the game rather than inside it: its own mode, its own input, its own camera; the ball and the rivals are
    just hidden. Leaving it rebuilds the city, so the next game starts exactly as it always does. */
 const EX = {on: false};
-const exSpots = () => [['Quảng trường MoMo', 'momo'], ['Tháp Primary', 'primary'], ['Heo đất', 'pigM'], ['Ví MoMo', 'walletM']]
+const exSpots = () => [['Quảng trường Trung Tâm', 'central'], ['Tháp Primary', 'primary'], ['Heo đất', 'pigM'], ['Ví khổng lồ', 'walletM']]
   .map(([n, id]) => { const o = city.landmarks.find(l => l.k.id === id); return o && {n, id, x: o.x, z: o.z, d: 22 + o.s * 5}; }).filter(Boolean)
   .concat([{n: 'Hồ nước', x: LAKE.x - 6, z: 0, d: 70}, {n: 'Ruộng bậc thang', x: -(IN + 20), z: 0, d: 60}]);
 const exPitch = d => .62 + (1.15 - .62) * Math.min(1, Math.max(0, (d - 6) / 120));   // low over the street close up, more of a map from high up
@@ -2368,7 +2341,7 @@ function explore() {
   const sp = exSpots()[0] || {x: 0, z: 0, d: 40};
   Object.assign(EX, {x: sp.x, z: sp.z, d: sp.d, yaw: G.camYaw, gx: sp.x, gz: sp.z, gd: sp.d, gyaw: G.camYaw, fly: null, pts: new Map(), keys: new Set(), pick: null, pickT: 0});
   const ui = document.createElement('div'); ui.id = 'exUI';
-  ui.innerHTML = `<button class="exBack" id="exBack">← Màn chính</button><div class="exHint">${DESK ? 'Kéo để di chuyển, lăn chuột để phóng to, chuột phải để xoay, nháy đúp để bay tới' : 'Kéo để di chuyển, chụm 2 ngón để phóng to, xoay, chạm 2 lần để bay tới'}<br>Chạm vào toà MoMo, tháp Primary… để xem bí mật</div>
+  ui.innerHTML = `<button class="exBack" id="exBack">← Màn chính</button><div class="exHint">${DESK ? 'Kéo để di chuyển, lăn chuột để phóng to, chuột phải để xoay, nháy đúp để bay tới' : 'Kéo để di chuyển, chụm 2 ngón để phóng to, xoay, chạm 2 lần để bay tới'}<br>Chạm vào toà Trung Tâm, tháp Primary… để xem bí mật</div>
     <div class="exSpots">${exSpots().map((p, i) => `<button data-i="${i}"${p.id && SECRETS[p.id] && !secretDone(p.id) ? ' class="unread"' : ''}>${p.n}</button>`).join('')}</div><div class="exSecret" id="exSecret" hidden></div><div class="exPoint off" id="exPoint"><span>Chạm vào đây để xem bí mật</span></div><div class="exTag" id="exTag" hidden></div>
     <button class="exCollBtn" id="exCollBtn">${MINI.book}Bộ sưu tập <b>${coll.size}/${COLL_ALL.length}</b></button><button class="exSlotBtn" id="exSlotBtn">${SLOT_IC}Quay sự kiện</button><div class="exSlot" id="exSlot" hidden>${slotHTML('', '✦ Sự kiện ✦')}</div><div class="exToast" id="exToast" hidden></div>`;
   document.body.appendChild(ui); EX.ui = ui; exEvStart();
@@ -2422,14 +2395,14 @@ function exUpdate(dt) {
 }
 // what people and animals say when you tap them while exploring (fairly often, not always)
 const SAY = {
-  personP: ['Áo hồng màu MoMo đó nha!', 'Hôm nay trời đẹp ghê.', 'Bạn cũng đi dạo hả?'], personB: ['Trưa nay ăn gì ta?', 'Mỗi ngày 10 nghìn bước!', 'Thành phố này dễ thương ghê.'],
+  personP: ['Áo hồng này đẹp nha!', 'Hôm nay trời đẹp ghê.', 'Bạn cũng đi dạo hả?'], personB: ['Trưa nay ăn gì ta?', 'Mỗi ngày 10 nghìn bước!', 'Thành phố này dễ thương ghê.'],
   personY: ['Nắng vàng như áo tui!', 'Đi mua cà phê nè.', 'Chào bạn nha!'], personG: ['Sống xanh, sống khoẻ!', 'Nhớ phân loại rác nha.', 'Đi bộ cho đỡ kẹt xe.'],
   personR: ['Trễ giờ rồi, đi lẹ thôi!', 'Hôm nay tui hên lắm nè.', 'Đèn đỏ thì dừng nha!'], personNon: ['Nón lá che nắng mát lắm!', 'Đi chợ sớm cho rau tươi.', 'Con ăn cơm chưa?'],
   personOld: ['Một, hai, ba, bốn… vươn vai!', 'Sáng nào ông cũng đi bộ đó.', 'Trẻ thì phải tập thể dục nha cháu!'],
   girlY: ['Váy mới đó, đẹp không?', 'Đi cà phê với bạn nè.', 'Chụp giùm tấm hình nha!'], girlB: ['Còn 2 cây số nữa thôi!', 'Buộc tóc lên cho dễ chạy.', 'Sáng nay chạy được 5 cây rồi!'],
   girlAoDai: ['Đi chụp kỷ yếu nè!', 'Gió thổi bay tà áo luôn.', 'Áo dài là đẹp nhất!'], grandma: ['Rau hôm nay rẻ lắm cháu ơi!', 'Bà mua chè cho cháu nè.', 'Ăn no chưa cháu?', 'Mặc thêm áo kẻo lạnh!'],
   memeMilkTea: ['Full topping, ít đá, 50% đường!', 'Ly thứ ba trong ngày thôi mà.', 'Trân châu là chân ái!'], memeTiktok: ['Bắt trend chưa?', 'Năm, sáu, bảy, tám… quay!', 'Lên xu hướng là cái chắc!'],
-  memeSleepy: ['Cho ngủ thêm 5 phút…', 'Zzz…', 'Hôm qua thức khuya debug…', 'Lại thứ Hai rồi hả?'], memeShopping: ['Chốt đơn! Chốt đơn!', 'Freeship cho bạn nè!', 'Quét MoMo cho nhanh nha!'],
+  memeSleepy: ['Cho ngủ thêm 5 phút…', 'Zzz…', 'Hôm qua thức khuya debug…', 'Lại thứ Hai rồi hả?'], memeShopping: ['Chốt đơn! Chốt đơn!', 'Freeship cho bạn nè!', 'Quét mã cho nhanh nha!'],
   memeUncle: ['Uống trà đá không cháu?', 'Hồi xưa chú lăn giỏi lắm đó.', 'Ngồi xuống đây chú kể nghe.'], memeDino: ['Graooo!', 'Bộ đồ này nóng lắm á.', 'Ai bảo khủng long tuyệt chủng?'],
   memeBanana: ['Chuối chưa chín đâu!', 'Đừng bóc tớ!', 'Giàu kali lắm đó.'], memeSelfie: ['Khoan, cho chụp cái đã!', 'Góc này lên hình đẹp!', 'Ánh sáng chuẩn luôn!'],
   memeGym: ['Hôm nay tập ngực!', 'Ức gà luộc hoài ngán quá.', 'Tay to vậy đủ chưa?'], memeDeadline: ['Deadline dí sát rồi!', 'Máy em chạy được mà…', 'Ai merge thẳng vào main vậy?', 'Còn 5 phút, deploy luôn!'],
@@ -2438,7 +2411,7 @@ const SAY = {
   dogCorgi: ['Chân ngắn mà chạy nhanh!', 'Mông tròn xinh không?', 'Gâu gâu!'], cat: ['Meo~', 'Vuốt ve đi, tớ cho phép.', 'Hộp đâu rồi?'], catBlack: ['Meo~', 'Mèo mun mà may mắn nha!', 'Đang rình chuột, suỵt!'],
   catGrey: ['Méo!', 'Đang phơi nắng, đừng phiền.', 'Cá đâu?'], catLoaf: ['…', 'Tớ là ổ bánh mì.', 'Không nhúc nhích đâu.'], catBox: ['Hộp này của tớ!', 'Vừa khít luôn!'], theseus: ['Tấm ván này mới thay hôm qua.', 'Thay hết ván rồi, tớ có còn là tớ?', 'Thần Theseus từng đi tớ đấy!'], mobius: ['Kiến bò trên tớ mãi không hết đường.', 'Mặt trong là mặt ngoài!', 'Cắt đôi tớ ra thử xem?'], klein: ['Tớ không có bên trong, cũng chẳng có bên ngoài.', 'Rót nước vào tớ thử xem?', 'Nhà toán học thích tớ lắm!'],
   chick: ['Chiếp chiếp!', 'Mẹ ơi chờ con!'], chicken: ['Ò ó o!', 'Dậy đi làm thôi!', 'Cục ta cục tác!'], pigeon: ['Gù gù~', 'Có bánh mì vụn không?', 'Tớ đi đưa thư nè.'],
-  rabbit: ['Có cà rốt không?', 'Tai tớ nghe hết đó!', 'Nhảy nhảy!'], pig: ['Ụt ịt!', 'Ăn xong lại ngủ.', 'Heo đất MoMo là họ hàng tớ!'], goat: ['Beee~', 'Cỏ chỗ này ngon ghê.'],
+  rabbit: ['Có cà rốt không?', 'Tai tớ nghe hết đó!', 'Nhảy nhảy!'], pig: ['Ụt ịt!', 'Ăn xong lại ngủ.', 'Heo đất khổng lồ là họ hàng tớ!'], goat: ['Beee~', 'Cỏ chỗ này ngon ghê.'],
   cow: ['Bòooo~', 'Sữa tươi mỗi sáng nè!'], buffalo: ['Ummmo~', 'Trâu chậm uống nước đục.', 'Đi cày về rồi đây.']
 };
 const SAY_CAT = {'bạn đi ké': ['Chào bạn!', 'Hôm nay trời đẹp ghê.'], 'hội meme': ['Hí hí!'], 'thú cưng': ['…'], 'động vật': ['…']};
@@ -2465,22 +2438,21 @@ function exShowTag(best, talk) {
   tag.className = 'exTag' + (say ? ' talk' : ''); tag.innerHTML = `${say ? '<q></q>' : ''}<b></b>${st}`; tag.querySelector('b').textContent = l; if (say) { tag.querySelector('q').textContent = say; EX.said = say; }
   EX.pick = best; EX.pickT = say ? 4.5 : 3.5; buzz(8); tone(990, .05, 'triangle', .05); if (say) setTimeout(() => tone(1320, .05, 'triangle', .04), 70);
 }
-// ---- secrets of the landmarks (explore only): tap MoMo, Primary, the giant piggy bank or the wallet for a short note from
-// the event's approved copy (TECHDAY '26 toolkit), with a link to TechDay or MoMo Career. A sparkle marks what is still unread.
+// ---- secrets of the landmarks (explore only): tap the central tower, Primary, the giant piggy bank or the wallet for a short
+// note about the city. A sparkle marks what is still unread.
 const SECRETS = {
-  momo: {name: 'Imagine The Future Workspace', sub: 'Human centered ✦ AI powered', cta: ['Tìm hiểu TechDay', 'https://techday.momo.vn/'], items: [
-    'MoMo đã và đang kết hợp trí tuệ nhân tạo (AI) với sự thấu hiểu con người để tạo ra những sản phẩm phục vụ hàng triệu người dùng.',
-    'AI rất mạnh, nhưng nếu không có sự thấu hiểu và đồng cảm của con người dẫn đường, AI khó trở thành giải pháp thực sự hữu ích. MoMo tin rằng, những giải pháp thực sự có giá trị chỉ ra đời khi công nghệ và con người cùng song hành.']},
-  primary: {name: 'Tech Contest', cta: ['Đăng ký thi', 'https://techday.momo.vn/'], items: [
-    'Lần đầu tiên, cuộc thi công nghệ của MoMo mở rộng cho sinh viên, với mục tiêu tìm kiếm những giải pháp mới ứng dụng AI để kiến tạo nơi làm việc tương lai.',
-    ['Sân chơi về công nghệ và AI dành cho sinh viên', 'Giải những bài toán thực tế của MoMo, với cơ hội đưa sản phẩm đến tay người dùng thật trên ứng dụng MoMo'],
-    'Ba đội xuất sắc nhất nhận giải thưởng tiền mặt lên tới 50tr và tấm vé vào thẳng vòng phỏng vấn với Ban lãnh đạo của chương trình MoMo Talent 2027.']},
-  pigM: {name: 'TechDay', cta: ['Tìm hiểu TechDay', 'https://techday.momo.vn/'], items: [
-    'Cơ hội để các bạn trẻ đam mê công nghệ bước vào “hậu trường” của MoMo, khám phá cách MoMo ứng dụng AI để tạo ra những sản phẩm tài chính phục vụ hàng triệu người dùng.',
-    ['Nghe chia sẻ từ những người dẫn đầu trong ngành công nghệ tại VN', 'Trò chuyện “thật” về sự nghiệp và nơi làm việc tương lai trong thời đại AI', 'Trải nghiệm trực tiếp những ứng dụng công nghệ chưa từng thấy']]},
-  walletM: {name: 'MoMo Talent 2027', cta: ['Ứng tuyển trên MoMo Career', 'https://momo.careers/'], items: [
-    'Bệ phóng giúp các bạn trẻ mới tốt nghiệp bước vào nơi làm việc tương lai ngay từ hôm nay, nơi các bạn được trao cơ hội làm chủ AI và từng bước trở thành thế hệ lãnh đạo tiếp theo của MoMo.',
-    ['Được đào tạo bài bản ngay từ bước đầu sự nghiệp', 'Làm việc và được kèm cặp trực tiếp bởi các chuyên gia trong ngành', 'Lộ trình thăng tiến nhanh', 'Được tham gia các dự án ứng dụng AI phục vụ hàng triệu người dùng']]}
+  central: {name: 'Toà nhà Trung Tâm', sub: 'Công trình cao nhất thành phố', items: [
+    'Toà nhà Trung Tâm đứng giữa quảng trường, với con đường vòng tròn bao quanh. Từ trên cao nhìn xuống, cả thành phố xoay quanh nó.',
+    'Đây là công trình to nhất thành phố. Cache đối thủ không dám ăn nó, nên chỉ người chơi mới có thể nuốt trọn toà nhà này.']},
+  primary: {name: 'Tháp Primary', items: [
+    'Tháp Primary là nơi mọi bộ nhớ đệm bắt đầu: dữ liệu gốc nằm ở đây, còn các Cache chỉ giữ bản sao cho nhanh.',
+    ['Cao gần bằng toà nhà Trung Tâm', 'Nằm trên khu đất trống gần quảng trường', 'Rất khó nuốt, hãy lớn thật to trước']]},
+  pigM: {name: 'Heo đất khổng lồ', items: [
+    'Chú heo đất to bằng cả một toà nhà, bụng đầy đồng xu. Nghe nói nó tiết kiệm từ hồi thành phố còn là một cái ruộng.',
+    ['Đứng ở vòng giữa thành phố', 'Có đồng xu vàng nhô lên ở khe trên lưng', 'Ngoài ra còn có một chiếc đuôi xoắn nhỏ xíu']]},
+  walletM: {name: 'Ví khổng lồ', items: [
+    'Chiếc ví dựng đứng giữa thành phố, thẻ nhô ra một nửa và đồng xu vương vãi quanh chân.',
+    ['Nằm ở phía đối diện với heo đất', 'Có khoá cài lớn màu vàng', 'Nuốt cả bốn công trình để hoàn thành thử thách lớn']]}
 };
 const SECRET_IDS = Object.entries(SECRETS).flatMap(([id, s]) => s.items.map((_, i) => id + ':' + i));
 const secretRead = new Set(store.get('secrets', []).filter(k => SECRET_IDS.includes(k)));
@@ -2493,12 +2465,11 @@ function secretOpen(o, step = 0) {
   const all = secretRead.size === SECRET_IDS.length, it = S.items[i], l = o.k.label, st = coll.has(l) ? '<span class="ok">✓ Đã có trong bộ sưu tập</span>' : '<span>Chưa có trong bộ sưu tập</span>';
   el.innerHTML = `<div class="esTop"><span class="esK">${SPARK}Bí mật, <b></b></span><button class="esX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
     <h3></h3>${S.sub ? '<div class="esSub"></div>' : ''}<div class="esBody"></div>
-    ${all && fresh ? '<div class="esAll">Bạn đã khám phá hết bí mật của thành phố! Cả ba hoạt động Tech Contest, TechDay, MoMo Talent 2027 có tại techday.momo.vn</div>' : ''}
-    <div class="esFoot"><span class="esN">${st}, Bí mật ${secretRead.size}/${SECRET_IDS.length}</span><div>${n > 1 ? `<button class="esNext">Tiếp ${i + 1}/${n}</button>` : ''}<a class="esCta" target="_blank" rel="noopener"></a></div></div>`;
+    ${all && fresh ? '<div class="esAll">Bạn đã khám phá hết bí mật của thành phố!</div>' : ''}
+    <div class="esFoot"><span class="esN">${st}, Bí mật ${secretRead.size}/${SECRET_IDS.length}</span><div>${n > 1 ? `<button class="esNext">Tiếp ${i + 1}/${n}</button>` : ''}</div></div>`;
   el.querySelector('.esK b').textContent = l; el.querySelector('h3').textContent = S.name; if (S.sub) el.querySelector('.esSub').textContent = S.sub;
   const body = el.querySelector('.esBody');
   if (Array.isArray(it)) { const ul = document.createElement('ul'); it.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }); body.appendChild(ul); } else { const p = document.createElement('p'); p.textContent = it; body.appendChild(p); }
-  const a = el.querySelector('.esCta'); a.textContent = S.cta[0]; a.href = S.cta[1];
   el.querySelector('.esX').onclick = secretClose; const nx = el.querySelector('.esNext'); if (nx) nx.onclick = () => secretOpen(o, 1);
   const wasOpen = !el.hidden; el.hidden = false; if (!wasOpen) { el.classList.remove('in'); void el.offsetWidth; } el.classList.add('in');
   EX.ui.querySelectorAll('.exSpots button').forEach(b => { const p = exSpots()[+b.dataset.i]; b.classList.toggle('unread', !!(p && p.id && SECRETS[p.id] && !secretDone(p.id))); });
@@ -2904,11 +2875,11 @@ const rankOf = m => m >= RANK.S ? 'S' : m >= RANK.A ? 'A' : m >= RANK.B ? 'B' : 
 const TITLE_CAT = {'đồ ăn vặt': 'Thánh ăn vặt', 'thú cưng': 'Kẻ thù của mèo cún', 'hội meme': 'Chúa tể meme', 'ô tô': 'Kẻ thù của kẹt xe', 'xe cộ': 'Ông trùm bãi xe',
   'nhà': 'Đội giải toả', 'cao ốc': 'Kẻ nuốt chọc trời', 'quán xá': 'Khách quen mọi quán', 'cây cối': 'Kẻ phá vườn', 'bạn đi ké': 'Bạn đồng hành quốc dân',
   'động vật': 'Bạn của sở thú', 'đồ lặt vặt': 'Thánh nhặt đồ rơi'};
-const TITLE_ALL = [...new Set(Object.values(TITLE_CAT).concat(['Huyền thoại Cache', 'Kẻ nuốt Toà MoMo', 'Thợ săn Cache', 'Ăn miếng trả miếng', 'Bao cát di động', 'Cuồng không phanh',
+const TITLE_ALL = [...new Set(Object.values(TITLE_CAT).concat(['Huyền thoại Cache', 'Kẻ nuốt Toà Trung Tâm', 'Thợ săn Cache', 'Ăn miếng trả miếng', 'Bao cát di động', 'Cuồng không phanh',
   'Cache hit 99,9%', 'Chiến thần nhiệm vụ', 'Tân binh Cache Lăn', 'Bữa trưa của đối thủ']))];
 function runTitle(dead) {
   if (dead) return `Bữa trưa của ${G.dead.name}`;
-  if (B.cats['toà MoMo']) return 'Kẻ nuốt Toà MoMo';
+  if (B.cats['toà Trung Tâm']) return 'Kẻ nuốt Toà Trung Tâm';
   const m = B.rT * M_PER_R, c = [];
   if (rankOf(m) === 'S') c.push('Huyền thoại Cache');
   if ((G.rivalsEaten || 0) >= 1) c.push('Thợ săn Cache');
@@ -2924,7 +2895,7 @@ function runTitle(dead) {
 function titleWhy(title, dead) {
   const top = Object.entries(B.cats).sort((a, b) => b[1] - a[1])[0];
   if (dead) return `Bị ${G.dead.name} nuốt mất trước khi hết giờ`;
-  const W = {'Kẻ nuốt Toà MoMo': 'Nuốt trọn Toà nhà MoMo, công trình to nhất thành phố',
+  const W = {'Kẻ nuốt Toà Trung Tâm': 'Nuốt trọn Toà nhà Trung Tâm, công trình to nhất thành phố',
     'Huyền thoại Cache': `Đạt hạng S với ${fmtBig(B.rT * M_PER_R)} m`, 'Thợ săn Cache': `Nuốt được ${G.rivalsEaten || 0} Cache đối thủ`,
     'Ăn miếng trả miếng': `Cắn trả đối thủ ${G.counters || 0} lần`, 'Bao cát di động': `Bị đối thủ cắn ${G.bites || 0} lần`,
     'Cuồng không phanh': `Vào chế độ cuồng ${G.fevers || 0} lần`, 'Cache hit 99,9%': `Combo dài nhất x${B.maxCombo || 0}`,
@@ -2994,7 +2965,7 @@ function results() {
     ${cats.length ? `<div class="ate">${cats.map(([c, n]) => `<span>${n} ${c}</span>`).join('')}</div>` : ''}
     ${exNew ? `<div class="exNew">${MINI.map}Đã mở khoá <b>Khám phá thành phố</b>! Vào từ màn chính.</div>` : ''}
     <button class="go out" id="cardBtn">${MINI.share}<span class="lbl">Tạo ảnh chia sẻ</span></button>
-    <button class="go" id="again">Lăn lại</button><button class="go alt" id="home">Màn chính</button>${TD_BAND}`);
+    <button class="go" id="again">Lăn lại</button><button class="go alt" id="home">Màn chính</button>`);
   $('#again').onclick = startGame; $('#home').onclick = () => { endCineCleanup(); buildCity(); resetBalls(); title(); };
   lbResults();
   G.share = {m, rank, line: dead ? `Bị ${G.dead.name} nuốt mất rồi!` : line, eaten: B.eaten, combo: B.maxCombo || 0, biggest: B.biggest ? B.biggest.label : '', dead, title: runT};
@@ -3038,14 +3009,13 @@ const loadImg = src => new Promise(res => { const i = new Image(); i.onload = ()
 async function shareCard(S) {
   try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 800))]); } catch (e) {}
   const W = 1080, Hc = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = Hc; const x = cv.getContext('2d');
-  const F = (w, s) => `${w} ${s}px "Space Mono", "IBM Plex Mono", ui-monospace, monospace`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', MOMO = '#7a2f10';
+  const F = (w, s) => `${w} ${s}px "Space Mono", "IBM Plex Mono", ui-monospace, monospace`, INK = '#3b2416', MUTED = '#6b4a35', PINK = '#b8431a', DEEP = '#7a2f10';
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
   x.fillStyle = '#f5ecd6'; x.fillRect(0, 0, W, Hc);
-  // header: the event's lockup on the left, the game's name on the right
-  const logo = await loadImg(TD_LOCK); if (logo) { const lh = 64; x.drawImage(logo, 60, 44, logo.width * lh / logo.height, lh); }
+  // header: the game's name
   x.textBaseline = 'alphabetic'; x.font = F(900, 52); const wL = x.measureText('Lăn').width;
-  x.textAlign = 'right'; x.fillStyle = PINK; x.fillText('Lăn', W - 60, 84); x.fillStyle = INK; x.fillText('Cache ', W - 60 - wL, 84);
-  x.fillStyle = MUTED; x.font = F(600, 24); x.fillText('Minigame, Đội Core Service', W - 60, 118);
+  x.textAlign = 'left'; x.fillStyle = INK; x.fillText('Cache ', 60, 84); const wC = x.measureText('Cache ').width; x.fillStyle = PINK; x.fillText('Lăn', 60 + wC, 84);
+  x.fillStyle = MUTED; x.font = F(600, 24); x.fillText('Minigame, Đội Core Service', 60, 118); x.textAlign = 'right';
   // the city, with the path
   const sx = 40, sy = 140, sw = W - 80, sh = 620, shot = shotCity(sw, sh);
   x.save(); rr(sx, sy, sw, sh, 40); x.clip(); x.drawImage(shot, sx, sy, sw, sh);
@@ -3072,7 +3042,6 @@ async function shareCard(S) {
   x.fillStyle = '#e2cebd'; x.fillRect(60, 1134, W - 120, 3);
   x.fillStyle = INK; x.font = F(800, 44); x.fillText('Bạn lăn được bao xa?', 60, 1196);
   x.fillStyle = MUTED; x.font = F(600, 29); x.fillText('Quét mã để chơi, ' + SHARE_HOST, 60, 1238);
-  x.fillStyle = MOMO; x.font = F(700, 26); x.fillText('MoMo TechDay 2026, techday.momo.vn', 60, 1274);
   if (typeof qrcode === 'function') { const q = qrcode(0, 'M'); q.addData(SHARE_URL); q.make(); const n = q.getModuleCount(), cell = Math.floor(118 / n), qs = cell * n, qx = W - 60 - qs - 10, qy = 1160;
     rr(qx - 10, qy - 10, qs + 20, qs + 20, 14); x.fillStyle = '#f8f1e2'; x.fill(); x.fillStyle = INK;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(qx + c * cell, qy + r * cell, cell, cell); }
@@ -3092,7 +3061,7 @@ async function shareOpen() {
   el.querySelector('#shX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
   if (DLCAP) el.querySelector('#shDl').onclick = e => { e.preventDefault(); DLCAP.save({filename: 'cache-lan.png', data: blob}).catch(err => {
     if (err && err.code !== 'declined' && err.code !== 'rate_limited') { const p = el.querySelector('p'); if (p) p.textContent = 'Không tải được ở đây, hãy nhấn giữ ảnh để lưu'; } }); };
-  if (canShare) el.querySelector('#shGo').onclick = () => navigator.share({files: [file], title: 'Cache Lăn', text: `Mình lăn được ${fmtBig(G.share.m)} m, hạng ${G.share.rank}! Bạn lăn được bao xa? ${SHARE_URL}\nMoMo TechDay 2026, Imagine The Future Workspace: https://techday.momo.vn/`}).catch(() => {});
+  if (canShare) el.querySelector('#shGo').onclick = () => navigator.share({files: [file], title: 'Cache Lăn', text: `Mình lăn được ${fmtBig(G.share.m)} m, hạng ${G.share.rank}! Bạn lăn được bao xa? ${SHARE_URL}`}).catch(() => {});
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in')); tone(1175, .06, 'triangle', .05);
 }
 
