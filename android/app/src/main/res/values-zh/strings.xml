@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">疯狂保龄球</string>
+    <string name="saved">图片已保存到相册</string>
+    <string name="save_failed">无法保存图片</string>
+</resources>

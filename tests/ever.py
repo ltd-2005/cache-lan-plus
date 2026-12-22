@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.goto(URL + '#lite'); pg.wait_for_selector('#toEver'); check('open from the first game', pg.is_enabled('#toEver'))
     ev("EV.force = EV_AT.map((_, k) => k)")   # the order as listed, city first; a run draws its own
     pg.click('#toEver'); pg.wait_for_function("__ev('G.mode') === 'play'", timeout=30000); hold(True)
-    r = ev("[EVER, INF, MS.list.length, +(B.rT * M_PER_R).toFixed(1), UNIT, EDGE]"); check('starts in the city: no missions, 1.5 m', r[:3] == [True, False, 0] and r[3] < 3 and r[4:] == [1, 60], r)
+    r = ev("[EVER, INF, boostN(), +(B.rT * M_PER_R).toFixed(1), UNIT, EDGE]"); check('starts in the city: no boosts yet, 1.5 m', r[:3] == [True, False, 0] and r[3] < 3 and r[4:] == [1, 60], r)
 
     # the moment the world opens up: the same picture, smaller numbers, the size you read does not change
     ev("readInput = () => [0, 0]; rivals.forEach(rv => { rv.x = B.x + 50; rv.z = B.z + 50; }); B.inv = 1e9; B.rT = B.r = 4.49; G.camD = camDist(); updateCamera(0)")
@@ -39,9 +39,9 @@ with sync_playwright() as p:
     ev("resetBalls(); B.inv = 1e9"); seen = []
     for k in range(14):
         ev("B.rT = B.r = 4.51"); run(3); seen.append(ev("[EV.n, evAt(EV.n).name, city.objs.filter(o => o.alive && EK[o.k.id]).length, world.children.length, EDGE]"))
-    check('fifteen worlds later it still goes on', all(s[2] > 60 and s[4] == 60 for s in seen if s[1] != 'Thành phố') and seen[-1][0] == 15 and len(set(s[1] for s in seen[:13])) == 13, [s[1:4] for s in seen])
+    check('fifteen worlds later it still goes on', all(s[2] > 60 and s[4] == 60 for s in seen if s[1] != 'City') and seen[-1][0] == 15 and len(set(s[1] for s in seen[:13])) == 13, [s[1:4] for s in seen])
     check('nothing piles up', seen[-1][3] < 150 and ev("EV.plates.length") <= 5, ev("EV.plates.length"))
-    r = ev("[1, 999, 1500, 2.5e6, 4e9, 3e13, 2e16, 1e40].map(everFmt)"); check('sizes stay readable', r[:4] == ['1 m', '999 m', '1,5 km', '2,5 nghìn km'] and all(len(x) < 28 for x in r), r)
+    r = ev("[1, 999, 1500, 2.5e6, 4e9, 3e13, 2e16, 1e40].map(everFmt)"); check('sizes stay readable', r[:4] == ['1 m', '999 m', '1.5 km', '2.5 thousand km'] and all(len(x) < 28 for x in r), r)
     # the order: every one of the fifteen before any comes back, never the same twice running, any of them first
     r = ev("""(() => { EV.force = null; const first = new Set(); let ok = EV_AT.length === 15, orders = new Set(); for (let k = 0; k < 400; k++) { everPlan(); evAt(44); const o = EV.order; first.add(o[0]); orders.add(o.join()); for (const s of [0, 15, 30]) ok = ok && new Set(o.slice(s, s + 15)).size === 15; for (let q = 1; q < 45; q++) ok = ok && o[q] !== o[q - 1]; } return [ok, first.size, orders.size]; })()""")
     check('random order: all fifteen before one comes back, any of them can be the start', r == [True, 15, 400], r)
@@ -65,9 +65,9 @@ with sync_playwright() as p:
     r = ev("[EV.n, everFmt(everM()), B.eaten]"); check('a playing bot gets to new places by itself in 4 minutes', r[0] >= 2, r)
 
     # stopping: pause, then the results; the record is kept and shown
-    ev("pause()"); check('pause offers to stop', pg.is_visible('#finish') and 'đã lăn' in ev("panelEl.textContent")); hold(False); pg.click('#finish'); pg.wait_for_selector('#again', timeout=8000)
-    r = ev("[panelEl.textContent, store.get('everBest', 0)]"); check('results with your size, record kept', 'To bằng' in r[0] and r[1] > 22, r[1])
-    pg.click('#home'); pg.wait_for_selector('#toEver'); r = ev("[EVER, UNIT, EDGE, SCENERY.scale.x, '#' + SKY.getHexString(), $('#toEver').textContent.includes('Kỷ lục')]"); check('back home: the city, the sky and the sizes are as they were', r == [False, 1, 60, 1, '#f0d6a0', True], r)
-    ev("startGame()"); pg.wait_for_function("__ev('G.mode') === 'play'", timeout=30000); r = ev("[EVER, INF, G.t > 50, $('#tmW').hidden, fmtM(.3)]"); check('the 60-second game is as it was', r[:3] == [False, False, True] and r[4] == '1,5 m', r)
+    ev("pause()"); check('pause offers to stop', pg.is_visible('#finish') and 'You have rolled for' in ev("panelEl.textContent")); hold(False); pg.click('#finish'); pg.wait_for_selector('#again', timeout=8000)
+    r = ev("[panelEl.textContent, store.get('everBest', 0)]"); check('results with your size, record kept', ' wide' in r[0] and r[1] > 22, r[1])
+    pg.click('#home'); pg.wait_for_selector('#toEver'); r = ev("[EVER, UNIT, EDGE, SCENERY.scale.x, '#' + SKY.getHexString(), $('#toEver').textContent.includes('Best')]"); check('back home: the city, the sky and the sizes are as they were', r == [False, 1, 60, 1, '#f0d6a0', True], r)
+    ev("startGame()"); pg.wait_for_function("__ev('G.mode') === 'play'", timeout=30000); r = ev("[EVER, INF, G.t > 50, $('#tmW').hidden, fmtM(.3)]"); check('the 60-second game is as it was', r[:3] == [False, False, True] and r[4] == '1.5 m', r)
     check('no page errors', not errs, errs); b.close()
 print('\n' + ('all passed' if not fails else 'FAILED: ' + ', '.join(fails))); sys.exit(1 if fails else 0)

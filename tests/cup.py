@@ -30,13 +30,13 @@ try:
             A.wait_for_timeout(1200); shot(A, f'c3-play{rnd}'); r = [ev(pg, '[MP.cup.round, MP.cup.final, MP.cup.live]') for pg in (A, C)]; check(f'round {rnd}', r[0] == r[1] == [rnd, rnd == 2, 6 if rnd == 1 else 4], r)
             if rnd == 1:
                 for pg in (A, C): pg.wait_for_function("__ev('MP.cupView') === 'on1'", timeout=45000)
-                C.wait_for_timeout(900); shot(A, 'c4-through'); shot(C, 'c5-through-small'); check('both go on, with a countdown', 'Chung kết bắt đầu sau' in A.inner_text('#mpLive') and 'Bạn đi tiếp' in C.inner_text('.panel h2'), A.inner_text('#mpLive'))
+                C.wait_for_timeout(900); shot(A, 'c4-through'); shot(C, 'c5-through-small'); check('both go on, with a countdown', 'the final starts in' in A.inner_text('#mpLive').lower() and 'you go through' in C.inner_text('.panel h2').lower(), A.inner_text('#mpLive'))
                 # (what somebody who is knocked out sees)
-                keep = ev(C, 'JSON.stringify(MP.cup)'); ev(C, 'mpHear({...MP.cup, out: {round: 1, rank: 5}})'); C.wait_for_timeout(500); shot(C, 'c6-out'); check('knocked out: place shown', 'Bạn dừng ở vòng 1' in C.inner_text('.panel h2') and 'Hạng 5 trong 6' in C.inner_text('.panel')); ev(C, f'mpHear({keep})')
+                keep = ev(C, 'JSON.stringify(MP.cup)'); ev(C, 'mpHear({...MP.cup, out: {round: 1, rank: 5}})'); C.wait_for_timeout(500); shot(C, 'c6-out'); check('knocked out: place shown', 'you are out in round 1' in C.inner_text('.panel h2').lower() and 'rank 5 of 6' in C.inner_text('.panel').lower()); ev(C, f'mpHear({keep})')
                 ev(C, 'MP.ws.close()')   # the line drops between two rounds
         for pg in (A, C): pg.wait_for_function("__ev('MP.cupView') === 'done2'", timeout=45000)
         A.wait_for_timeout(900); shot(A, 'c7-done'); shot(C, 'c8-done'); t = [pg.eval_on_selector_all('.mpTop span', 'e => e.map(x => x.textContent)') for pg in (A, C)]; check('same four at the top on both phones', t[0] == t[1] and len(t[0]) == 4, t[0])
-        w = [pg.inner_text('.panel h2') for pg in (A, C)]; check('one champion', sum(x == 'Bạn là quán quân!' for x in w) <= 1 and any(t[0][0] in x for x in w), w)
+        w = [pg.inner_text('.panel h2').lower() for pg in (A, C)]; check('one champion', sum(x == 'you are the champion!' for x in w) <= 1 and any(t[0][0].lower() in x for x in w), w)
         A.click('#mpAgain'); A.wait_for_selector('#mpGo'); C.wait_for_selector('.mpNames'); check('another cup with everybody', ev(A, 'MP.cup.n') == 6)
         A.click('#mpOut'); A.wait_for_selector('#mpNew'); C.wait_for_selector('#mpGo', timeout=5000); check('the organiser leaves: somebody else can start', True)
         A.click('#mpBack'); A.click('#start'); A.wait_for_function("__ev('G.mode') === 'play'", timeout=20000); check('single player works afterwards', ev(A, '[MP.on, DUR, rivals.length]') == [False, 60, 4]); check('no page errors', not ea and not ec, ea + ec); b.close()

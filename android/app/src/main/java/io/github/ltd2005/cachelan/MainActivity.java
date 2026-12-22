@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
             ContentValues v = new ContentValues();
             v.put(MediaStore.Images.Media.DISPLAY_NAME, "cache-lan-" + System.currentTimeMillis() + ".png");
             v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Cache Lan");
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Bowl Over");
             try {
                 Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
                 if (uri != null) {

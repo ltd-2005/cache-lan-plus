@@ -1,5 +1,5 @@
 'use strict';
-/* Cache Lăn multiplayer server: rooms over WebSocket. One process, everything in memory, nothing stored.
+/* Bowl Over multiplayer server: rooms over WebSocket. One process, everything in memory, nothing stored.
 
    PORT             where to listen (8787)
    MAX_ROOMS        rooms at the same time (16); the next one is told the server is full. Cups (cup.js) hold up to 4 people per room
@@ -86,4 +86,4 @@ const second = setInterval(() => { for (const ws of wss.clients) ws.quota && ws.
 const beat = setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 15000);
 function stop() { clearInterval(loop); clearInterval(second); clearInterval(beat); for (const r of [...rooms.values(), ...cups.values()]) r.all({t: 'no', why: 'restart'}); for (const ws of wss.clients) ws.close(1012); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 2000).unref(); }
 process.on('SIGTERM', stop); process.on('SIGINT', stop);
-const stock = loadStock(); server.listen(PORT, () => console.log(`Cache Lăn server: cổng ${PORT}, ${stock} thành phố dựng sẵn, tối đa ${MAX_ROOMS} phòng`));
+const stock = loadStock(); server.listen(PORT, () => console.log(`Bowl Over server: port ${PORT}, ${stock} cities ready, up to ${MAX_ROOMS} rooms`));

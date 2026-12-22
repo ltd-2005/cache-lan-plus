@@ -10,13 +10,13 @@ const infOn = () => INF && !MP.on;
 const INF_WAVE = 20, INF_R0 = .5, INF_GRACE = 4;    // seconds a wave; you start at 2.5 m; no shrinking for the first seconds
 const INF_MIN = R0;                                  // back to 1.5 m, the size every Cache is born with: evicted
 // the extra bots: [name, colour, darker, kind, size against yours, wave it joins in]
-const BOTS = [['Cache Cam', '#e88f41', '#c86f22', 'hunter', 1.4, 2], ['Cache Ngọc', '#3b9390', '#2b706e', 'thief', .97, 3],
-  ['Cache Than', '#866e56', '#41494b', 'hunter', 1.75, 6], ['Cache Nâu', '#a37043', '#80532c', 'hunter', 1.4, 7]];
+const BOTS = [['Orange Ball', '#e88f41', '#c86f22', 'hunter', 1.4, 2], ['Jade Ball', '#3b9390', '#2b706e', 'thief', .97, 3],
+  ['Charcoal Ball', '#866e56', '#41494b', 'hunter', 1.75, 6], ['Brown Ball', '#a37043', '#80532c', 'hunter', 1.4, 7]];
 const infT = () => Math.max(0, DUR - G.t);           // seconds survived (G.t keeps counting down past zero in this mode)
 const infFmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 // how fast you shrink: a share of your size each second. It rises every wave, and with your size, so you level off
 // somewhere instead of eating the whole town
-const infDecay = () => (.0085 + .0055 * Math.sqrt(G.infW - 1)) * Math.min(2.4, .6 + B.rT * M_PER_R / 12);
+const infDecay = () => Math.pow(.88, boost('slow')) * (.0085 + .0055 * Math.sqrt(G.infW - 1)) * Math.min(2.4, .6 + B.rT * M_PER_R / 12);
 const infTTL = () => Math.log(Math.max(1, B.rT / INF_MIN)) / infDecay();   // seconds left if you ate nothing more
 const infSpeed = w => 1 + Math.min(.16, .025 * (w - 1));                     // bots get quicker, up to 16 %
 const infRegrow = () => Math.max(.35, 1 - .07 * (G.infW - 1));               // the city grows back more slowly
@@ -25,7 +25,6 @@ const infRest = () => Math.max(2.5, 7 - G.infW * .4);                         //
 function infStart() {
   infClear();
   B.rT = B.r = INF_R0; G.infW = 1; G.infSpd = 1; G.infLowAt = -99; G.infEvict = false; G.infPeak = INF_R0;
-  MS.deal = []; MS.list = [];
 }
 function infBot(i) {   // a bot joins, out of sight
   const b = BOTS[i], [x, z] = roadSpot([[B.x, B.z]], 26); spawnRival(4 + i, x, z, Math.max(.4, B.rT * b[4] * .9));
@@ -37,15 +36,15 @@ function infTick(dt) {
     G.infW = w; G.infSpd = infSpeed(w); sfx.level(); buzz([20, 40, 20]);
     const joins = BOTS.map((b, i) => [b, i]).filter(([b, i]) => b[5] === w && !rivals.some(rv => rv.k === 4 + i) && !G.respawn.some(rs => rs.k === 4 + i));
     joins.forEach(([, i]) => infBot(i));
-    const who = joins.map(([b]) => b), say = who.length ? who.map(b => `${b[0]} ${b[3] === 'thief' ? 'vào giành đồ ăn' : b[4] >= SWALLOW_Q ? 'đi săn, nuốt được bạn' : 'đi săn theo bầy'}`).join('. ') + '.' : 'TTL ngắn hơn, bot nhanh hơn.';
-    toast(`ĐỢT ${w}`, say, 'lvl');
+    const who = joins.map(([b]) => b), say = who.length ? who.map(b => T(b[3] === 'thief' ? '{0} is after your food' : b[4] >= SWALLOW_Q ? '{0} is hunting and can swallow you' : '{0} hunts with the pack', T(b[0]))).join('. ') + '.' : T('You shrink faster, the bots are quicker.');
+    toast(T('WAVE {0}', w), say, 'lvl');
   }
   // the TTL runs out: you shrink, a little faster every wave
   if (t > INF_GRACE) B.rT = Math.max(INF_MIN * .98, B.rT * (1 - infDecay() * dt));
   G.infPeak = Math.max(G.infPeak, B.rT); infEvict(dt);
   if (B.rT <= INF_MIN) { G.infEvict = true; endGame(); return; }
   const ttl = infTTL(); document.body.classList.toggle('ttlLow', ttl < 6);
-  if (ttl < 6 && G.clock - G.infLowAt > 9) { G.infLowAt = G.clock; callout('SẮP HẾT HẠN!', 'gold', true); buzz(30); }
+  if (ttl < 6 && G.clock - G.infLowAt > 9) { G.infLowAt = G.clock; callout('ALMOST GONE!', 'gold', true); buzz(30); }
   // the bots keep to their size against yours: they shrink with you and grow with you, slowly
   // Cache Tím only teases here: it bites, never swallows (the hunters bring that danger later on)
   for (const rv of rivals) if (rv.pers === 'tease') rv.rT = Math.min(rv.rT, B.rT * SWALLOW_Q * .93);
@@ -94,18 +93,18 @@ function infEnd() {
   if (rec) { store.set('infBest', s); store.set('infBestW', G.infW); store.set('infBestN', B.eaten); }
   G.inf = {s, w: G.infW, rec, best, peak: G.infPeak * M_PER_R};
   document.body.classList.remove('ttlLow');
-  if (G.dead) toast('BỊ NUỐT', `${G.dead.name} nuốt bạn sau ${infFmt(s)}`, 'lvl');
-  else toast('HẾT HẠN', `Cache của bạn bị xoá sau ${infFmt(s)}`, 'lvl');
+  if (G.dead) toast('SWALLOWED', T('{0} got you after {1}', T(G.dead.name), infFmt(s)), 'lvl');
+  else toast('SHRUNK AWAY', T('You lasted {0}', infFmt(s)), 'lvl');
   setTimeout(infResults, G.dead ? 1700 : 1300);
 }
 function infResults() {
   $('#tags').hidden = true;
-  const R = G.inf, line = R.rec && R.best ? 'Kỷ lục mới!' : R.best ? `Kỷ lục ${infFmt(Math.max(R.best, R.s))}` : 'Lần đầu thử, tốt lắm!';
-  panel(`<div class="infKick">${INF_EM}<span><small>CHẾ ĐỘ NÂNG CAO</small><b>CACHE INVALIDATION</b></span></div>
-    <div class="infHead"><strong>${infFmt(R.s)}</strong><div><b>Đợt ${R.w}</b><small>${G.dead ? `Bị ${mpEsc(G.dead.name)} nuốt` : 'Hết hạn, bị xoá khỏi cache'}, ${line}</small></div></div>
+  const R = G.inf, line = R.rec && R.best ? T('New record!') : R.best ? T('Best: {0}', infFmt(Math.max(R.best, R.s))) : T('Not bad for a first try!');
+  panel(`<div class="infKick">${INF_EM}<span><small>${T('ADVANCED MODE')}</small><b>${T('SURVIVAL')}</b></span></div>
+    <div class="infHead"><strong>${infFmt(R.s)}</strong><div><b>${T('Wave {0}', R.w)}</b><small>${G.dead ? T('Swallowed by {0}!', T(G.dead.name)) : T('You shrank away to nothing.')} ${line}</small></div></div>
     ${lbInfBlock()}
-    <div class="stats"><div><b>${B.eaten}</b><small>món đã nuốt</small></div><div><b>${fmtBig(Math.round(R.peak * 10) / 10)} m</b><small>to nhất</small></div><div><b>${G.rivalsEaten || 0}</b><small>bot đã nuốt</small></div></div>
-    <button class="go" id="again">Chơi lại</button><button class="go alt" id="home">Màn chính</button>`);
+    <div class="stats"><div><b>${B.eaten}</b><small>${T('things swallowed')}</small></div><div><b>${fmtBig(Math.round(R.peak * 10) / 10)} m</b><small>${T('biggest size')}</small></div><div><b>${G.rivalsEaten || 0}</b><small>${T('rivals swallowed')}</small></div></div>
+    <button class="go" id="again">${T('Play again')}</button><button class="go alt" id="home">${T('Home')}</button>`);
   $('#again').onclick = startGame; $('#home').onclick = () => { buildCity(); resetBalls(); title(); };
   lbInfResults();
 }
@@ -115,9 +114,9 @@ function infHud() {
   if (key === hudKey) return; hudKey = key;
   $('#tmTxt').textContent = infFmt(t);
   $('#tmRing').setAttribute('stroke-dashoffset', (88 * (1 - (t % INF_WAVE) / INF_WAVE)).toFixed(1));
-  $('#tm').classList.remove('hurry'); { const tw = $('#tmW'); tw.hidden = false; tw.textContent = 'Đợt ' + (G.infW || 1); }
-  $('#szTxt').textContent = PH && ttl < 10 ? `còn ${Math.ceil(ttl)}s` : fmtM(B.rT);   // (a phone has no room for the line below: the size gives way to the TTL when it runs low)
-  $('#tierTxt').textContent = `TTL ${ttl > 60 ? '60+' : Math.ceil(ttl)} giây`;   // (the wave is next to the time)
+  $('#tm').classList.remove('hurry'); { const tw = $('#tmW'); tw.hidden = false; tw.textContent = T('Wave {0}', G.infW || 1); }
+  $('#szTxt').textContent = PH && ttl < 10 ? T('{0} s left', Math.ceil(ttl)) : fmtM(B.rT);   // (a phone has no room for the line below: the size gives way to the TTL when it runs low)
+  $('#tierTxt').textContent = T('{0} s left', ttl > 60 ? '60+' : Math.ceil(ttl));   // (the wave is next to the time)
   $('#szBar').style.width = Math.min(100, ttl / 30 * 100).toFixed(0) + '%';
   $('#sz').classList.toggle('low', ttl < 6);
 }

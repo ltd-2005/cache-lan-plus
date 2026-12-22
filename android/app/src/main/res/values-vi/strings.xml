@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bóng Lăn</string>
+    <string name="saved">Đã lưu ảnh vào thư viện</string>
+    <string name="save_failed">Không lưu được ảnh</string>
+</resources>

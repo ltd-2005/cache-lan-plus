@@ -29,7 +29,7 @@ try:
             if SHOTS: SHOTS.mkdir(exist_ok=True); pg.screenshot(path=str(SHOTS / f'{n}.png'))
         A, ea = phone(); shot(A, '0-title'); A.click('#toMp'); A.fill('#mpName', 'Dũng'); shot(A, '1-menu')
         check('opening the game wakes the server, once', len(woke) == 1, woke); ev(A, 'mpWokeAt -= 601; mpWake()'); A.wait_for_timeout(200); n = len(woke); ev(A, 'mpWokeAt -= 601; mpTouchAt -= 1801; mpWake()'); A.wait_for_timeout(200); check('again after 10 minutes, but not for an abandoned page', (n, len(woke)) == (2, 2), (n, len(woke))); ev(A, 'mpTouchAt = mpClock()')
-        A.fill('#mpCode', 'ZZZZ'); A.click('#mpIn'); A.wait_for_selector('.mpErr', timeout=8000); check('wrong code is explained', 'Không tìm thấy' in A.inner_text('.mpErr'))
+        A.fill('#mpCode', 'ZZZZ'); A.click('#mpIn'); A.wait_for_selector('.mpErr', timeout=8000); check('wrong code is explained', 'No such room' in A.inner_text('.mpErr'))
         A.click('#mpNew'); A.wait_for_selector('#mpGo', timeout=8000); code = ev(A, 'MP.code')
         C, ec = phone(360, 740, '#p=' + code); check('room link fills the code in', C.input_value('#mpCode') == code); C.fill('#mpName', '<b>An</b> & "bạn"'); C.click('#mpIn')
         C.wait_for_selector('.mpAuto', timeout=8000); A.wait_for_function("document.querySelector('#mpGo')?.textContent.includes('2')", timeout=5000); shot(A, '2-lobby'); shot(C, '3-lobby-guest')
@@ -49,7 +49,7 @@ try:
         alive = "city.byId.filter(o => o.alive).length"; n = [ev(pg, alive) for pg in (A, C)]; check('back after a dropped line, same things left', ev(C, 'G.mode') == 'play' and abs(n[0] - n[1]) < 60, n)
         # swallowed (the rules themselves are tested in tests/room.js): hidden, a countdown, then back and smaller
         ev(C, 'mpHear({t: "gulp", by: 0, s: 1, r: .32})'); C.wait_for_timeout(500); shot(C, '9-swallowed'); g = ev(C, '[B.ballG.visible, document.querySelector("#mpNote").textContent]')
-        ev(C, 'mpHear({t: "spawn", s: 1, x: 3, z: 3, r: .32, life: MP.life})'); C.wait_for_timeout(400); check('swallowed, then back', g[0] is False and g[1].startswith('Hồi sinh') and ev(C, 'B.ballG.visible && !MP.dead'), g)
+        ev(C, 'mpHear({t: "spawn", s: 1, x: 3, z: 3, r: .32, life: MP.life})'); C.wait_for_timeout(400); check('swallowed, then back', g[0] is False and g[1].startswith('Back in') and ev(C, 'B.ballG.visible && !MP.dead'), g)
         for pg in (A, C): ev(pg, 'readInput = () => [0, 0]; B.vx = B.vz = 0')
         A.wait_for_function("__ev('G.mode') === 'end'", timeout=60000); [pg.wait_for_selector('.mpRank', timeout=8000) for pg in (A, C)]; A.wait_for_timeout(900); shot(A, '7-results'); shot(C, '8-results')
         rows = [pg.eval_on_selector_all('.mpRank b', 'e => e.map(x => x.textContent)') for pg in (A, C)]; check('same standings on both phones', rows[0] == rows[1] and len(rows[0]) == 4, rows[0])

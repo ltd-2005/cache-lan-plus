@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ゴロゴロボウル</string>
+    <string name="saved">画像をギャラリーに保存しました</string>
+    <string name="save_failed">画像を保存できませんでした</string>
+</resources>

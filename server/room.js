@@ -9,7 +9,7 @@ const {R0, EAT, GROW, M_PER_R, CS, S, EDGE, H, hkey, cellX, rnd, pick, growK, ca
 const {KIND_LIST, getCity, readCity} = require('./city.js');
 const HZ = 15, SEATS = 4, DUR = +process.env.MP_DUR || 120, DEAL_T = 18, COUNT_T = 3, END_T = 1.3, DEAD_T = 3, SAFE_T = 3, SHIELD_T = 4, AGAIN_T = 30, GONE_T = 20, PUBLIC_WAIT = 15;
 const REGROW_FROM = 10 / M_PER_R, BIG = 10 / M_PER_R;
-const BOTS = ['Cache Hồng', 'Cache Xanh', 'Cache Vàng', 'Cache Lá'], BOT_BAND = [.8, .9, 1.05, 1.2];
+const BOTS = ['Red Ball', 'Teal Ball', 'Orange Ball', 'Green Ball'], BOT_BAND = [.8, .9, 1.05, 1.2];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), maxV = r => 2.4 + r * 1.55;
 
 class Room {

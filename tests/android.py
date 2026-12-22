@@ -23,12 +23,12 @@ with sync_playwright() as p:
     check('the title screen, with its own fonts', ok)
     if len(sys.argv) > 1: pg.screenshot(path=sys.argv[1])
     pg.evaluate("store.set('tut', true); store.set('seen', true); startGame()")
-    pg.wait_for_function("G.mode === 'play' || !!document.querySelector('.deal')", timeout=60000)
+    pg.wait_for_function("G.mode === 'play'", timeout=60000)
     check('a game starts', True)
     # a result card goes to Android, both ways
-    png = pg.evaluate("""async () => { const c = document.createElement('canvas'); c.width = c.height = 2; const bl = await new Promise(r => c.toBlob(r)); const f = new File([bl], 'cache-lan.png', {type: 'image/png'});
+    png = pg.evaluate("""async () => { const c = document.createElement('canvas'); c.width = c.height = 2; const bl = await new Promise(r => c.toBlob(r)); const f = new File([bl], 'bowl-over.png', {type: 'image/png'});
       if (!navigator.canShare({files: [f]})) return null; await navigator.share({files: [f], text: 'hi'});
-      const a = document.createElement('a'); a.download = 'cache-lan.png'; a.href = URL.createObjectURL(bl); document.body.append(a); a.click(); for (let i = 0; i < 50 && __app.length < 2; i++) await new Promise(r => setTimeout(r, 50)); return __app; }""")
+      const a = document.createElement('a'); a.download = 'bowl-over.png'; a.href = URL.createObjectURL(bl); document.body.append(a); a.click(); for (let i = 0; i < 50 && __app.length < 2; i++) await new Promise(r => setTimeout(r, 50)); return __app; }""")
     check('share and save hand the picture to Android', bool(png) and [x[0] for x in png] == ['share', 'save'] and all(x[1].startswith('iVBOR') for x in png), png and [x[0] for x in png])
     check('nothing asked from the network, no errors', not refused and not errs, (refused, errs))
     b.close()

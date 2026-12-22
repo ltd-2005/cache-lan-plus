@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Boule Folle</string>
+    <string name="saved">Image enregistrée dans la galerie</string>
+    <string name="save_failed">Impossible d\'enregistrer l\'image</string>
+</resources>

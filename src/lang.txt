@@ -1,0 +1,1004 @@
+# Every text in the game, one per row: English (the source, and the default) | Vietnamese | French | Simplified Chinese | Japanese | Spanish | Portuguese
+# {0}, {1}… are filled in by the game. tools/build.py puts this table in index.html and stops if a row is malformed; tests/lang.py checks that nothing is missing.
+# UI: the home screen
+<span>Bowl</span> Over | <span>Bóng</span> Lăn | <span>Boule</span> Folle | <span>疯狂</span>保龄球 | <span>ゴロゴロ</span>ボウル | <span>Bola</span> Loca | <span>Bola</span> Doida
+Bowl Over | Bóng Lăn | Boule Folle | 疯狂保龄球 | ゴロゴロボウル | Bola Loca | Bola Doida
+Language | Ngôn ngữ | Langue | 语言 | 言語 | Idioma | Idioma
+<b>Swallow everything smaller than you</b> and keep growing. You have <b>{0} seconds</b> | <b>Nuốt mọi thứ nhỏ hơn mình</b> để lớn dần. Có <b>{0} giây</b> | <b>Avale tout ce qui est plus petit que toi</b> et grossis. Tu as <b>{0} secondes</b> | <b>吞掉所有比你小的东西</b>，越滚越大。你有<b>{0}秒</b> | <b>自分より小さいもの</b>を飲み込んで大きくなろう。制限時間は<b>{0}秒</b> | <b>Trágate todo lo que sea más pequeño que tú</b> y crece. Tienes <b>{0} segundos</b> | <b>Engula tudo o que for menor que você</b> e cresça. Você tem <b>{0} segundos</b>
+Start rolling | Bắt đầu lăn | C'est parti | 开始滚 | スタート | A rodar | Bora rolar
+Your best: {0} | Kỷ lục của bạn {0} | Ton record : {0} | 你的纪录：{0} | 自己ベスト：{0} | Tu récord: {0} | Seu recorde: {0}
+Endless Roll | Lăn vô tận | Sans fin | 无尽模式 | エンドレス | Sin fin | Sem fim
+Best: {0} | Kỷ lục {0} | Record : {0} | 纪录：{0} | ベスト：{0} | Récord: {0} | Recorde: {0}
+SURVIVAL | SINH TỒN | SURVIE | 生存模式 | サバイバル | SUPERVIVENCIA | SOBREVIVÊNCIA
+Survival | Sinh tồn | Survie | 生存模式 | サバイバル | Supervivencia | Sobrevivência
+Play 1 game to unlock | Chơi 1 ván để mở | Joue 1 partie pour ouvrir | 玩1局即可解锁 | 1回遊ぶと解放 | Juega 1 partida para abrir | Jogue 1 partida para abrir
+You keep shrinking: eat to live | Teo dần, ăn để sống | Tu rétrécis : mange pour vivre | 不断缩小，吃才能活 | 縮み続ける。食べて生き残れ | Encoges: come para vivir | Você encolhe: coma para viver
+Play with friends | Chơi cùng bạn bè | Jouer entre amis | 和朋友一起玩 | 友だちと遊ぶ | Jugar con amigos | Jogar com amigos
+Your balls | Kho bóng | Tes boules | 我的球 | ボール | Tus bolas | Suas bolas
+Leaderboard | Xếp hạng | Classement | 排行榜 | ランキング | Clasificación | Ranking
+Explore | Khám phá | Explorer | 探索 | 探検 | Explorar | Explorar
+How to play | Cách chơi | Règles | 玩法 | 遊び方 | Cómo jugar | Como jogar
+Settings | Cài đặt | Réglages | 设置 | 設定 | Ajustes | Ajustes
+About | Giới thiệu | À propos | 关于 | ゲーム情報 | Acerca de | Sobre
+Play 1 game | Chơi 1 ván | Joue 1 partie | 先玩1局 | まず1回 | Juega 1 vez | Jogue 1 vez
+Back | Quay lại | Retour | 返回 | もどる | Volver | Voltar
+Home | Màn chính | Accueil | 主页 | ホーム | Inicio | Início
+Close | Đóng | Fermer | 关闭 | 閉じる | Cerrar | Fechar
+Sound | Âm thanh | Son | 声音 | サウンド | Sonido | Som
+Light graphics | Đồ hoạ nhẹ | Graphismes légers | 简化画质 | 軽いグラフィック | Gráficos ligeros | Gráficos leves
+For slower devices. Reloads the game | Cho máy yếu, game sẽ tải lại | Pour les appareils lents. Recharge le jeu | 适合较慢的设备，会重新加载游戏 | 動作が重い端末向け。ゲームを再読み込みします | Para dispositivos lentos. Recarga el juego | Para aparelhos lentos. Recarrega o jogo
+Roll a bowling ball through the city, swallow everything smaller than you and keep growing. | Lăn một quả bóng bowling khắp thành phố, nuốt mọi thứ nhỏ hơn mình để lớn dần. | Fais rouler une boule de bowling dans la ville, avale tout ce qui est plus petit que toi et grossis. | 让保龄球滚遍全城，吞掉所有比你小的东西，越滚越大。 | ボウリングの球で街を転がり、自分より小さいものを飲み込んで大きくなるゲームです。 | Haz rodar una bola de bolos por la ciudad, trágate todo lo que sea más pequeño que tú y crece. | Role uma bola de boliche pela cidade, engula tudo o que for menor que você e cresça.
+Based on Cache Lăn by {0}. Graphics inspired by {1}. | Phát triển từ Cache Lăn của {0}. Đồ hoạ tham khảo {1}. | D'après Cache Lăn de {0}. Graphismes inspirés de {1}. | 改编自 {0} 的 Cache Lăn。画面参考了 {1}。 | {0} の Cache Lăn をもとに制作。グラフィックは {1} を参考にしました。 | Basado en Cache Lăn, de {0}. Gráficos inspirados en {1}. | Baseado em Cache Lăn, de {0}. Gráficos inspirados em {1}.
+Roll, swallow, grow | Lăn, nuốt, lớn dần | Roule, avale, grossis | 滚动、吞噬、变大 | 転がる、飲み込む、育つ | Rueda, traga, crece | Role, engula, cresça
+<b>WASD / arrow keys</b> to roll, <b>Space</b> to dash. | <b>WASD / mũi tên</b> để lăn, <b>Space</b> để lướt. | <b>WASD / flèches</b> pour rouler, <b>Espace</b> pour foncer. | <b>WASD / 方向键</b>滚动，<b>空格</b>冲刺。 | <b>WASD / 矢印キー</b>で転がり、<b>スペース</b>でダッシュ。 | <b>WASD / flechas</b> para rodar, <b>Espacio</b> para acelerar. | <b>WASD / setas</b> para rolar, <b>Espaço</b> para disparar.
+<b>Touch and drag</b> anywhere to roll, <b>double-tap</b> or press ⚡ to dash. | <b>Chạm và kéo</b> ở bất kỳ đâu để lăn, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt. | <b>Touche et glisse</b> n'importe où pour rouler, <b>touche deux fois</b> ou appuie sur ⚡ pour foncer. | 在任意位置<b>按住拖动</b>来滚动，<b>双击</b>或按 ⚡ 冲刺。 | 好きな場所を<b>タッチしてドラッグ</b>で転がり、<b>ダブルタップ</b>か ⚡ でダッシュ。 | <b>Toca y arrastra</b> donde quieras para rodar, <b>toca dos veces</b> o pulsa ⚡ para acelerar. | <b>Toque e arraste</b> em qualquer lugar para rolar, <b>toque duas vezes</b> ou aperte ⚡ para disparar.
+Swallow things <b>smaller than you</b>. Swallow {0} in a row to start a <b>Frenzy</b>. | Nuốt đồ <b>nhỏ hơn bạn</b>. Nuốt liên tục {0} món để vào <b>Chế độ cuồng</b>. | Avale ce qui est <b>plus petit que toi</b>. {0} à la suite lancent une <b>Frénésie</b>. | 吞掉<b>比你小</b>的东西。连吞{0}个进入<b>狂热</b>。 | <b>自分より小さい</b>ものを飲み込もう。{0}個続けると<b>フィーバー</b>。 | Trágate lo que sea <b>más pequeño que tú</b>. {0} seguidos activan el <b>Frenesí</b>. | Engula o que for <b>menor que você</b>. {0} seguidos ativam o <b>Frenesi</b>.
+Rival balls: <b>swallow the smaller ones</b>, dodge the bigger ones! | Bóng đối thủ: <b>nhỏ hơn thì nuốt</b>, to hơn thì né! | Boules rivales : <b>avale les plus petites</b>, évite les plus grosses ! | 对手的球：<b>小的吞掉</b>，大的躲开！ | ライバルの球は、<b>小さければ飲み込み</b>、大きければ逃げよう！ | Bolas rivales: <b>trágate las pequeñas</b> y esquiva las grandes. | Bolas rivais: <b>engula as menores</b> e fuja das maiores!
+Grow past a milestone to <b>pick a boost</b>. Beat your best size to <b>unlock new balls</b>. | Vượt mốc kích thước để <b>chọn boost</b>. Phá kỷ lục để <b>mở khoá bóng mới</b>. | Franchis un palier pour <b>choisir un bonus</b>. Bats ton record pour <b>débloquer des boules</b>. | 突破体型关卡可<b>选择强化</b>，刷新纪录可<b>解锁新球</b>。 | 節目のサイズを超えると<b>強化を選べる</b>。記録を更新すると<b>新しいボールを解放</b>。 | Supera una marca para <b>elegir una mejora</b>. Bate tu récord para <b>desbloquear bolas</b>. | Passe de uma marca para <b>escolher um bônus</b>. Bata seu recorde para <b>liberar bolas</b>.
+Replay the tutorial | Xem lại hướng dẫn | Revoir le tutoriel | 重看教程 | チュートリアルをもう一度 | Repetir el tutorial | Rever o tutorial
+Roll! | Lăn! | Roulez ! | 滚！ | ゴロゴロ！ | ¡A rodar! | Role!
+WASD / arrows to roll, Space to dash | WASD / mũi tên để lăn, Space để lướt | WASD / flèches pour rouler, Espace pour foncer | WASD / 方向键滚动，空格冲刺 | WASD / 矢印で転がる、スペースでダッシュ | WASD / flechas para rodar, Espacio para acelerar | WASD / setas para rolar, Espaço para disparar
+Touch and drag to roll | Chạm và kéo để lăn | Touche et glisse pour rouler | 按住拖动来滚动 | タッチしてドラッグで転がる | Toca y arrastra para rodar | Toque e arraste para rolar
+Could not load the 3D library. Check your connection and reload the page. | Không tải được thư viện 3D. Kiểm tra mạng rồi tải lại trang nhé. | Impossible de charger la bibliothèque 3D. Vérifie ta connexion et recharge la page. | 无法加载3D库。请检查网络后刷新页面。 | 3Dライブラリを読み込めませんでした。通信を確認して再読み込みしてください。 | No se pudo cargar la biblioteca 3D. Revisa tu conexión y recarga la página. | Não foi possível carregar a biblioteca 3D. Verifique a conexão e recarregue a página.
+3D city | Thành phố 3D | Ville en 3D | 3D城市 | 3Dの街 | Ciudad en 3D | Cidade em 3D
+Pause | Tạm dừng | Pause | 暂停 | 一時停止 | Pausa | Pausar
+Skip | Bỏ qua | Passer | 跳过 | スキップ | Saltar | Pular
+NEW | MỚI | NOUVEAU | 新 | NEW | NUEVO | NOVO
+SWALLOWED! | BỊ NUỐT! | AVALÉ ! | 被吞了！ | 飲み込まれた！ | ¡TRAGADO! | ENGOLIDO!
+GULP! | NUỐT CHỬNG! | GLOUPS ! | 一口吞下！ | ゴクン！ | ¡ÑAM! | GLUP!
+# balls
+Bowling ball | Bóng bowling | Boule de bowling | 保龄球 | ボウリングの球 | Bola de bolos | Bola de boliche
+Tennis ball | Bóng tennis | Balle de tennis | 网球 | テニスボール | Pelota de tenis | Bola de tênis
+Volleyball | Bóng chuyền | Ballon de volley | 排球 | バレーボール | Balón de voleibol | Bola de vôlei
+Soccer ball | Bóng đá | Ballon de foot | 足球 | サッカーボール | Balón de fútbol | Bola de futebol
+Basketball | Bóng rổ | Ballon de basket | 篮球 | バスケットボール | Balón de baloncesto | Bola de basquete
+Tumbleweed | Cỏ lăn | Virevoltant | 风滚草 | タンブルウィード | Planta rodadora | Bola de feno
+Baseball | Bóng chày | Balle de baseball | 棒球 | 野球ボール | Pelota de béisbol | Bola de beisebol
+Beach ball | Bóng bãi biển | Ballon de plage | 沙滩球 | ビーチボール | Pelota de playa | Bola de praia
+Disco ball | Bóng disco | Boule à facettes | 迪斯科球 | ミラーボール | Bola de discoteca | Globo de discoteca
+8-ball | Bi số 8 | Boule n° 8 | 黑8球 | 8番ボール | Bola 8 | Bola 8
+Watermelon | Dưa hấu | Pastèque | 西瓜 | スイカ | Sandía | Melancia
+Little planet | Hành tinh nhỏ | Petite planète | 小行星球 | 小さな惑星 | Pequeño planeta | Planetinha
+Beat these sizes to unlock more. {0} of {1} unlocked. | Đạt các kích thước này để mở thêm. Đã mở {0}/{1}. | Atteins ces tailles pour en débloquer d'autres. {0} sur {1}. | 达到这些体型即可解锁更多。已解锁 {0}/{1}。 | このサイズを超えると解放されます。{0}/{1} 解放済み。 | Alcanza estos tamaños para desbloquear más. {0} de {1}. | Alcance estes tamanhos para liberar mais. {0} de {1}.
+In use | Đang dùng | Choisie | 使用中 | 使用中 | En uso | Em uso
+Tap to use | Chạm để dùng | Utiliser | 点击使用 | タップで使う | Usar | Usar
+Use it | Dùng bóng này | Utiliser | 使用 | 使う | Usarla | Usar
+{0} in Endless Roll | {0} ở Lăn vô tận | {0} en mode Sans fin | 无尽模式达到 {0} | エンドレスで {0} | {0} en Sin fin | {0} no Sem fim
+{0} in 60 seconds | {0} trong 60 giây | {0} en 60 secondes | 60秒内达到 {0} | 60秒で {0} | {0} en 60 segundos | {0} em 60 segundos
+New ball unlocked! | Đã mở khoá bóng mới! | Nouvelle boule débloquée ! | 解锁了新球！ | 新しいボールを解放！ | ¡Nueva bola desbloqueada! | Nova bola liberada!
+New balls unlocked! | Đã mở khoá các bóng mới! | Nouvelles boules débloquées ! | 解锁了多个新球！ | 新しいボールを解放！ | ¡Nuevas bolas desbloqueadas! | Novas bolas liberadas!
+# boosts
+Pick a boost | Chọn một boost | Choisis un bonus | 选择一项强化 | 強化を1つ選ぼう | Elige una mejora | Escolha um bônus
+You passed {0} | Bạn đã vượt mốc {0} | Tu as dépassé {0} | 你已突破 {0} | {0} を突破！ | Has superado {0} | Você passou de {0}
+Level {0} | Cấp {0} | Niveau {0} | {0}级 | レベル{0} | Nivel {0} | Nível {0}
+Top speed | Tốc độ | Vitesse | 极速 | スピード | Velocidad | Velocidade
+Roll {0}% faster | Lăn nhanh hơn {0}% | Roule {0} % plus vite | 滚动速度提升{0}% | 転がる速さが{0}%アップ | Ruedas un {0} % más rápido | Role {0}% mais rápido
+Magnet | Nam châm | Aimant | 磁铁 | マグネット | Imán | Ímã
+Pulls small things in, from further away | Hút đồ nhỏ từ xa hơn | Attire les petits objets, de plus loin | 从更远处吸来小东西 | 小さいものをより遠くから引き寄せる | Atrae cosas pequeñas desde más lejos | Puxa coisas pequenas de mais longe
+Quick charge | Nạp lướt nhanh | Recharge rapide | 快速充能 | クイックチャージ | Recarga rápida | Recarga rápida
+Your dash recharges {0}% faster | Lướt nạp lại nhanh hơn {0}% | La ruée se recharge {0} % plus vite | 冲刺充能加快{0}% | ダッシュの再使用が{0}%早くなる | El acelerón se recarga un {0} % antes | O disparo recarrega {0}% mais rápido
+Big appetite | Háu ăn | Gros appétit | 大胃口 | 大食い | Gran apetito | Fome de leão
+Grow {0}% more from everything you swallow | Lớn thêm {0}% từ mỗi món nuốt được | Grossis de {0} % de plus à chaque bouchée | 每次吞噬多成长{0}% | 飲み込むたびに{0}%多く育つ | Creces un {0} % más con cada bocado | Cresça {0}% mais a cada mordida
+Long dash | Lướt xa | Longue ruée | 远程冲刺 | ロングダッシュ | Acelerón largo | Disparo longo
+Your dash goes {0}% further | Lướt xa hơn {0}% | La ruée va {0} % plus loin | 冲刺距离增加{0}% | ダッシュの距離が{0}%伸びる | El acelerón llega un {0} % más lejos | O disparo vai {0}% mais longe
+Tough shell | Vỏ cứng | Coque solide | 硬壳 | かたい殻 | Cáscara dura | Casca dura
+Lose {0}% less when bitten or crashing | Bị cắn hay va đập mất ít hơn {0}% | Perds {0} % de moins en cas de morsure ou de choc | 被咬或撞击时少损失{0}% | かまれたり、ぶつかったりしたときの損失が{0}%減る | Pierdes un {0} % menos si te muerden o chocas | Perca {0}% menos com mordidas e batidas
+Longer frenzy | Cuồng lâu hơn | Frénésie longue | 持久狂热 | フィーバー延長 | Frenesí largo | Frenesi longo
+Frenzy lasts {0} s longer | Chế độ cuồng dài thêm {0} giây | La Frénésie dure {0} s de plus | 狂热延长{0}秒 | フィーバーが{0}秒長くなる | El Frenesí dura {0} s más | O Frenesi dura {0} s a mais
+Steady combo | Giữ combo | Combo stable | 稳定连击 | コンボキープ | Combo estable | Combo firme
+{0}% more time to keep a combo going | Có thêm {0}% thời gian để giữ combo | {0} % de temps en plus pour garder un combo | 保持连击的时间增加{0}% | コンボが続く時間が{0}%長くなる | {0} % más de tiempo para mantener el combo | {0}% mais tempo para manter o combo
+Extra time | Thêm giờ | Temps bonus | 加时 | タイム追加 | Tiempo extra | Tempo extra
+{0} more seconds, right now | Thêm ngay {0} giây | {0} secondes de plus, tout de suite | 立即增加{0}秒 | 今すぐ{0}秒プラス | {0} segundos más, ahora mismo | Mais {0} segundos, agora mesmo
+Slow shrink | Chậm teo | Fonte lente | 缓慢缩小 | ゆっくり縮む | Encoger lento | Encolher devagar
+Shrink {0}% slower | Teo chậm hơn {0}% | Rétrécis {0} % moins vite | 缩小速度减慢{0}% | 縮む速さが{0}%遅くなる | Encoges un {0} % más lento | Encolha {0}% mais devagar
+# in a game
+EDIBLE | ĂN ĐƯỢC | MANGEABLE | 可以吃 | 食べられる | COMESTIBLE | COMESTÍVEL
+BITE! | CẮN! | MORDS ! | 咬！ | かめる！ | ¡MUERDE! | MORDA!
+DASH-BITE | LƯỚT CẮN | FONCE ! | 冲刺咬 | 突撃！ | ¡EMBISTE! | INVISTA!
+DODGE! | NÉ! | ESQUIVE ! | 躲开！ | よけろ！ | ¡ESQUIVA! | DESVIE!
+RUN! | CHẠY! | FUIS ! | 快跑！ | 逃げろ！ | ¡HUYE! | FUJA!
+EAT | ĂN | MANGE | 吃 | 食べる | COME | COMA
+DASH | LƯỚT | FONCE | 冲 | 突撃 | EMBISTE | INVISTA
+TOO BIG! | TO QUÁ! | TROP GROS ! | 太大了！ | 大きすぎ！ | ¡MUY GRANDE! | GRANDE DEMAIS!
+{0}: still bigger than you. Swallow small things first. | {0} còn to hơn bạn. Nuốt đồ nhỏ trước để lớn lên nhé. | {0} : encore plus gros que toi. Commence par les petits objets. | {0}还比你大。先吞小东西吧。 | {0}はまだ自分より大きい。まずは小さいものから。 | {0}: aún es más grande que tú. Empieza por lo pequeño. | {0}: ainda é maior que você. Comece pelas coisas pequenas.
+OUCH! | ĐAU QUÁ! | AÏE ! | 好痛！ | いたい！ | ¡AY! | AI!
+The bigger you are, the more a crash knocks off. Dash (⚡) and nothing falls. | Càng to thì đâm mạnh rơi càng nhiều đồ. Lướt (⚡) thì không bị rơi. | Plus tu es gros, plus un choc fait tomber d'objets. Fonce (⚡) et rien ne tombe. | 越大，撞击掉的东西越多。冲刺（⚡）时不会掉。 | 大きいほど、ぶつかると物が落ちる。ダッシュ（⚡）中は落ちない。 | Cuanto más grande, más cosas pierdes al chocar. Si aceleras (⚡), no se cae nada. | Quanto maior, mais coisas caem na batida. Disparando (⚡), nada cai.
+END OF THE ROAD | HẾT ĐƯỜNG | FIN DE LA ROUTE | 没路了 | 行き止まり | FIN DEL CAMINO | FIM DA LINHA
+This is the edge of the city. Turn back in! | Đây là rìa thành phố. Quay vào trong nhé! | C'est le bord de la ville. Fais demi-tour ! | 这里是城市边缘，往回滚吧！ | ここは街の端っこ。戻ろう！ | Es el borde de la ciudad. ¡Da la vuelta! | Aqui é o limite da cidade. Volte!
+SIZE UP | LÊN CỠ | PLUS GROS | 变大了 | サイズアップ | MÁS GRANDE | MAIOR
+You can now swallow: {0} | Giờ nuốt được {0} | Tu peux avaler : {0} | 现在能吞：{0} | 飲み込めるように：{0} | Ya puedes tragar: {0} | Agora você engole: {0}
+{0}. You can now swallow: {1} | {0}, giờ nuốt được {1} | {0}. Tu peux avaler : {1} | {0}，现在能吞：{1} | {0}。飲み込めるように：{1} | {0}. Ya puedes tragar: {1} | {0}. Agora você engole: {1}
+Now edible: {0} | Ăn được: {0} | Mangeable : {0} | 能吃了：{0} | 食べられる：{0} | Comestible: {0} | Comestível: {0}
+Tiny ball | Bóng tí hon | Mini-boule | 迷你球 | ちびボール | Bola diminuta | Bolinha
+bubble tea, cones, cats | trà sữa, nón, mèo | thé aux perles, cônes, chats | 奶茶、路锥、猫 | タピオカ、コーン、ネコ | té de burbujas, conos, gatos | bubble tea, cones, gatos
+cats | chú mèo | chats | 只猫 | ネコ | gatos | gatos
+Bench size | Cỡ ghế đá | Taille banc | 长椅大小 | ベンチ級 | Tamaño banco | Tamanho banco
+benches, scooters, trees | ghế, xe máy, cây | bancs, scooters, arbres | 长椅、摩托车、树 | ベンチ、スクーター、木 | bancos, motos, árboles | bancos, motos, árvores
+scooters | xe máy | scooters | 辆摩托车 | スクーター | motos | motos
+Car size | Cỡ ô tô | Taille voiture | 汽车大小 | 車級 | Tamaño coche | Tamanho carro
+cars, kiosks | ô tô, ki-ốt | voitures, kiosques | 汽车、售货亭 | 車、売店 | coches, quioscos | carros, quiosques
+House size | Cỡ ngôi nhà | Taille maison | 房子大小 | 家級 | Tamaño casa | Tamanho casa
+houses, buses | nhà, xe buýt | maisons, bus | 房子、公交车 | 家、バス | casas, autobuses | casas, ônibus
+Office block size | Cỡ cao ốc | Taille immeuble | 大楼大小 | ビル級 | Tamaño edificio | Tamanho prédio
+Primary Tower size | Cỡ tháp Primary | Taille tour Primary | 主塔大小 | プライマリータワー級 | Tamaño Torre Primary | Tamanho Torre Primary
+the Primary Tower | tháp Primary | la tour Primary | 主塔 | プライマリータワー | la Torre Primary | a Torre Primary
+Central Tower size | Cỡ toà Trung Tâm | Taille tour Centrale | 中央大厦大小 | セントラルタワー級 | Tamaño Torre Central | Tamanho Torre Central
+the Central Tower | toà nhà Trung Tâm | la tour Centrale | 中央大厦 | セントラルタワー | la Torre Central | a Torre Central
+Swallow the whole city! | Nuốt cả thành phố! | Avale toute la ville ! | 吞掉整座城市！ | 街ごと飲み込め！ | ¡Trágate la ciudad entera! | Engula a cidade inteira!
+the whole city | cả thành phố | toute la ville | 整座城市 | 街全体 | toda la ciudad | a cidade inteira
+SWALLOWED: {0}! | NUỐT TRỌN {0}! | AVALÉ : {0} ! | 吞掉了{0}！ | {0}を丸のみ！ | ¡TE TRAGASTE: {0}! | ENGOLIU: {0}!
+LEGENDARY! | HUYỀN THOẠI! | LÉGENDAIRE ! | 传奇！ | 伝説級！ | ¡LEGENDARIO! | LENDÁRIO!
+GIANT! | KHỔNG LỒ! | GÉANT ! | 超大！ | 巨大！ | ¡GIGANTE! | GIGANTE!
+WOW | WOW | WAOUH | 哇 | ワオ | GUAU | UAU
+rival ball | bóng đối thủ | boule rivale | 对手的球 | ライバルの球 | bola rival | bola rival
++ {0} things it had eaten | + {0} món nó đã ăn | + {0} objets déjà avalés | + 它吃过的{0}个东西 | ＋相手が食べた{0}個 | + {0} cosas que se había tragado | + {0} coisas que ela engoliu
+A tasty bite! | Một miếng ngon! | Une belle bouchée ! | 真好吃！ | おいしい一口！ | ¡Un buen bocado! | Que petisco!
+Rival no. {0} | Đối thủ thứ {0} | Rivale n° {0} | 第{0}个对手 | ライバル{0}個目 | Rival n.º {0} | Rival nº {0}
+First rival | Đối thủ đầu tiên | Première rivale | 第一个对手 | 最初のライバル | Primer rival | Primeira rival
+BONK! | BỐP! | BOUM ! | 砰！ | ゴツン！ | ¡PUM! | POW!
+THUD! | BỊCH! | PAF ! | 咚！ | ドスン！ | ¡PLAF! | TUM!
+BAM! | UỲNH! | BAM ! | 嘭！ | バン！ | ¡ZAS! | BAM!
+FRENZY! | ĐANG CUỒNG! | FRÉNÉSIE ! | 狂热中！ | フィーバー！ | ¡FRENESÍ! | FRENESI!
+Frenzy | Cuồng | Frénésie | 狂热 | フィーバー | Frenesí | Frenesi
+Almost! {0} | Sắp cuồng! {0} | Presque ! {0} | 快了！{0} | もうすぐ！{0} | ¡Casi! {0} | Quase! {0}
+Frenzy {0}/{1} | Cuồng {0}/{1} | Frénésie {0}/{1} | 狂热 {0}/{1} | フィーバー {0}/{1} | Frenesí {0}/{1} | Frenesi {0}/{1}
+COMBO | COMBO | COMBO | 连击 | コンボ | COMBO | COMBO
+FRENZY MODE! | CHẾ ĐỘ CUỒNG! | MODE FRÉNÉSIE ! | 狂热模式！ | フィーバータイム！ | ¡MODO FRENESÍ! | MODO FRENESI!
+Faster, and small things fly to you! | Nhanh hơn, hút mọi đồ nhỏ! | Plus vite, et les petits objets volent vers toi ! | 更快，还能吸来小东西！ | スピードアップ、小さいものが飛んでくる！ | ¡Más rápido, y lo pequeño vuela hacia ti! | Mais rápido, e as coisas pequenas voam até você!
+Great! | Tuyệt! | Super ! | 真棒！ | いいね！ | ¡Genial! | Boa!
+Superb! | Đỉnh cao! | Magnifique ! | 太强了！ | すごい！ | ¡Soberbio! | Demais!
+Unstoppable! | Không thể cản! | Inarrêtable ! | 势不可挡！ | 止まらない！ | ¡Imparable! | Imparável!
+Legendary! | Huyền thoại! | Légendaire ! | 传奇！ | 伝説的！ | ¡Legendario! | Lendário!
+Unbeatable! | Vô đối! | Imbattable ! | 无敌！ | 無敵！ | ¡Invencible! | Invencível!
+LAST 10 SECONDS! | 10 GIÂY CUỐI! | 10 DERNIÈRES SECONDES ! | 最后10秒！ | 残り10秒！ | ¡ÚLTIMOS 10 SEGUNDOS! | ÚLTIMOS 10 SEGUNDOS!
+You can eat {0} now! | {0} giờ ăn được! | {0} : mangeable maintenant ! | 现在能吃{0}了！ | {0}を食べられる！ | ¡Ya puedes comerte: {0}! | Já dá para engolir: {0}!
+Phew! | Hú hồn! | Ouf ! | 好险！ | ふぅ！ | ¡Uf! | Ufa!
+ANGRY? | CAY QUÁ? | FÂCHÉ ? | 生气了？ | くやしい？ | ¿ENFADADO? | FICOU BRAVO?
+Press Space to dash into the ball that bit you and bite it back! | Bấm Space để lao vào bóng vừa cắn và cắn trả! | Appuie sur Espace pour foncer sur la boule qui t'a mordu et la mordre ! | 按空格冲向咬你的球，咬回去！ | スペースで、かんできた球に突撃してかみ返そう！ | ¡Pulsa Espacio para embestir a la bola que te mordió y devuélvele el mordisco! | Aperte Espaço para investir na bola que mordeu você e dê o troco!
+Press the dash button to hit the ball that bit you and bite it back! | Bấm nút lướt để lao vào bóng vừa cắn và cắn trả! | Appuie sur le bouton ⚡ pour foncer sur la boule qui t'a mordu et la mordre ! | 按冲刺键冲向咬你的球，咬回去！ | ダッシュボタンで、かんできた球に突撃してかみ返そう！ | ¡Pulsa el botón ⚡ para embestir a la bola que te mordió y devuélvele el mordisco! | Aperte o botão ⚡ para investir na bola que mordeu você e dê o troco!
+Payback: dash into a rival to bite it back | Cay: lướt vào đối thủ để cắn trả | Revanche : fonce sur une rivale pour la mordre | 反击：冲向对手咬回去 | 仕返し：ダッシュでかみ返す | Revancha: embiste a un rival para morderlo | Revanche: invista numa rival para mordê-la
+Payback! + {0} | Trả đũa! + {0} | Revanche ! + {0} | 反击！+ {0} | 仕返し！+ {0} | ¡Revancha! + {0} | Revanche! + {0}
+PAYBACK! | TRẢ ĐŨA! | REVANCHE ! | 反击！ | 仕返し！ | ¡REVANCHA! | REVANCHE!
+Teal Ball | Bóng Xanh | Boule Turquoise | 青球 | 青緑の球 | Bola Turquesa | Bola Turquesa
+Gold Ball | Bóng Vàng | Boule Dorée | 金球 | 金の球 | Bola Dorada | Bola Dourada
+Sky Ball | Bóng Trời | Boule Azur | 天蓝球 | 空色の球 | Bola Celeste | Bola Celeste
+Green Ball | Bóng Lá | Boule Verte | 绿球 | 緑の球 | Bola Verde | Bola Verde
+Orange Ball | Bóng Cam | Boule Orange | 橙球 | オレンジの球 | Bola Naranja | Bola Laranja
+Jade Ball | Bóng Ngọc | Boule Jade | 翡翠球 | ヒスイの球 | Bola Jade | Bola Jade
+Charcoal Ball | Bóng Than | Boule Charbon | 炭黑球 | 墨色の球 | Bola Carbón | Bola Carvão
+Red Ball | Bóng Đỏ | Boule Rouge | 红球 | 赤い球 | Bola Roja | Bola Vermelha
+Brown Ball | Bóng Nâu | Boule Brune | 棕球 | 茶色の球 | Bola Marrón | Bola Marrom
+# tutorial
+Move | Di chuyển | Bouger | 移动 | 移動 | Moverse | Mover
+<b>WASD</b> or the <b>arrow keys</b> to roll. Roll to the thing with the glowing ring. | <b>WASD</b> hoặc <b>phím mũi tên</b> để lăn. Lăn tới món có vòng sáng nhé. | <b>WASD</b> ou les <b>flèches</b> pour rouler. Roule vers l'objet entouré de lumière. | 用<b>WASD</b>或<b>方向键</b>滚动。滚向发光圈里的东西。 | <b>WASD</b>か<b>矢印キー</b>で転がろう。光る輪のところへ。 | <b>WASD</b> o las <b>flechas</b> para rodar. Rueda hasta el objeto con el aro brillante. | <b>WASD</b> ou as <b>setas</b> para rolar. Role até o objeto com o anel brilhante.
+<b>Touch</b> anywhere, then <b>drag</b> towards the thing with the glowing ring. | <b>Chạm</b> vào bất kỳ đâu rồi <b>kéo</b> về phía món có vòng sáng để lăn tới đó. | <b>Touche</b> n'importe où, puis <b>glisse</b> vers l'objet entouré de lumière. | <b>按住</b>任意位置，再向发光圈里的东西<b>拖动</b>。 | 好きな場所を<b>タッチ</b>して、光る輪の方へ<b>ドラッグ</b>。 | <b>Toca</b> donde quieras y <b>arrastra</b> hacia el objeto con el aro brillante. | <b>Toque</b> em qualquer lugar e <b>arraste</b> na direção do objeto com o anel brilhante.
+Swallow to grow | Nuốt để lớn | Avaler pour grossir | 吞噬变大 | 飲み込んで育つ | Tragar para crecer | Engolir para crescer
+Swallow <b>5 more things smaller than you</b>. Bigger things block your way. | Nuốt thêm <b>5 món nhỏ hơn bạn</b>. Đồ to hơn sẽ chặn bạn lại. | Avale <b>5 autres objets plus petits que toi</b>. Les plus gros te bloquent. | 再吞<b>5个比你小的东西</b>。更大的东西会挡住你。 | <b>自分より小さいものをあと5個</b>飲み込もう。大きいものにはぶつかる。 | Trágate <b>5 cosas más que sean más pequeñas que tú</b>. Las grandes te cortan el paso. | Engula <b>mais 5 coisas menores que você</b>. As maiores bloqueiam o caminho.
+Dash | Lướt | Foncer | 冲刺 | ダッシュ | Acelerar | Disparar
+Press <b>Space</b> to dash. | Bấm <b>Space</b> để lướt thật nhanh. | Appuie sur <b>Espace</b> pour foncer. | 按<b>空格</b>冲刺。 | <b>スペース</b>でダッシュ。 | Pulsa <b>Espacio</b> para acelerar. | Aperte <b>Espaço</b> para disparar.
+<b>Double-tap</b> or press <b>⚡</b> to dash. | <b>Chạm 2 lần</b> hoặc bấm nút <b>⚡</b> để lướt thật nhanh. | <b>Touche deux fois</b> ou appuie sur <b>⚡</b> pour foncer. | <b>双击</b>或按<b>⚡</b>冲刺。 | <b>ダブルタップ</b>か<b>⚡</b>でダッシュ。 | <b>Toca dos veces</b> o pulsa <b>⚡</b> para acelerar. | <b>Toque duas vezes</b> ou aperte <b>⚡</b> para disparar.
+Swallow a rival | Nuốt đối thủ | Avaler une rivale | 吞掉对手 | ライバルを飲み込む | Trágate a un rival | Engula uma rival
+A ball marked {0} is smaller than you. <b>Roll into it!</b> | Bóng có nhãn {0} nhỏ hơn bạn. <b>Lăn vào nuốt nó!</b> | Une boule marquée {0} est plus petite que toi. <b>Fonce dedans !</b> | 标着{0}的球比你小。<b>滚过去吞掉它！</b> | {0}の球は自分より小さい。<b>転がって飲み込もう！</b> | Una bola marcada {0} es más pequeña que tú. <b>¡Rueda hacia ella!</b> | Uma bola marcada {0} é menor que você. <b>Role até ela!</b>
+Bitten? Bite back! | Bị cắn? Cắn trả! | Mordu ? Mords ! | 被咬了？咬回去！ | かまれたら、かみ返せ！ | ¿Te muerden? ¡Muerde! | Mordeu? Dê o troco!
+A ball marked {0} is bigger than you: touch it and it bites. Here it comes! | Bóng có nhãn {0} to hơn bạn: chạm vào là bị cắn, rơi đồ. Nó đang tới kìa! | Une boule marquée {0} est plus grosse que toi : si tu la touches, elle mord. La voilà ! | 标着{0}的球比你大，碰到就会被咬。它来了！ | {0}の球は自分より大きく、ふれるとかまれる。来たぞ！ | Una bola marcada {0} es más grande que tú: si la tocas, muerde. ¡Ahí viene! | Uma bola marcada {0} é maior que você: encostou, ela morde. Lá vem ela!
+Every bite charges your <b>payback</b>. <b>Roll towards the Sky Ball and press Space</b> to bite it back! | Bị cắn thì tích <b>Cay</b>. Giờ <b>lăn về phía Bóng Trời rồi bấm Space</b> để lướt vào cắn trả! | Chaque morsure charge ta <b>revanche</b>. <b>Roule vers la Boule Azur et appuie sur Espace</b> pour la mordre ! | 每次被咬都会积攒<b>反击</b>。<b>滚向天蓝球并按空格</b>咬回去！ | かまれるたびに<b>仕返し</b>がたまる。<b>空色の球へ転がってスペース</b>でかみ返そう！ | Cada mordisco carga tu <b>revancha</b>. <b>Rueda hacia la Bola Celeste y pulsa Espacio</b> para devolvérselo. | Cada mordida carrega sua <b>revanche</b>. <b>Role até a Bola Celeste e aperte Espaço</b> para dar o troco!
+Every bite charges your <b>payback</b>: the dash button gets a <b>red rim</b>. <b>Roll towards the Sky Ball and dash</b> to bite it back! | Bị cắn thì tích <b>Cay</b>, nút lướt có <b>viền đỏ</b>. <b>Lăn về phía Bóng Trời rồi bấm lướt</b> để cắn trả! | Chaque morsure charge ta <b>revanche</b> : le bouton ⚡ s'entoure de <b>rouge</b>. <b>Roule vers la Boule Azur et fonce</b> pour la mordre ! | 每次被咬都会积攒<b>反击</b>，冲刺键会出现<b>红边</b>。<b>滚向天蓝球并冲刺</b>咬回去！ | かまれるたびに<b>仕返し</b>がたまり、ダッシュボタンに<b>赤いふち</b>が出る。<b>空色の球へダッシュ</b>してかみ返そう！ | Cada mordisco carga tu <b>revancha</b>: el botón ⚡ tendrá un <b>borde rojo</b>. <b>Rueda hacia la Bola Celeste y embiste</b> para devolvérselo. | Cada mordida carrega sua <b>revanche</b>: o botão ⚡ ganha uma <b>borda vermelha</b>. <b>Role até a Bola Celeste e invista</b> para dar o troco!
+A ball marked {0} is twice your size: <b>stay well away</b>, it swallows you whole! | Còn bóng có nhãn {0} to gấp đôi bạn: <b>tránh thật xa</b>, chạm vào là bị nuốt! | Une boule marquée {0} fait deux fois ta taille : <b>reste loin</b>, elle t'avale tout rond ! | 标着{0}的球有你两倍大：<b>离远点</b>，会被一口吞掉！ | {0}の球は自分の2倍。<b>近づかないで</b>、丸のみにされる！ | Una bola marcada {0} mide el doble que tú: <b>aléjate</b>, ¡te traga entero! | Uma bola marcada {0} tem o dobro do seu tamanho: <b>fique longe</b>, ela engole você inteiro!
+Ready! | Sẵn sàng! | Prêt ! | 准备好了！ | 準備完了！ | ¡Listo! | Pronto!
+Swallow without a break to start a <b>Frenzy</b>, and <b>pick a boost</b> at every milestone. You have <b>{0} seconds</b>! | Nuốt liên tục để vào <b>Chế độ cuồng</b>, và <b>chọn boost</b> khi vượt mốc. Bạn có <b>{0} giây</b>! | Avale sans t'arrêter pour lancer une <b>Frénésie</b>, et <b>choisis un bonus</b> à chaque palier. Tu as <b>{0} secondes</b> ! | 不停吞噬进入<b>狂热</b>，每突破一关可<b>选择强化</b>。你有<b>{0}秒</b>！ | 続けて飲み込むと<b>フィーバー</b>。節目ごとに<b>強化を選べる</b>。制限時間は<b>{0}秒</b>！ | Traga sin parar para activar el <b>Frenesí</b> y <b>elige una mejora</b> en cada marca. ¡Tienes <b>{0} segundos</b>! | Engula sem parar para ativar o <b>Frenesi</b> e <b>escolha um bônus</b> a cada marca. Você tem <b>{0} segundos</b>!
+Got it | Hiểu rồi | Compris | 明白了 | わかった | Entendido | Entendi
+Start the {0} seconds | Bắt đầu {0} giây | Lancer les {0} secondes | 开始{0}秒 | {0}秒スタート | Empezar los {0} segundos | Começar os {0} segundos
+# pause, results, sharing
+Paused | Tạm dừng | En pause | 已暂停 | 一時停止中 | En pausa | Pausado
+Your ball is resting | Bóng đang nghỉ | Ta boule se repose | 你的球正在休息 | ボールはひと休み中 | Tu bola descansa | Sua bola está descansando
+You are <b>{0}</b> wide. You have lasted <b>{1}</b>, wave {2}. | Cỡ hiện tại <b>{0}</b>, đã trụ <b>{1}</b>, đợt {2}. | Tu mesures <b>{0}</b>. Tu as tenu <b>{1}</b>, vague {2}. | 当前直径<b>{0}</b>，已坚持<b>{1}</b>，第{2}波。 | 直径<b>{0}</b>。<b>{1}</b>生き残り中、ウェーブ{2}。 | Mides <b>{0}</b>. Has aguantado <b>{1}</b>, oleada {2}. | Você tem <b>{0}</b>. Resistiu por <b>{1}</b>, onda {2}.
+You are <b>{0}</b> wide. You have rolled for <b>{1}</b>, zone {2}. | Cỡ hiện tại <b>{0}</b>, đã lăn <b>{1}</b>, vùng {2}. | Tu mesures <b>{0}</b>. Tu roules depuis <b>{1}</b>, zone {2}. | 当前直径<b>{0}</b>，已滚动<b>{1}</b>，第{2}区。 | 直径<b>{0}</b>。<b>{1}</b>転がり中、エリア{2}。 | Mides <b>{0}</b>. Llevas <b>{1}</b> rodando, zona {2}. | Você tem <b>{0}</b>. Está rolando há <b>{1}</b>, zona {2}.
+You are <b>{0}</b> wide, with <b>{1} seconds</b> to go. | Cỡ hiện tại <b>{0}</b>, còn <b>{1} giây</b>. | Tu mesures <b>{0}</b>, il reste <b>{1} secondes</b>. | 当前直径<b>{0}</b>，还剩<b>{1}秒</b>。 | 直径<b>{0}</b>、残り<b>{1}秒</b>。 | Mides <b>{0}</b> y quedan <b>{1} segundos</b>. | Você tem <b>{0}</b> e faltam <b>{1} segundos</b>.
+Resume | Tiếp tục | Reprendre | 继续 | 再開 | Seguir | Continuar
+Restart | Chơi lại | Recommencer | 重新开始 | やり直す | Reiniciar | Reiniciar
+Play again | Chơi lại | Rejouer | 再玩一局 | もう一度 | Otra vez | Jogar de novo
+Stop here and see the result | Dừng ở đây, xem kết quả | Arrêter et voir le résultat | 到此为止，看结果 | ここで終えて結果を見る | Parar y ver el resultado | Parar e ver o resultado
+SWALLOWED | BỊ NUỐT | AVALÉ | 被吞了 | 飲み込まれた | TRAGADO | ENGOLIDO
+Swallowed | Bị nuốt | Avalé | 被吞了 | 飲み込まれた | Tragado | Engolido
+{0} swallowed you at {1} | {0} đã nuốt chửng bạn khi bạn được {1} | {0} t'a avalé à {1} | 你在{1}时被{0}吞了 | {1}で{0}に飲み込まれた | {0} te tragó cuando medías {1} | {0} engoliu você com {1}
+TIME UP | HẾT GIỜ | TEMPS ÉCOULÉ | 时间到 | タイムアップ | SE ACABÓ EL TIEMPO | ACABOU O TEMPO
+Time up | Hết giờ | Temps écoulé | 时间到 | タイムアップ | Se acabó el tiempo | Acabou o tempo
+Your ball is {0} wide | Bóng của bạn to {0} | Ta boule mesure {0} | 你的球直径{0} | ボールの直径は{0} | Tu bola mide {0} | Sua bola tem {0}
+You | Bạn | Toi | 你 | あなた | Tú | Você
+{0} swallowed you! Steer clear of balls marked RUN! | Bị {0} nuốt mất rồi! Né bóng có nhãn CHẠY! nhé. | {0} t'a avalé ! Évite les boules marquées FUIS ! | 你被{0}吞了！避开标着“快跑！”的球。 | {0}に飲み込まれた！「逃げろ！」の球には近づかないで。 | ¡{0} te tragó! Aléjate de las bolas marcadas ¡HUYE! | {0} engoliu você! Fique longe das bolas marcadas FUJA!
+The whole city is trembling! | Cả thành phố run sợ! | Toute la ville tremble ! | 整座城市都在颤抖！ | 街中がふるえてる！ | ¡Toda la ciudad tiembla! | A cidade inteira treme!
+One fearsome ball! | Một quả bóng đáng gờm! | Une boule redoutable ! | 好可怕的球！ | おそるべきボール！ | ¡Una bola temible! | Uma bola temível!
+Growing fast. Just a little more! | Lớn nhanh đấy, thêm chút nữa! | Ça grossit vite. Encore un peu ! | 长得真快，再加把劲！ | いい調子。あと少し！ | Creces rápido. ¡Un poco más! | Crescendo rápido. Só mais um pouco!
+That was a warm-up. Roll again! | Khởi động thôi, lăn lại nào! | C'était l'échauffement. On y retourne ! | 只是热身，再来一局！ | 今のは準備運動。もう一回！ | Solo era el calentamiento. ¡Otra vez! | Foi só o aquecimento. De novo!
+New record! | Kỷ lục mới! | Nouveau record ! | 新纪录！ | 新記録！ | ¡Nuevo récord! | Novo recorde!
+Only {0} short of rank {1}! | Chỉ thiếu {0} nữa là hạng {1}! | Plus que {0} pour le rang {1} ! | 只差{0}就到{1}级了！ | {1}ランクまであと{0}！ | ¡Te faltan solo {0} para el rango {1}! | Faltam só {0} para o nível {1}!
+things swallowed | món đã nuốt | objets avalés | 吞掉的东西 | 飲み込んだ数 | cosas tragadas | coisas engolidas
+None yet | Chưa có | Aucun | 还没有 | まだなし | Ninguna | Nenhuma
+biggest thing | món to nhất | plus gros objet | 最大的东西 | 一番大きいもの | la más grande | a maior
+biggest size | to nhất | taille max | 最大体型 | 最大サイズ | tamaño máximo | tamanho máximo
+longest combo | combo dài nhất | plus long combo | 最长连击 | 最長コンボ | combo más largo | maior combo
+rivals swallowed | đối thủ đã nuốt | rivales avalées | 吞掉的对手 | 倒したライバル | rivales tragados | rivais engolidas
+time rolled | đã lăn | temps de roulage | 滚动时间 | 転がった時間 | tiempo rodando | tempo rolando
+As long as {0} in a row | Dài bằng {0} xếp hàng | Aussi long que {0} à la file | 相当于{0}排成一排 | {0}を並べた長さ | Tan largo como {0} en fila | Do comprimento de {0} em fila
+cups of bubble tea | ly trà sữa | thés aux perles | 杯奶茶 | 杯のタピオカ | tés de burbujas | copos de bubble tea
+six-storey buildings | toà nhà 6 tầng | immeubles de 6 étages | 栋六层楼 | 棟の6階建てビル | edificios de seis plantas | prédios de seis andares
+Rival balls swallowed: {0} | Đã nuốt {0} bóng đối thủ | Boules rivales avalées : {0} | 吞掉对手的球：{0} | 飲み込んだライバル：{0} | Bolas rivales tragadas: {0} | Bolas rivais engolidas: {0}
+Collection | Bộ sưu tập | Collection | 图鉴 | コレクション | Colección | Coleção
++{0} new | +{0} món mới | +{0} nouveaux | 新增{0}种 | 新しく{0}種 | +{0} nuevas | +{0} novas
+<b>Explore the city</b> is unlocked! Open it from the home screen. | Đã mở khoá <b>Khám phá thành phố</b>! Vào từ màn chính. | <b>Explorer la ville</b> est débloqué ! Accès depuis l'accueil. | 已解锁<b>探索城市</b>！从主页进入。 | <b>街の探検</b>を解放！ホームから入れます。 | ¡<b>Explorar la ciudad</b> desbloqueado! Ábrelo desde el inicio. | <b>Explorar a cidade</b> liberado! Abra na tela inicial.
+Make a picture to share | Tạo ảnh chia sẻ | Créer une image à partager | 生成分享图片 | シェア用の画像を作る | Crear imagen para compartir | Criar imagem para compartilhar
+Making the picture… | Đang tạo ảnh… | Création de l'image… | 正在生成图片… | 画像を作成中… | Creando la imagen… | Criando a imagem…
+Roll again | Lăn lại | Rejouer | 再滚一局 | もう一度転がる | Rodar otra vez | Rolar de novo
+Swallowed by {0}! | Bị {0} nuốt mất rồi! | Avalé par {0} ! | 被{0}吞了！ | {0}に飲み込まれた！ | ¡Te tragó {0}! | Engolido por {0}!
+Swallow everything smaller than you | Nuốt mọi thứ nhỏ hơn mình | Avale tout ce qui est plus petit que toi | 吞掉所有比你小的东西 | 自分より小さいものを飲み込め | Trágate todo lo que sea más pequeño que tú | Engula tudo o que for menor que você
+The way you rolled | Đường lăn của bạn | Ton parcours | 你滚过的路 | 転がった道 | Tu recorrido | Seu caminho
+{0} things swallowed | {0} món đã nuốt | {0} objets avalés | 吞掉{0}个 | {0}個飲み込んだ | {0} cosas tragadas | {0} coisas engolidas
+Combo x{0} | Combo x{0} | Combo x{0} | 连击 x{0} | コンボ x{0} | Combo x{0} | Combo x{0}
+Biggest: {0} | To nhất: {0} | Le plus gros : {0} | 最大：{0} | 最大：{0} | Lo más grande: {0} | Maior: {0}
+How big can you get? | Bạn lớn được tới đâu? | Jusqu'où grossiras-tu ? | 你能滚多大？ | どこまで大きくなれる？ | ¿Cuánto puedes crecer? | Até onde você cresce?
+Scan to play | Quét mã để chơi | Scanne pour jouer | 扫码开玩 | スキャンして遊ぶ | Escanea para jugar | Escaneie para jogar
+Your result | Kết quả của bạn | Ton résultat | 你的成绩 | あなたの結果 | Tu resultado | Seu resultado
+Share | Chia sẻ | Partager | 分享 | シェア | Compartir | Compartilhar
+Save picture | Tải ảnh | Enregistrer | 保存图片 | 画像を保存 | Guardar imagen | Salvar imagem
+Or press and hold the picture to save it | Hoặc nhấn giữ ảnh để lưu | Ou maintiens l'image pour l'enregistrer | 也可以长按图片保存 | 画像を長押ししても保存できます | O mantén pulsada la imagen para guardarla | Ou segure a imagem para salvar
+1080 × 1350, a good size for social media | Ảnh 1080 × 1350, hợp để đăng lên mạng xã hội | 1080 × 1350, idéal pour les réseaux | 1080 × 1350，适合发到社交媒体 | 1080 × 1350、SNSにぴったり | 1080 × 1350, ideal para redes sociales | 1080 × 1350, ideal para redes sociais
+Saving does not work here. Press and hold the picture instead | Không tải được ở đây, hãy nhấn giữ ảnh để lưu | Impossible d'enregistrer ici. Maintiens plutôt l'image | 这里无法保存，请长按图片 | ここでは保存できません。画像を長押ししてください | Aquí no se puede guardar. Mantén pulsada la imagen | Não dá para salvar aqui. Segure a imagem
+I rolled up to {0}, rank {1}! How big can you get? | Mình lăn được {0}, hạng {1}! Bạn lớn được tới đâu? | J'ai atteint {0}, rang {1} ! Et toi, jusqu'où ? | 我滚到了{0}，{1}级！你能滚多大？ | {0}、{1}ランクまで転がった！あなたはどこまで？ | ¡Llegué a {0}, rango {1}! ¿Y tú? | Cheguei a {0}, nível {1}! E você?
+# titles
+Your title this time | Danh hiệu ván này | Ton titre | 本局称号 | 今回の称号 | Tu título esta vez | Seu título desta vez
+Title | Danh hiệu | Titre | 称号 | 称号 | Título | Título
+Tap the machine to spin. It spins by itself in {0} s | Chạm vào máy để quay, tự quay sau {0} giây | Touche la machine pour lancer. Départ automatique dans {0} s | 点击机器旋转，{0}秒后自动旋转 | タップで回転。{0}秒後に自動で回ります | Toca la máquina para girar. Gira sola en {0} s | Toque na máquina para girar. Ela gira sozinha em {0} s
+Tap to continue | Chạm để tiếp tục | Touche pour continuer | 点击继续 | タップで続ける | Toca para seguir | Toque para continuar
+Lunch for {0} | Bữa trưa của {0} | Déjeuner de {0} | {0}的午餐 | {0}のランチ | Almuerzo de {0} | Almoço de {0}
+Swallowed by {0} before time ran out | Bị {0} nuốt mất trước khi hết giờ | Avalé par {0} avant la fin | 时间到之前被{0}吞了 | 時間切れ前に{0}に飲み込まれた | Tragado por {0} antes de tiempo | Engolido por {0} antes do fim
+Snack champion | Thánh ăn vặt | Roi du goûter | 零食之王 | おやつ王 | Rey del picoteo | Rei do lanchinho
+Terror of cats and dogs | Kẻ thù của mèo cún | Terreur des chiens et chats | 猫狗克星 | 犬猫の天敵 | Terror de perros y gatos | Terror dos cães e gatos
+Lord of memes | Chúa tể meme | Seigneur des mèmes | 梗王 | ミームの支配者 | Señor de los memes | Senhor dos memes
+End of the traffic jam | Kẻ thù của kẹt xe | Fin des bouchons | 堵车终结者 | 渋滞の救世主 | Fin de los atascos | Fim do engarrafamento
+Boss of the bike park | Ông trùm bãi xe | Boss du parking à vélos | 车棚老大 | 駐輪場のボス | Jefe del aparcabicis | Chefe do bicicletário
+Demolition crew | Đội giải toả | Équipe de démolition | 拆迁队 | 解体チーム | Equipo de demolición | Equipe de demolição
+Skyscraper eater | Kẻ nuốt chọc trời | Mangeur de gratte-ciel | 摩天楼吞噬者 | ビル食い | Devorarrascacielos | Devorador de arranha-céus
+Regular everywhere | Khách quen mọi quán | Habitué de partout | 处处是熟客 | どの店でも常連 | Cliente habitual | Freguês de todos
+Garden wrecker | Kẻ phá vườn | Saccageur de jardins | 花园破坏王 | 庭荒らし | Destrozajardines | Destruidor de jardins
+Everybody's ride | Bạn đồng hành quốc dân | Taxi de tout le monde | 全民顺风车 | みんなの乗り物 | El taxi de todos | Carona de todo mundo
+Friend of the zoo | Bạn của sở thú | Ami du zoo | 动物园之友 | 動物園の友 | Amigo del zoo | Amigo do zoológico
+Lost property office | Thánh nhặt đồ rơi | Bureau des objets trouvés | 失物招领处 | 落とし物係 | Oficina de objetos perdidos | Achados e perdidos
+Rolling legend | Huyền thoại lăn | Légende roulante | 滚动传奇 | 転がる伝説 | Leyenda rodante | Lenda rolante
+Tower swallower | Kẻ nuốt Toà Trung Tâm | Avaleur de tour | 吞塔者 | タワー食い | Tragatorres | Engolidor de torre
+Rival hunter | Thợ săn bóng | Chasseur de rivales | 对手猎人 | ライバルハンター | Cazarrivales | Caçador de rivais
+An eye for an eye | Ăn miếng trả miếng | Œil pour œil | 以牙还牙 | 目には目を | Ojo por ojo | Olho por olho
+Rolling punchbag | Bao cát di động | Punching-ball roulant | 移动沙包 | 転がるサンドバッグ | Saco de boxeo rodante | Saco de pancadas
+No brakes | Cuồng không phanh | Sans freins | 没有刹车 | ノーブレーキ | Sin frenos | Sem freio
+Never missed a bite | Không sót miếng nào | Pas une miette perdue | 一口不落 | ひと口も逃さない | Ni una miga perdida | Não perdeu uma migalha
+Rookie roller | Tân binh lăn bóng | Rouleur débutant | 滚球新手 | 転がりルーキー | Novato rodante | Novato rolante
+Lunch for a rival | Bữa trưa của đối thủ | Déjeuner d'une rivale | 对手的午餐 | ライバルのランチ | Almuerzo de un rival | Almoço de uma rival
+Swallowed the Central Tower, the biggest building in the city | Nuốt trọn Toà nhà Trung Tâm, công trình to nhất thành phố | Tu as avalé la tour Centrale, le plus grand bâtiment de la ville | 吞掉了全城最大的建筑中央大厦 | 街で一番大きいセントラルタワーを飲み込んだ | Te tragaste la Torre Central, el mayor edificio de la ciudad | Engoliu a Torre Central, o maior prédio da cidade
+Reached rank S with {0} | Đạt hạng S với {0} | Rang S atteint avec {0} | 以{0}达到S级 | {0}でSランク達成 | Rango S con {0} | Nível S com {0}
+Times you bit back: {0} | Cắn trả đối thủ {0} lần | Morsures rendues : {0} | 反咬次数：{0} | かみ返した回数：{0} | Mordiscos devueltos: {0} | Mordidas devolvidas: {0}
+Times you were bitten: {0} | Bị đối thủ cắn {0} lần | Morsures reçues : {0} | 被咬次数：{0} | かまれた回数：{0} | Mordiscos recibidos: {0} | Mordidas recebidas: {0}
+Frenzies: {0} | Vào chế độ cuồng {0} lần | Frénésies : {0} | 狂热次数：{0} | フィーバー回数：{0} | Frenesíes: {0} | Frenesis: {0}
+Longest combo: x{0} | Combo dài nhất x{0} | Plus long combo : x{0} | 最长连击：x{0} | 最長コンボ：x{0} | Combo más largo: x{0} | Maior combo: x{0}
+Nothing special this time. Roll again! | Ván này chưa có gì nổi bật, lăn thêm ván nữa nhé! | Rien de spécial cette fois. Rejoue ! | 这局没什么特别的，再来一局！ | 今回は特になし。もう一度！ | Nada especial esta vez. ¡Otra partida! | Nada de especial desta vez. Jogue de novo!
+Swallowed: {0} × {1} | Đã nuốt: {0} × {1} | Avalés : {0} × {1} | 吞掉：{0} × {1} | 飲み込んだ：{0} × {1} | Tragado: {0} × {1} | Engolido: {0} × {1}
+# explore
+Central Square | Quảng trường Trung Tâm | Place Centrale | 中央广场 | 中央広場 | Plaza Central | Praça Central
+Piggy bank | Heo đất | Tirelire | 存钱罐 | 貯金箱 | Hucha | Cofrinho
+The lake | Hồ nước | Le lac | 湖 | 湖 | El lago | O lago
+Rice terraces | Ruộng bậc thang | Rizières en terrasses | 梯田 | 棚田 | Terrazas de arroz | Terraços de arroz
+Drag to move, scroll to zoom, right-drag to turn, double-click to fly there | Kéo để di chuyển, lăn chuột để phóng to, chuột phải để xoay, nháy đúp để bay tới | Glisse pour bouger, molette pour zoomer, clic droit pour tourner, double-clic pour y voler | 拖动移动，滚轮缩放，右键拖动旋转，双击飞过去 | ドラッグで移動、ホイールでズーム、右ドラッグで回転、ダブルクリックでそこへ飛ぶ | Arrastra para moverte, rueda para acercar, botón derecho para girar, doble clic para volar allí | Arraste para mover, role para aproximar, botão direito para girar, clique duplo para voar até lá
+Drag to move, pinch to zoom and turn, double-tap to fly there | Kéo để di chuyển, chụm 2 ngón để phóng to, xoay, chạm 2 lần để bay tới | Glisse pour bouger, pince pour zoomer et tourner, touche deux fois pour y voler | 拖动移动，双指缩放和旋转，双击飞过去 | ドラッグで移動、2本指でズームと回転、ダブルタップでそこへ飛ぶ | Arrastra para moverte, pellizca para acercar y girar, toca dos veces para volar allí | Arraste para mover, use dois dedos para aproximar e girar, toque duas vezes para voar até lá
+Tap the Central Tower, the Primary Tower… for their secrets | Chạm vào toà Trung Tâm, tháp Primary… để xem bí mật | Touche la tour Centrale, la tour Primary… pour leurs secrets | 点击中央大厦、主塔……查看秘密 | セントラルタワーやプライマリータワーをタップすると秘密が見られる | Toca la Torre Central, la Torre Primary… para ver sus secretos | Toque na Torre Central, na Torre Primary… para ver os segredos
+Tap here for its secret | Chạm vào đây để xem bí mật | Touche ici pour son secret | 点这里查看秘密 | タップして秘密を見る | Toca aquí para ver su secreto | Toque aqui para ver o segredo
+Spin an event | Quay sự kiện | Tirer un événement | 抽取事件 | イベントを回す | Girar un evento | Sortear evento
+Event | Sự kiện | Événement | 事件 | イベント | Evento | Evento
+Special landmark | Công trình đặc biệt | Monument spécial | 特别地标 | 特別なランドマーク | Lugar especial | Marco especial
+In your collection | Đã có trong bộ sưu tập | Dans ta collection | 已收集 | コレクション済み | En tu colección | Na sua coleção
+Not in your collection yet | Chưa có trong bộ sưu tập | Pas encore dans ta collection | 尚未收集 | まだコレクションにない | Aún no está en tu colección | Ainda não está na sua coleção
+Secret | Bí mật | Secret | 秘密 | 秘密 | Secreto | Segredo
+Secret {0}/{1} | Bí mật {0}/{1} | Secret {0}/{1} | 秘密 {0}/{1} | 秘密 {0}/{1} | Secreto {0}/{1} | Segredo {0}/{1}
+Next {0}/{1} | Tiếp {0}/{1} | Suivant {0}/{1} | 下一条 {0}/{1} | 次へ {0}/{1} | Siguiente {0}/{1} | Próximo {0}/{1}
+You have found every secret in the city! | Bạn đã khám phá hết bí mật của thành phố! | Tu as trouvé tous les secrets de la ville ! | 你发现了城市的所有秘密！ | 街の秘密をすべて見つけた！ | ¡Has descubierto todos los secretos de la ciudad! | Você descobriu todos os segredos da cidade!
+Swallowed {0} of {1} in the main game | Đã nuốt {0}/{1} món trong game chính | {0} sur {1} avalés dans le jeu principal | 主游戏中已吞{0}/{1}种 | メインゲームで{0}/{1}種を飲み込んだ | {0} de {1} tragadas en el juego principal | {0} de {1} engolidas no jogo principal
+All | Tất cả | Tout | 全部 | すべて | Todo | Tudo
+Found, {0} | Đã có, {0} | Trouvés, {0} | 已有 {0} | あり {0} | Tengo, {0} | Tenho, {0}
+Missing, {0} | Chưa có, {0} | Manquants, {0} | 缺少 {0} | なし {0} | Faltan, {0} | Faltam, {0}
+Tap one to fly to the nearest | Chạm vào một món để bay tới chỗ gần nhất có món đó | Touche un objet pour voler vers le plus proche | 点击任意一种，飞到最近的位置 | タップすると一番近い場所へ飛ぶ | Toca una para volar a la más cercana | Toque em uma para voar até a mais próxima
+Not in this city right now: {0} | Thành phố này hiện không có {0} | Pas dans cette ville pour l'instant : {0} | 这座城市现在没有：{0} | 今この街にはない：{0} | Ahora no hay en esta ciudad: {0} | Não há nesta cidade agora: {0}
+All quiet… | Yên ắng quá… | Tout est calme… | 好安静… | 静かだ… | Todo tranquilo… | Tudo calmo…
+Something is already happening. Watch it first! | Đang có sự kiện rồi, xem đã nhé | Il se passe déjà quelque chose. Regarde d'abord ! | 已有事件正在发生，先看看吧 | もうイベント中です。まずはそれを見てね | Ya está pasando algo. ¡Míralo primero! | Já tem algo acontecendo. Veja primeiro!
+It is too quiet here. Fly lower or try another part of town | Chỗ này yên ắng quá, bay thấp xuống hoặc sang khu khác rồi quay lại nhé | C'est trop calme ici. Vole plus bas ou essaie un autre quartier | 这里太安静了，飞低一点或换个地方再试 | ここは静かすぎ。低く飛ぶか、別の場所で試してね | Aquí está todo muy tranquilo. Vuela más bajo o prueba en otra zona | Aqui está calmo demais. Voe mais baixo ou tente outro bairro
+Supercar breakdown | Siêu xe dở chứng | Supercar en panne | 超跑抛锚 | スーパーカー故障 | Superdeportivo averiado | Supercarro enguiçado
+Chicks crossing | Đàn gà con qua đường | Poussins qui traversent | 小鸡过马路 | ひよこの横断 | Pollitos cruzando | Pintinhos atravessando
+Dog chases cat | Chó đuổi mèo | Le chien et le chat | 狗追猫 | 犬が猫を追う | Perro tras gato | Cachorro atrás do gato
+Flash mob | Flashmob | Flash mob | 快闪 | フラッシュモブ | Flash mob | Flash mob
+The tallest building in the city | Công trình cao nhất thành phố | Le plus haut bâtiment de la ville | 全城最高的建筑 | 街で一番高い建物 | El edificio más alto de la ciudad | O prédio mais alto da cidade
+The Central Tower stands in the middle of the square, with a ring road around it. From above, the whole city seems to turn around it. | Toà nhà Trung Tâm đứng giữa quảng trường, với con đường vòng tròn bao quanh. Từ trên cao nhìn xuống, cả thành phố xoay quanh nó. | La tour Centrale se dresse au milieu de la place, entourée d'une route circulaire. Vue d'en haut, toute la ville tourne autour d'elle. | 中央大厦矗立在广场中央，四周环绕着环形道路。从高处看，整座城市都围着它转。 | セントラルタワーは広場の真ん中に立ち、まわりを環状道路が囲む。上から見ると、街全体がその周りを回っているようだ。 | La Torre Central se alza en medio de la plaza, rodeada por una calle circular. Desde arriba, toda la ciudad gira a su alrededor. | A Torre Central fica no meio da praça, cercada por uma rua circular. Vista de cima, a cidade inteira gira em torno dela.
+It is also the biggest thing in town. Rival balls do not dare to eat it, so only you can swallow it whole. | Đây là công trình to nhất thành phố. Bóng đối thủ không dám ăn nó, nên chỉ bạn mới có thể nuốt trọn toà nhà này. | C'est aussi la plus grosse chose de la ville. Les boules rivales n'osent pas la manger : toi seul peux l'avaler. | 它也是全城最大的东西。对手的球不敢吃它，只有你能一口吞下。 | 街で一番大きいものでもある。ライバルの球は怖がって食べないので、飲み込めるのはあなただけ。 | También es lo más grande de la ciudad. Las bolas rivales no se atreven a comérsela: solo tú puedes tragarla entera. | Também é a maior coisa da cidade. As bolas rivais não têm coragem de comê-la: só você pode engoli-la inteira.
+The Primary Tower was here first. The Replica Towers around town are all smaller copies of it. | Tháp Primary có mặt ở đây đầu tiên. Các tháp Replica quanh thành phố đều là bản sao nhỏ hơn của nó. | La tour Primary était là la première. Les tours Replica de la ville en sont toutes des copies plus petites. | 主塔最先建成。城里的副塔都是它的缩小版。 | 最初に建ったのがプライマリータワー。街のレプリカタワーは、どれもその小さなコピー。 | La Torre Primary fue la primera. Las Torres Replica de la ciudad son copias más pequeñas. | A Torre Primary foi a primeira. As Torres Replica da cidade são cópias menores dela.
+Almost as tall as the Central Tower | Cao gần bằng toà nhà Trung Tâm | Presque aussi haute que la tour Centrale | 几乎和中央大厦一样高 | セントラルタワーとほぼ同じ高さ | Casi tan alta como la Torre Central | Quase tão alta quanto a Torre Central
+Stands on open ground near the square | Nằm trên khu đất trống gần quảng trường | Sur un terrain dégagé près de la place | 位于广场附近的空地上 | 広場の近くの空き地に立つ | En un terreno abierto cerca de la plaza | Fica num terreno aberto perto da praça
+Very hard to swallow, so get really big first | Rất khó nuốt, hãy lớn thật to trước | Très difficile à avaler : deviens d'abord énorme | 很难吞下，先变得足够大吧 | 飲み込むのは大変。まずは思いきり大きくなろう | Muy difícil de tragar: primero hazte enorme | Muito difícil de engolir: primeiro fique enorme
+A piggy bank as big as a building, with a belly full of coins. They say it has been saving since the city was just a rice field. | Chú heo đất to bằng cả một toà nhà, bụng đầy đồng xu. Nghe nói nó tiết kiệm từ hồi thành phố còn là một cái ruộng. | Une tirelire grande comme un immeuble, le ventre plein de pièces. On dit qu'elle épargne depuis l'époque où la ville n'était qu'une rizière. | 和大楼一样大的存钱罐，肚子里全是硬币。据说这里还是稻田时它就开始存钱了。 | ビルほど大きな貯金箱で、おなかはコインでいっぱい。街がまだ田んぼだったころから貯めているらしい。 | Una hucha tan grande como un edificio, con la barriga llena de monedas. Dicen que ahorra desde que la ciudad era un arrozal. | Um cofrinho do tamanho de um prédio, com a barriga cheia de moedas. Dizem que ele poupa desde que a cidade era um arrozal.
+Stands in the middle ring of the city | Đứng ở vòng giữa thành phố | Dans l'anneau intermédiaire de la ville | 位于城市的中环 | 街の中ほどの環にある | En el anillo medio de la ciudad | Fica no anel do meio da cidade
+A gold coin sticks out of the slot in its back | Có đồng xu vàng nhô lên ở khe trên lưng | Une pièce d'or dépasse de la fente sur son dos | 背上的投币口露出一枚金币 | 背中の投入口から金貨がのぞいている | Una moneda de oro asoma por la ranura del lomo | Uma moeda de ouro sai da fenda nas costas
+And it has a tiny curly tail | Ngoài ra còn có một chiếc đuôi xoắn nhỏ xíu | Et elle a une toute petite queue en tire-bouchon | 还有一条小小的卷尾巴 | 小さなくるくるしっぽもある | Y tiene una colita rizada | E tem um rabinho enrolado
+A wallet standing upright in the city, with a card half out and coins scattered at its feet. | Chiếc ví dựng đứng giữa thành phố, thẻ nhô ra một nửa và đồng xu vương vãi quanh chân. | Un portefeuille debout dans la ville, une carte à moitié sortie et des pièces éparpillées à ses pieds. | 立在城里的钱包，卡片露出一半，脚边散落着硬币。 | 街に立つ財布。カードが半分はみ出し、足元にはコインが散らばっている。 | Una cartera de pie en la ciudad, con una tarjeta a medio salir y monedas a sus pies. | Uma carteira de pé na cidade, com um cartão meio para fora e moedas espalhadas aos pés.
+Across the city from the piggy bank | Nằm ở phía đối diện với heo đất | À l'opposé de la tirelire | 在存钱罐的对面 | 貯金箱の反対側にある | Al otro lado de la ciudad, frente a la hucha | Do outro lado da cidade, em frente ao cofrinho
+Has a big golden clasp | Có khoá cài lớn màu vàng | A un gros fermoir doré | 有一个大大的金色搭扣 | 大きな金色の留め具つき | Tiene un gran cierre dorado | Tem um grande fecho dourado
+Can you swallow all four landmarks in one game? | Bạn có nuốt được cả bốn công trình trong một ván không? | Peux-tu avaler les quatre monuments en une partie ? | 你能在一局里吞掉全部四座地标吗？ | 1回のゲームで4つのランドマークを全部飲み込める？ | ¿Puedes tragarte los cuatro monumentos en una partida? | Você consegue engolir os quatro marcos numa só partida?
+# survival and endless
+{0} is after your food | {0} vào giành đồ ăn | {0} en veut à ta nourriture | {0}来抢食了 | {0}がごはんを横取りに来た | {0} viene a por tu comida | {0} quer sua comida
+{0} is hunting and can swallow you | {0} đi săn, nuốt được bạn | {0} chasse et peut t'avaler | {0}正在狩猎，能吞掉你 | {0}が狩り中。飲み込まれるぞ | {0} está de caza y puede tragarte | {0} está caçando e pode engolir você
+{0} hunts with the pack | {0} đi săn theo bầy | {0} chasse en meute | {0}加入了猎群 | {0}が群れで狩りに来た | {0} caza en manada | {0} caça em bando
+You shrink faster, the bots are quicker. | Bạn teo nhanh hơn, bot nhanh hơn. | Tu rétrécis plus vite, les bots accélèrent. | 你缩小得更快，机器人也更快了。 | 縮むのが早くなり、敵も速くなった。 | Encoges más deprisa y los bots son más rápidos. | Você encolhe mais rápido e os bots aceleram.
+WAVE {0} | ĐỢT {0} | VAGUE {0} | 第{0}波 | ウェーブ{0} | OLEADA {0} | ONDA {0}
+Wave {0} | Đợt {0} | Vague {0} | 第{0}波 | ウェーブ{0} | Oleada {0} | Onda {0}
+ALMOST GONE! | SẮP TIÊU! | PRESQUE FINI ! | 快消失了！ | 消えちゃう！ | ¡CASI DESAPARECES! | QUASE SUMINDO!
+{0} got you after {1} | {0} nuốt bạn sau {1} | {0} t'a eu après {1} | {1}后被{0}吞了 | {1}で{0}にやられた | {0} te atrapó tras {1} | {0} pegou você depois de {1}
+SHRUNK AWAY | TEO MẤT RỒI | DISPARU | 缩没了 | 縮んで消えた | DESAPARECISTE | SUMIU
+You lasted {0} | Bạn trụ được {0} | Tu as tenu {0} | 你坚持了{0} | {0}生き残った | Aguantaste {0} | Você resistiu por {0}
+You shrank away to nothing. | Bạn teo tới mức biến mất. | Tu as rétréci jusqu'à disparaître. | 你缩小到消失了。 | 縮んで消えてしまった。 | Encogiste hasta desaparecer. | Você encolheu até sumir.
+Not bad for a first try! | Lần đầu thử, tốt lắm! | Pas mal pour un premier essai ! | 第一次就这么厉害！ | 初挑戦にしては上出来！ | ¡Nada mal para ser la primera vez! | Nada mal para a primeira vez!
+ADVANCED MODE | CHẾ ĐỘ NÂNG CAO | MODE AVANCÉ | 高级模式 | 上級モード | MODO AVANZADO | MODO AVANÇADO
+{0} s left | còn {0} giây | reste {0} s | 剩{0}秒 | 残り{0}秒 | quedan {0} s | restam {0} s
+THE WORLD OPENS UP | THẾ GIỚI RỘNG RA | LE MONDE S'AGRANDIT | 世界变大了 | 世界が広がった | EL MUNDO SE AMPLÍA | O MUNDO SE ABRE
+ZONE {0} | VÙNG {0} | ZONE {0} | 第{0}区 | エリア{0} | ZONA {0} | ZONA {0}
+Zone {0} | Vùng {0} | Zone {0} | 第{0}区 | エリア{0} | Zona {0} | Zona {0}
+TAKING A BREAK | NGHỈ TAY | PETITE PAUSE | 休息一下 | ひと休み | UN DESCANSO | UMA PAUSA
+{0} wide | To bằng {0} | {0} de large | 直径{0} | 直径{0} | {0} de ancho | {0} de largura
+m | m | m | 米 | m | m | m
+km | km | km | 公里 | km | km | km
+thousand km | nghìn km | mille km | 千公里 | 千km | mil km | mil km
+million km | triệu km | millions de km | 百万公里 | 百万km | millones de km | milhões de km
+billion km | tỉ km | milliards de km | 十亿公里 | 十億km | mil millones de km | bilhões de km
+light-years | năm ánh sáng | années-lumière | 光年 | 光年 | años luz | anos-luz
+thousand light-years | nghìn năm ánh sáng | mille années-lumière | 千光年 | 千光年 | mil años luz | mil anos-luz
+million light-years | triệu năm ánh sáng | millions d'années-lumière | 百万光年 | 百万光年 | millones de años luz | milhões de anos-luz
+billion light-years | tỉ năm ánh sáng | milliards d'années-lumière | 十亿光年 | 十億光年 | mil millones de años luz | bilhões de anos-luz
+# leaderboard
+{0} things | {0} món | {0} objets | {0}个 | {0}個 | {0} cosas | {0} coisas
+{0} seconds | {0} giây | {0} secondes | {0}秒 | {0}秒 | {0} segundos | {0} segundos
+60 seconds | 60 giây | 60 secondes | 60秒 | 60秒 | 60 segundos | 60 segundos
+Nickname | Biệt danh | Pseudo | 昵称 | ニックネーム | Apodo | Apelido
+Submit | Lên bảng | Envoyer | 上榜 | 登録 | Enviar | Enviar
+Everyone who opens the game can see this name. | Ai mở game cũng thấy tên này. | Tous les joueurs verront ce nom. | 所有打开游戏的人都能看到这个名字。 | この名前はゲームを開いた全員に見えます。 | Todos los que abran el juego verán este nombre. | Todos que abrirem o jogo verão este nome.
+Sending… | Đang gửi… | Envoi… | 发送中… | 送信中… | Enviando… | Enviando…
+Try again | Thử lại | Réessayer | 重试 | もう一度 | Reintentar | Tentar de novo
+That name is taken. Please choose another. | Tên này có người dùng rồi, bạn chọn tên khác nhé. | Ce nom est déjà pris. Choisis-en un autre. | 这个名字已被使用，请换一个。 | その名前は使われています。別の名前にしてください。 | Ese nombre ya está en uso. Elige otro. | Esse nome já está em uso. Escolha outro.
+Could not send it. Check your connection and try again. | Chưa gửi được. Kiểm tra mạng rồi thử lại nhé. | Envoi impossible. Vérifie ta connexion et réessaie. | 发送失败，请检查网络后重试。 | 送信できませんでした。通信を確認してもう一度お試しください。 | No se pudo enviar. Revisa tu conexión e inténtalo de nuevo. | Não foi possível enviar. Verifique a conexão e tente de novo.
+Rank {0} of {1} | Hạng {0} trong {1} người | Rang {0} sur {1} | 第{0}名，共{1}人 | {1}人中{0}位 | Puesto {0} de {1} | Posição {0} de {1}
+{0} more to pass {1} | Thêm {0} nữa là vượt {1} | Encore {0} pour dépasser {1} | 再加{0}就超过{1} | あと{0}で{1}を抜く | {0} más para superar a {1} | Mais {0} para passar {1}
+You are in the lead! | Bạn đang dẫn đầu! | Tu es en tête ! | 你现在领先！ | 現在トップ！ | ¡Vas en cabeza! | Você está na frente!
+See the list | Xem bảng | Voir la liste | 查看榜单 | 一覧を見る | Ver la lista | Ver a lista
+Put your record of {0} on the leaderboard | Đưa kỷ lục {0} lên bảng xếp hạng | Inscris ton record de {0} au classement | 把{0}的纪录放上排行榜 | {0}の記録をランキングに登録 | Sube tu récord de {0} a la clasificación | Coloque seu recorde de {0} no ranking
+Checking your rank… | Đang xem thứ hạng… | Vérification du rang… | 正在查看排名… | 順位を確認中… | Consultando tu puesto… | Verificando sua posição…
+Could not send your score. It will be sent the next time you open the game. | Chưa gửi được điểm. Lần mở game tới sẽ tự gửi lại. | Score non envoyé. Il partira à la prochaine ouverture du jeu. | 分数发送失败，下次打开游戏时会自动重发。 | スコアを送信できませんでした。次にゲームを開いたときに送信します。 | No se pudo enviar tu puntuación. Se enviará la próxima vez que abras el juego. | Não foi possível enviar sua pontuação. Ela será enviada na próxima vez que abrir o jogo.
+Could not load the leaderboard. | Chưa xem được bảng xếp hạng. | Impossible de charger le classement. | 无法加载排行榜。 | ランキングを読み込めませんでした。 | No se pudo cargar la clasificación. | Não foi possível carregar o ranking.
+Could not load the leaderboard. Check your connection and try again. | Chưa tải được bảng xếp hạng. Kiểm tra mạng rồi thử lại nhé. | Impossible de charger le classement. Vérifie ta connexion et réessaie. | 无法加载排行榜，请检查网络后重试。 | ランキングを読み込めませんでした。通信を確認してもう一度お試しください。 | No se pudo cargar la clasificación. Revisa tu conexión e inténtalo de nuevo. | Não foi possível carregar o ranking. Verifique a conexão e tente de novo.
+Change name | Đổi tên | Changer de nom | 改名 | 名前を変更 | Cambiar nombre | Mudar nome
+Remove me | Xoá tôi khỏi bảng | Me retirer | 移除我 | 自分を削除 | Quitarme | Remover-me
+Players: {0}. Everyone's longest run. | {0} người, tính lần trụ lâu nhất của mỗi người. | Joueurs : {0}. La plus longue survie de chacun. | 玩家：{0}。每人的最长生存时间。 | プレイヤー：{0}人。各自の最長記録。 | Jugadores: {0}. La partida más larga de cada uno. | Jogadores: {0}. A partida mais longa de cada um.
+Players: {0}. Everyone's best game. | {0} người, tính ván tốt nhất của mỗi người. | Joueurs : {0}. La meilleure partie de chacun. | 玩家：{0}。每人的最佳成绩。 | プレイヤー：{0}人。各自のベスト記録。 | Jugadores: {0}. La mejor partida de cada uno. | Jogadores: {0}. A melhor partida de cada um.
+Nobody here yet. Play a game and be the first! | Chưa có ai trên bảng. Lăn một ván để mở hàng nhé! | Personne pour l'instant. Joue et sois le premier ! | 还没有人上榜，来当第一个吧！ | まだ誰もいません。遊んで一番乗りしよう！ | Aún no hay nadie. ¡Juega y sé el primero! | Ninguém ainda. Jogue e seja o primeiro!
+New name | Tên mới | Nouveau nom | 新名字 | 新しい名前 | Nuevo nombre | Novo nome
+Press again to remove | Bấm lần nữa để xoá | Appuie encore pour retirer | 再按一次确认移除 | もう一度押すと削除 | Pulsa otra vez para quitarte | Aperte de novo para remover
+That did not work. Try again | Chưa xoá được, thử lại | Échec. Réessaie | 没有成功，请重试 | 失敗しました。もう一度 | No funcionó. Inténtalo de nuevo | Não deu certo. Tente de novo
+Loading… | Đang tải… | Chargement… | 加载中… | 読み込み中… | Cargando… | Carregando…
+# multiplayer
+The server is full. Try again in a few minutes. | Server đang kín phòng. Đợi vài phút rồi thử lại nhé. | Le serveur est plein. Réessaie dans quelques minutes. | 服务器已满，请几分钟后再试。 | サーバーが満員です。数分後にもう一度お試しください。 | El servidor está lleno. Inténtalo en unos minutos. | O servidor está cheio. Tente em alguns minutos.
+This room already has 4 players. | Phòng này đã đủ 4 người. | Cette salle a déjà 4 joueurs. | 这个房间已有4人。 | この部屋はもう4人います。 | Esta sala ya tiene 4 jugadores. | Esta sala já tem 4 jogadores.
+No such room. Check the code. | Không tìm thấy phòng. Kiểm tra lại mã nhé. | Salle introuvable. Vérifie le code. | 找不到房间，请检查代码。 | 部屋が見つかりません。コードを確認してください。 | No existe esa sala. Revisa el código. | Sala não encontrada. Confira o código.
+That room is in the middle of a game. Join again when it is over. | Phòng đang chơi dở. Đợi hết ván rồi vào lại nhé. | Une partie est en cours dans cette salle. Reviens quand elle sera finie. | 房间正在游戏中，请等这局结束后再加入。 | その部屋はゲーム中です。終わってから入ってください。 | Esa sala está en plena partida. Entra cuando termine. | Essa sala está no meio de uma partida. Entre quando acabar.
+There is a new version of the game. Reload the page to go on. | Game vừa có bản mới. Tải lại trang rồi chơi tiếp nhé. | Une nouvelle version est disponible. Recharge la page. | 游戏有新版本，请刷新页面。 | 新しいバージョンがあります。ページを再読み込みしてください。 | Hay una nueva versión del juego. Recarga la página. | Há uma nova versão do jogo. Recarregue a página.
+The server has just restarted, so this game had to stop. | Server vừa khởi động lại nên ván này phải dừng. | Le serveur vient de redémarrer, la partie a dû s'arrêter. | 服务器刚刚重启，本局被迫结束。 | サーバーが再起動したため、ゲームを終了しました。 | El servidor se ha reiniciado y la partida ha tenido que parar. | O servidor reiniciou e a partida teve que parar.
+Something went wrong in this room. Please make a new one. | Phòng gặp lỗi nên phải dừng. Tạo phòng mới giúp nhé. | Un problème est survenu dans cette salle. Crées-en une nouvelle. | 房间出错了，请新建一个。 | この部屋で問題が起きました。新しい部屋を作ってください。 | Algo falló en esta sala. Crea una nueva. | Algo deu errado nesta sala. Crie uma nova.
+This cup has already started. Play in another room while you wait. | Giải này đã bắt đầu rồi. Vào phòng khác chơi trong lúc chờ nhé. | Cette coupe a déjà commencé. Joue ailleurs en attendant. | 杯赛已经开始，先去别的房间玩吧。 | この大会はもう始まっています。別の部屋で遊んで待ってください。 | Esta copa ya ha empezado. Juega en otra sala mientras tanto. | Esta copa já começou. Jogue em outra sala enquanto espera.
+This cup is full. | Giải đã đủ người. | Cette coupe est complète. | 杯赛已满员。 | この大会は満員です。 | Esta copa está llena. | Esta copa está cheia.
+This cup was closed because nothing happened for too long. | Giải đã đóng vì để lâu quá. | Cette coupe a été fermée faute d'activité. | 杯赛因长时间无活动已关闭。 | 長い間動きがなかったため、大会は閉じられました。 | Esta copa se cerró por falta de actividad. | Esta copa foi fechada por falta de atividade.
+The connection was lost. Check your network and try again. | Mất kết nối với server. Kiểm tra mạng rồi thử lại nhé. | Connexion perdue. Vérifie ton réseau et réessaie. | 连接已断开，请检查网络后重试。 | 接続が切れました。通信を確認してもう一度お試しください。 | Se perdió la conexión. Revisa tu red e inténtalo de nuevo. | A conexão caiu. Verifique sua rede e tente de novo.
+Could not reach the server. Check your network and try again. | Chưa gọi được server. Kiểm tra mạng rồi thử lại nhé. | Serveur injoignable. Vérifie ton réseau et réessaie. | 无法连接服务器，请检查网络后重试。 | サーバーにつながりません。通信を確認してもう一度お試しください。 | No se pudo contactar con el servidor. Revisa tu red e inténtalo de nuevo. | Não foi possível falar com o servidor. Verifique sua rede e tente de novo.
+Waking the server up. This can take about a minute… | Đang gọi server dậy, có thể mất khoảng 1 phút… | Réveil du serveur. Cela peut prendre une minute… | 正在唤醒服务器，大约需要一分钟… | サーバーを起こしています。1分ほどかかることがあります… | Despertando al servidor. Puede tardar un minuto… | Acordando o servidor. Pode levar um minuto…
+Connection lost. Reconnecting… | Mất kết nối, đang nối lại… | Connexion perdue. Reconnexion… | 连接断开，正在重连… | 接続が切れました。再接続中… | Conexión perdida. Reconectando… | Conexão perdida. Reconectando…
+Waiting for everyone… | Chờ mọi người… | On attend tout le monde… | 等待其他人… | みんなを待っています… | Esperando a todos… | Esperando todo mundo…
+FINAL | CHUNG KẾT | FINALE | 决赛 | 決勝 | FINAL | FINAL
+ROUND {0} | VÒNG {0} | TOUR {0} | 第{0}轮 | 第{0}回戦 | RONDA {0} | RODADA {0}
+The biggest ball wins the cup! | Ai lớn nhất là quán quân! | La plus grosse boule gagne la coupe ! | 最大的球赢得奖杯！ | 一番大きい球が優勝！ | ¡La bola más grande gana la copa! | A maior bola leva a copa!
+The top two go through | Hai người đứng đầu đi tiếp | Les deux premiers passent | 前两名晋级 | 上位2人が勝ち抜け | Pasan los dos primeros | Os dois primeiros avançam
+Keep rolling! | Lăn tiếp! | Continue ! | 继续滚！ | まだまだ！ | ¡Sigue rodando! | Continue rolando!
+Adding up the scores… | Đang cộng điểm… | Calcul des scores… | 正在计分… | 集計中… | Sumando los puntos… | Somando os pontos…
+Back in {0}… | Hồi sinh sau {0}… | Retour dans {0}… | {0}秒后复活… | 復活まで{0}… | Vuelves en {0}… | De volta em {0}…
+Bitten back! | Bị cắn ngược! | Mordu en retour ! | 被反咬了！ | かみ返された！ | ¡Te devolvieron el mordisco! | Levou o troco!
+You were bitten! | Bị cắn! | Tu t'es fait mordre ! | 你被咬了！ | かまれた！ | ¡Te han mordido! | Você foi mordido!
+Safe from being swallowed for 4 s | 4 giây không bị nuốt | 4 s sans risque d'être avalé | 4秒内不会被吞 | 4秒間は飲み込まれない | 4 s sin que te traguen | 4 s sem ser engolido
+You bit {0} back! | Cắn ngược {0}! | Tu as mordu {0} en retour ! | 你反咬了{0}！ | {0}にかみ返した！ | ¡Le devolviste el mordisco a {0}! | Você deu o troco em {0}!
+You bit {0}! | Cắn trúng {0}! | Tu as mordu {0} ! | 你咬了{0}！ | {0}をかんだ！ | ¡Mordiste a {0}! | Você mordeu {0}!
+{0} swallowed {1}! | {0} nuốt {1}! | {0} a avalé {1} ! | {0}吞了{1}！ | {0}が{1}を飲み込んだ！ | ¡{0} se tragó a {1}! | {0} engoliu {1}!
+Who gets the biggest? | Ai nuốt to nhất? | Qui sera le plus gros ? | 谁能滚到最大？ | 一番大きくなるのは誰？ | ¿Quién será el más grande? | Quem fica maior?
+Up to <b>4 players</b> in one city, for <b>2 minutes</b>. Much bigger: swallow them. A little bigger: bite them. <b>Dash</b> into someone your size or a little bigger to bite them! | Tối đa <b>4 người</b> chung một thành phố, <b>2 phút</b>. To hơn hẳn thì nuốt, to hơn chút thì cắn. <b>Lướt</b> trúng người ngang cỡ hoặc to hơn chút để cắn họ! | Jusqu'à <b>4 joueurs</b> dans une ville, pendant <b>2 minutes</b>. Bien plus gros : avale-les. Un peu plus gros : mords-les. <b>Fonce</b> sur quelqu'un de ta taille ou un peu plus gros pour le mordre ! | 最多<b>4人</b>同城，限时<b>2分钟</b>。大很多就吞，大一点就咬。<b>冲刺</b>撞上差不多大或略大的人就能咬到！ | 1つの街に最大<b>4人</b>、<b>2分間</b>。ずっと大きければ飲み込み、少し大きければかめる。同じくらいか少し大きい相手には<b>ダッシュ</b>でかみつこう！ | Hasta <b>4 jugadores</b> en una ciudad durante <b>2 minutos</b>. Mucho más grande: trágatelos. Un poco más grande: muérdelos. ¡<b>Embiste</b> a alguien de tu tamaño o algo mayor para morderlo! | Até <b>4 jogadores</b> em uma cidade, por <b>2 minutos</b>. Bem maior: engula. Um pouco maior: morda. <b>Invista</b> em alguém do seu tamanho ou um pouco maior para morder!
+No boosts here: everyone rolls by the same rules. | Ở đây không có boost: ai cũng lăn theo luật như nhau. | Pas de bonus ici : mêmes règles pour tous. | 这里没有强化，大家规则相同。 | ここでは強化なし。全員同じ条件です。 | Aquí no hay mejoras: las mismas reglas para todos. | Aqui não há bônus: as mesmas regras para todos.
+Your name | Tên của bạn | Ton nom | 你的名字 | あなたの名前 | Tu nombre | Seu nome
+Nickname, up to 16 characters | Biệt danh, tối đa 16 ký tự | Pseudo, 16 caractères max | 昵称，最多16个字符 | ニックネーム、16文字まで | Apodo, hasta 16 caracteres | Apelido, até 16 caracteres
+Room or cup code | Mã phòng hoặc giải | Code de salle ou coupe | 房间或杯赛代码 | 部屋か大会のコード | Código de sala o copa | Código da sala ou copa
+Join | Vào phòng | Entrer | 加入 | 入る | Entrar | Entrar
+New room | Tạo phòng | Créer une salle | 新建房间 | 部屋を作る | Crear sala | Criar sala
+Random match | Ghép ngẫu nhiên | Partie au hasard | 随机匹配 | ランダム対戦 | Al azar | Aleatória
+Start a cup | Mở giải đấu | Créer une coupe | 开办杯赛 | 大会を開く | Crear una copa | Criar uma copa
+Connecting | Đang kết nối | Connexion | 正在连接 | 接続中 | Conectando | Conectando
+Looking for the server… | Đang tìm server… | Recherche du serveur… | 正在寻找服务器… | サーバーを探しています… | Buscando el servidor… | Procurando o servidor…
+Cancel | Thôi | Annuler | 取消 | キャンセル | Cancelar | Cancelar
+QR code to join {0} | Mã QR vào phòng {0} | Code QR pour rejoindre {0} | 加入{0}的二维码 | {0}に入るQRコード | Código QR para entrar en {0} | QR code para entrar em {0}
+Send link | Gửi link | Envoyer le lien | 发送链接 | リンクを送る | Enviar enlace | Enviar link
+Link copied | Đã chép link | Lien copié | 已复制链接 | リンクをコピーしました | Enlace copiado | Link copiado
+Tell your friends the code | Đọc mã cho bạn bè nhé | Donne le code à tes amis | 把代码告诉朋友吧 | コードを友だちに伝えてね | Dales el código a tus amigos | Passe o código aos amigos
+Room | Phòng chơi | Salle | 房间 | 部屋 | Sala | Sala
+Looking for players | Đang tìm người chơi | Recherche de joueurs | 正在寻找玩家 | プレイヤーを探しています | Buscando jugadores | Procurando jogadores
+Room code | Mã phòng | Code de la salle | 房间代码 | 部屋コード | Código de sala | Código da sala
+you | bạn | toi | 你 | あなた | tú | você
+host | chủ phòng | hôte | 房主 | ホスト | anfitrión | anfitrião
+Free seat | Còn trống | Place libre | 空位 | 空き | Libre | Vago
+a bot plays | máy chơi thay | un bot joue | 由机器人代替 | ボットが参加 | juega un bot | um bot joga
+Start with {0} players | Bắt đầu với {0} người | Commencer à {0} joueurs | {0}人开始 | {0}人で始める | Empezar con {0} jugadores | Começar com {0} jogadores
+Play against bots | Chơi với máy | Jouer contre des bots | 和机器人玩 | ボットと対戦 | Jugar contra bots | Jogar contra bots
+Waiting for {0} to start… | Chờ {0} bắt đầu… | On attend que {0} commence… | 等待{0}开始… | {0}の開始を待っています… | Esperando a que empiece {0}… | Esperando {0} começar…
+Leave the room | Rời phòng | Quitter la salle | 离开房间 | 部屋を出る | Salir de la sala | Sair da sala
+Join my Bowl Over room {0}! | Vào phòng {0} chơi Bóng Lăn với mình! | Rejoins ma salle {0} sur Boule Folle ! | 来疯狂保龄球房间{0}一起玩！ | ゴロゴロボウルの部屋{0}で遊ぼう！ | ¡Únete a mi sala {0} de Bola Loca! | Entre na minha sala {0} do Bola Doida!
+Starts in {0} s. Bots take the free seats. | Bắt đầu sau {0} giây. Ghế trống do máy chơi. | Début dans {0} s. Des bots prennent les places libres. | {0}秒后开始，空位由机器人补上。 | {0}秒後に開始。空きにはボットが入ります。 | Empieza en {0} s. Los bots ocupan los sitios libres. | Começa em {0} s. Bots ocupam as vagas.
+Starting… | Đang vào ván… | C'est parti… | 开始中… | 開始します… | Empezando… | Começando…
+The game goes on | Ván vẫn đang chạy | La partie continue | 游戏仍在进行 | ゲームは続いています | La partida sigue | A partida continua
+Options | Tuỳ chọn | Options | 选项 | オプション | Opciones | Opções
+Give up and leave the cup | Bỏ cuộc, rời giải | Abandonner la coupe | 放弃并退出杯赛 | 棄権して大会を出る | Rendirse y salir de la copa | Desistir e sair da copa
+Leave the game | Rời ván | Quitter la partie | 离开这局 | ゲームを出る | Salir de la partida | Sair da partida
+Times swallowed: {0} | Bị nuốt {0} lần | Avalé : {0} fois | 被吞次数：{0} | 飲み込まれた回数：{0} | Veces tragado: {0} | Vezes engolido: {0}
+Players left: {0}. The final starts in {1} s. | Còn {0} người. Chung kết bắt đầu sau {1} giây. | Joueurs restants : {0}. Finale dans {1} s. | 剩余{0}人，决赛将在{1}秒后开始。 | 残り{0}人。決勝まで{1}秒。 | Quedan {0} jugadores. La final empieza en {1} s. | Restam {0} jogadores. A final começa em {1} s.
+Players left: {0}. Round {2} starts in {1} s. | Còn {0} người. Vòng {2} bắt đầu sau {1} giây. | Joueurs restants : {0}. Tour {2} dans {1} s. | 剩余{0}人，第{2}轮将在{1}秒后开始。 | 残り{0}人。第{2}回戦まで{1}秒。 | Quedan {0} jugadores. La ronda {2} empieza en {1} s. | Restam {0} jogadores. A rodada {2} começa em {1} s.
+Drawing the rooms… | Đang chia phòng… | Tirage des salles… | 正在分配房间… | 部屋を割り振り中… | Sorteando las salas… | Sorteando as salas…
+Waiting for the other rooms… | Chờ các phòng khác xong… | On attend les autres salles… | 等待其他房间… | ほかの部屋を待っています… | Esperando a las otras salas… | Esperando as outras salas…
+The final is on. Players: {0}. | Đang đấu chung kết, {0} người. | La finale est en cours. Joueurs : {0}. | 决赛进行中，{0}名选手。 | 決勝戦の最中。{0}人。 | La final está en marcha. Jugadores: {0}. | A final está rolando. Jogadores: {0}.
+The cup is in round {0}. Players left: {1}. | Giải đang ở vòng {0}, còn {1} người. | Tour {0} de la coupe. Joueurs restants : {1}. | 杯赛进行到第{0}轮，剩余{1}人。 | 大会は第{0}回戦。残り{1}人。 | La copa va por la ronda {0}. Quedan {1} jugadores. | A copa está na rodada {0}. Restam {1} jogadores.
+Cup code | Mã giải | Code de la coupe | 杯赛代码 | 大会コード | Código de la copa | Código da copa
+Players: {0} | {0} người đã vào | Joueurs : {0} | 玩家：{0} | 参加者：{0}人 | Jugadores: {0} | Jogadores: {0}
+Rooms of 4. <b>The top 2 go through</b> until one champion is left. | Mỗi phòng 4 người, <b>2 người đứng đầu đi tiếp</b>, tới khi còn một quán quân. | Salles de 4. <b>Les 2 premiers passent</b> jusqu'au dernier champion. | 每个房间4人，<b>前2名晋级</b>，直到决出冠军。 | 1部屋4人。<b>上位2人が勝ち抜け</b>、最後の1人が優勝。 | Salas de 4. <b>Pasan los 2 primeros</b> hasta que quede un campeón. | Salas de 4. <b>Os 2 primeiros avançam</b> até restar um campeão.
+Rounds: {0}, about {1} minutes. | {0} vòng, khoảng {1} phút. | Tours : {0}, environ {1} minutes. | 共{0}轮，约{1}分钟。 | 全{0}回戦、約{1}分。 | Rondas: {0}, unos {1} minutos. | Rodadas: {0}, cerca de {1} minutos.
+One final, about {0} minutes. | Một trận chung kết, khoảng {0} phút. | Une finale, environ {0} minutes. | 只有一场决赛，约{0}分钟。 | 決勝1回、約{0}分。 | Una final, unos {0} minutos. | Uma final, cerca de {0} minutos.
+You need at least 2 players | Cần ít nhất 2 người | Il faut au moins 2 joueurs | 至少需要2人 | 2人以上必要です | Hacen falta al menos 2 jugadores | São necessários ao menos 2 jogadores
+Leave the cup | Rời giải | Quitter la coupe | 退出杯赛 | 大会を出る | Salir de la copa | Sair da copa
+The cup is over | Giải đấu đã kết thúc | La coupe est finie | 杯赛结束 | 大会終了 | La copa ha terminado | A copa acabou
+You are the champion! | Bạn là quán quân! | Tu es champion ! | 你是冠军！ | あなたが優勝！ | ¡Has ganado la copa! | Você venceu a copa!
+Champion: {0} | Quán quân: {0} | Champion : {0} | 冠军：{0} | 優勝：{0} | Campeón: {0} | Campeão: {0}
+Another cup | Mở giải nữa | Une autre coupe | 再办一场 | もう一度大会を開く | Otra copa | Outra copa
+Cup | Giải đấu | Coupe | 杯赛 | 大会 | Copa | Copa
+final | chung kết | finale | 决赛 | 決勝 | final | final
+round {0} | vòng {0} | tour {0} | 第{0}轮 | 第{0}回戦 | ronda {0} | rodada {0}
+You go through! | Bạn đi tiếp! | Tu passes ! | 你晋级了！ | 勝ち抜け！ | ¡Pasas de ronda! | Você avançou!
+You are out in round {0} | Bạn dừng ở vòng {0} | Éliminé au tour {0} | 你止步于第{0}轮 | 第{0}回戦で敗退 | Caíste en la ronda {0} | Você caiu na rodada {0}
+You were away for over 20 seconds | Bạn vắng quá 20 giây | Absent plus de 20 secondes | 你离开超过20秒 | 20秒以上離れていました | Estuviste ausente más de 20 segundos | Você ficou fora por mais de 20 segundos
+About to start! | Sắp bắt đầu! | Ça va commencer ! | 即将开始！ | まもなく開始！ | ¡Está a punto de empezar! | Já vai começar!
+Stay here to see who wins. | Ở lại đây để xem ai là quán quân nhé. | Reste ici pour voir qui gagne. | 留下来看看谁夺冠。 | ここに残って優勝者を見届けよう。 | Quédate para ver quién gana. | Fique para ver quem ganha.
+A bot took your place, so you cannot go on. | Máy đã chơi thay nên bạn không đi tiếp được. | Un bot a pris ta place, tu ne peux pas continuer. | 机器人已代替你，无法继续晋级。 | ボットが代わりに入ったため、先には進めません。 | Un bot ocupó tu lugar, así que no puedes seguir. | Um bot assumiu seu lugar, então você não pode continuar.
+Play in another room | Chơi phòng khác | Jouer dans une autre salle | 去别的房间玩 | 別の部屋で遊ぶ | Jugar en otra sala | Jogar em outra sala
+Join my Bowl Over cup! Code {0} | Vào giải Bóng Lăn với mình! Mã {0} | Rejoins ma coupe Boule Folle ! Code {0} | 来参加我的疯狂保龄球杯赛！代码 {0} | ゴロゴロボウルの大会に参加してね！コード {0} | ¡Únete a mi copa de Bola Loca! Código {0} | Entre na minha copa do Bola Doida! Código {0}
+You are the biggest! | Bạn nuốt to nhất! | Tu es le plus gros ! | 你最大！ | あなたが一番大きい！ | ¡Eres el más grande! | Você é o maior!
+So close to first! | Suýt nữa thì nhất! | Si près de la première place ! | 差一点就第一！ | 1位まであと一歩！ | ¡Casi el primero! | Quase o primeiro!
+You came in at number {0} | Bạn về thứ {0} | Tu finis à la place {0} | 你获得第{0}名 | {0}位でした | Quedaste en el puesto {0} | Você ficou na posição {0}
+# categories
+snacks | đồ ăn vặt | en-cas | 零食 | おやつ | picoteo | lanches
+clutter | đồ lặt vặt | bric-à-brac | 杂物 | 小物 | trastos | tralhas
+plants | cây cối | plantes | 植物 | 植物 | plantas | plantas
+pets | thú cưng | animaux de compagnie | 宠物 | ペット | mascotas | bichinhos
+passengers | bạn đi ké | passagers | 搭车的人 | 相乗り客 | pasajeros | caroneiros
+memes | hội meme | mèmes | 梗图人物 | ミームたち | memes | memes
+animals | động vật | animaux | 动物 | 動物 | animales | animais
+bikes | xe cộ | deux-roues | 两轮车 | 二輪車 | motos y bicis | motos e bicicletas
+shops | quán xá | boutiques | 店铺 | お店 | tiendas | lojas
+cars | ô tô | voitures | 汽车 | 車 | coches | carros
+buses | xe buýt | bus | 公交车 | バス | autobuses | ônibus
+houses | nhà | maisons | 房子 | 家 | casas | casas
+office blocks | cao ốc | immeubles | 大楼 | ビル | edificios | prédios
+towers | tháp | tours | 塔 | 塔 | torres | torres
+central tower | toà nhà trung tâm | tour centrale | 中央大厦 | セントラルタワー | torre central | torre central
+giants | khổng lồ | géants | 巨物 | 巨大なもの | gigantes | gigantes
+army gear | quân sự | matériel militaire | 军用品 | 軍用品 | equipo militar | equipamento militar
+tanks | xe tăng | chars | 坦克 | 戦車 | tanques | tanques
+aircraft | máy bay | avions | 飞机 | 航空機 | aeronaves | aeronaves
+ships | tàu thuỷ | navires | 船 | 船 | barcos | navios
+space gear | vũ trụ | matériel spatial | 太空设备 | 宇宙機器 | equipo espacial | equipamento espacial
+spaceships | tàu vũ trụ | vaisseaux | 飞船 | 宇宙船 | naves espaciales | naves espaciais
+nature | thiên nhiên | nature | 自然 | 自然 | naturaleza | natureza
+planets | hành tinh | planètes | 行星 | 惑星 | planetas | planetas
+galaxies | thiên hà | galaxies | 星系 | 銀河 | galaxias | galáxias
+relics | cổ vật | reliques | 古物 | 遺物 | reliquias | relíquias
+toys | đồ chơi | jouets | 玩具 | おもちゃ | juguetes | brinquedos
+fairground rides | trò chơi | manèges | 游乐设施 | アトラクション | atracciones | atrações
+aliens | người ngoài hành tinh | extraterrestres | 外星人 | 宇宙人 | extraterrestres | alienígenas
+astronauts | phi hành gia | astronautes | 宇航员 | 宇宙飛行士 | astronautas | astronautas
+dinosaurs | khủng long | dinosaures | 恐龙 | 恐竜 | dinosaurios | dinossauros
+# things in the city
+Bubble tea | Ly trà sữa | Thé aux perles | 奶茶 | タピオカ | Té de burbujas | Bubble tea
+Traffic cone | Nón giao thông | Cône | 路锥 | コーン | Cono de tráfico | Cone de trânsito
+Coin | Đồng xu | Pièce | 硬币 | コイン | Moneda | Moeda
+Flower pot | Chậu hoa | Pot de fleurs | 花盆 | 植木鉢 | Maceta | Vaso de flores
+Flower patch | Khóm hoa | Massif de fleurs | 花丛 | 花の茂み | Mata de flores | Canteiro de flores
+Banh mi | Ổ bánh mì | Bánh mì | 越南法包 | バインミー | Banh mi | Banh mi
+Soda can | Lon nước | Canette | 汽水罐 | 缶ジュース | Lata de refresco | Latinha
+Rubber duck | Vịt cao su | Canard en plastique | 橡皮鸭 | アヒルのおもちゃ | Patito de goma | Patinho de borracha
+Fire hydrant | Trụ cứu hoả | Bouche d'incendie | 消防栓 | 消火栓 | Boca de incendios | Hidrante
+Trash can | Thùng rác | Poubelle | 垃圾桶 | ゴミ箱 | Cubo de basura | Lixeira
+Mailbox | Hòm thư | Boîte aux lettres | 邮箱 | ポスト | Buzón | Caixa de correio
+Lamp post | Cột đèn | Lampadaire | 路灯 | 街灯 | Farola | Poste de luz
+Traffic light | Đèn giao thông | Feu tricolore | 红绿灯 | 信号機 | Semáforo | Semáforo
+Cat | Mèo | Chat | 猫 | ネコ | Gato | Gato
+Dog | Cún | Chien | 狗 | イヌ | Perro | Cachorro
+Pink shirt | Bạn áo hồng | T-shirt rose | 粉衣路人 | ピンクの服の人 | Camiseta rosa | Camiseta rosa
+Blue shirt | Bạn áo xanh | T-shirt bleu | 蓝衣路人 | 青い服の人 | Camiseta azul | Camiseta azul
+Yellow shirt | Bạn áo vàng | T-shirt jaune | 黄衣路人 | 黄色い服の人 | Camiseta amarilla | Camiseta amarela
+Green shirt | Bạn áo xanh lá | T-shirt vert | 绿衣路人 | 緑の服の人 | Camiseta verde | Camiseta verde
+Red shirt | Bạn áo đỏ | T-shirt rouge | 红衣路人 | 赤い服の人 | Camiseta roja | Camiseta vermelha
+Lady in a leaf hat | Cô đội nón lá | Dame au chapeau conique | 戴斗笠的阿姨 | ノンラーの女性 | Señora con sombrero cónico | Moça de chapéu cônico
+Grandpa exercising | Ông cụ tập thể dục | Papi sportif | 晨练老爷爷 | 体操するおじいさん | Abuelo deportista | Vovô se exercitando
+Beer-belly uncle | Chú ba lỗ bụng bia | Tonton bedaine | 啤酒肚大叔 | ビール腹のおじさん | Tío con barriga cervecera | Tio da barriga de chope
+Dinosaur costume | Bạn mặc đồ khủng long | Costume de dinosaure | 恐龙装 | 恐竜の着ぐるみ | Disfraz de dinosaurio | Fantasia de dinossauro
+Banana costume | Bạn mặc đồ quả chuối | Costume de banane | 香蕉装 | バナナの着ぐるみ | Disfraz de plátano | Fantasia de banana
+Selfie addict | Thánh sống ảo | Accro aux selfies | 自拍狂 | 自撮りマニア | Fan de los selfis | Viciado em selfie
+Gym bro | Anh gym tay to | Accro de la muscu | 健身达人 | ジム通いの人 | Fanático del gimnasio | Marombeiro
+Office worker on a deadline | Dân văn phòng chạy deadline | Employé en retard | 赶工上班族 | 締切に追われる会社員 | Oficinista con prisa | Funcionário no prazo final
+Dabbing kid | Bạn đang dab | Ado qui dabe | Dab少年 | ダブする子 | Chaval haciendo el dab | Garoto fazendo dab
+Yellow dress | Bạn váy vàng | Robe jaune | 黄裙女孩 | 黄色いワンピースの人 | Vestido amarillo | Vestido amarelo
+Ponytail jogger | Bạn áo xanh buộc tóc | Joggeuse à queue de cheval | 马尾跑者 | ポニーテールのランナー | Corredora con coleta | Corredora de rabo de cavalo
+White ao dai | Cô áo dài trắng | Áo dài blanc | 白色奥黛 | 白いアオザイ | Ao dai blanco | Ao dai branco
+Grandma off to market | Bà ngoại đi chợ | Mamie au marché | 赶集的外婆 | 市場へ行くおばあさん | Abuela de compras | Vovó na feira
+Bubble tea fan | Cô nàng trà sữa full topping | Fan de thé aux perles | 奶茶控 | タピオカ好き | Fan del té de burbujas | Fã de bubble tea
+TikTok dancer | Bạn nhảy TikTok | Danseur TikTok | 抖音舞者 | TikTokダンサー | Bailarín de TikTok | Dançarino do TikTok
+Sleepyhead with a pillow | Bạn ngủ gật ôm gối | Dormeur à l'oreiller | 抱枕瞌睡虫 | 枕を抱く寝ぼすけ | Dormilón con almohada | Dorminhoco com travesseiro
+Live-stream seller | Chị chốt đơn live | Vendeuse en direct | 带货主播 | ライブ販売の人 | Vendedora en directo | Vendedora de live
+Schrödinger's cat | Mèo của Schrödinger | Chat de Schrödinger | 薛定谔的猫 | シュレーディンガーの猫 | Gato de Schrödinger | Gato de Schrödinger
+Black dog | Cún mực | Chien noir | 黑狗 | 黒いイヌ | Perro negro | Cachorro preto
+Spotted dog | Cún đốm | Chien tacheté | 斑点狗 | ぶちイヌ | Perro manchado | Cachorro malhado
+Corgi | Cún corgi | Corgi | 柯基 | コーギー | Corgi | Corgi
+Black cat | Mèo mun | Chat noir | 黑猫 | 黒ネコ | Gato negro | Gato preto
+Tabby cat | Mèo mướp | Chat tigré | 虎斑猫 | トラネコ | Gato atigrado | Gato rajado
+Loaf cat | Mèo ổ bánh mì | Chat miche | 面包猫 | 香箱座りネコ | Gato hogaza | Gato pãozinho
+Cat in a box | Mèo trong hộp | Chat dans un carton | 盒子里的猫 | 箱入りネコ | Gato en una caja | Gato na caixa
+Chick | Gà con | Poussin | 小鸡 | ひよこ | Pollito | Pintinho
+Rooster | Gà trống | Coq | 公鸡 | おんどり | Gallo | Galo
+Pigeon | Bồ câu | Pigeon | 鸽子 | ハト | Paloma | Pombo
+Rabbit | Thỏ | Lapin | 兔子 | ウサギ | Conejo | Coelho
+Piglet | Heo con | Porcelet | 小猪 | 子ブタ | Cerdito | Porquinho
+Goat | Dê | Chèvre | 山羊 | ヤギ | Cabra | Cabra
+Dairy cow | Bò sữa | Vache laitière | 奶牛 | 乳牛 | Vaca lechera | Vaca leiteira
+Water buffalo | Trâu | Buffle | 水牛 | 水牛 | Búfalo de agua | Búfalo
+Bench | Ghế đá | Banc | 长椅 | ベンチ | Banco | Banco
+Bicycle | Xe đạp | Vélo | 自行车 | 自転車 | Bicicleta | Bicicleta
+Scooter | Xe máy | Scooter | 摩托车 | スクーター | Moto | Moto
+Delivery scooter | Xe máy giao hàng | Scooter de livraison | 送货摩托 | 配達スクーター | Moto de reparto | Moto de entrega
+Bush | Bụi cây | Buisson | 灌木 | 茂み | Arbusto | Arbusto
+Pine tree | Cây thông | Sapin | 松树 | 松の木 | Pino | Pinheiro
+Tree | Cây xanh | Arbre | 树 | 木 | Árbol | Árvore
+Street cart | Xe đẩy bán hàng | Chariot ambulant | 小吃推车 | 屋台カート | Carrito ambulante | Carrinho de rua
+Snack kiosk | Ki-ốt bán đồ ăn | Kiosque à snacks | 小吃亭 | 軽食スタンド | Quiosco de comida | Quiosque de lanches
+Car | Ô tô | Voiture | 汽车 | 車 | Coche | Carro
+Taxi | Taxi | Taxi | 出租车 | タクシー | Taxi | Táxi
+Light truck | Xe tải nhỏ | Camionnette | 小货车 | 小型トラック | Camioneta | Caminhãozinho
+Pickup truck | Xe bán tải | Pick-up | 皮卡 | ピックアップトラック | Camioneta pickup | Picape
+Van | Xe van | Fourgon | 面包车 | バン | Furgoneta | Van
+Limousine | Xe limousine | Limousine | 豪华轿车 | リムジン | Limusina | Limusine
+Bus | Xe buýt | Bus | 公交车 | バス | Autobús | Ônibus
+House | Ngôi nhà | Maison | 房子 | 家 | Casa | Casa
+Two-storey house | Nhà hai tầng | Maison à étage | 两层楼房 | 二階建ての家 | Casa de dos plantas | Sobrado
+Garden house | Nhà vườn | Maison avec jardin | 花园洋房 | 庭つきの家 | Casa con jardín | Casa com jardim
+Shophouse | Nhà phố bán hàng | Maison-boutique | 临街商铺 | 店舗つき住宅 | Casa con tienda | Casa com loja
+Student hostel | Ký túc xá | Résidence étudiante | 宿舍 | 学生寮 | Residencia de estudiantes | Alojamento estudantil
+Coffee shop | Quán cà phê | Café | 咖啡馆 | カフェ | Cafetería | Cafeteria
+Office tower | Cao ốc văn phòng | Tour de bureaux | 写字楼 | オフィスビル | Torre de oficinas | Torre comercial
+High-rise | Cao ốc | Gratte-ciel | 高楼 | 高層ビル | Edificio alto | Arranha-céu
+Replica Tower | Tháp Replica | Tour Replica | 副塔 | レプリカタワー | Torre Replica | Torre Replica
+Water tower | Tháp nước | Château d'eau | 水塔 | 給水塔 | Torre de agua | Caixa-d'água
+Primary Tower | Tháp Primary | Tour Primary | 主塔 | プライマリータワー | Torre Primary | Torre Primary
+Central Tower | Toà nhà Trung Tâm | Tour Centrale | 中央大厦 | セントラルタワー | Torre Central | Torre Central
+Iced milk coffee | Cà phê sữa đá | Café glacé au lait | 冰牛奶咖啡 | アイスミルクコーヒー | Café con leche helado | Café gelado com leite
+Peach tea | Trà đào | Thé à la pêche | 蜜桃茶 | ピーチティー | Té de melocotón | Chá de pêssego
+Phone | Điện thoại | Téléphone | 手机 | スマホ | Móvil | Celular
+Gift box | Hộp quà | Cadeau | 礼盒 | プレゼント | Regalo | Presente
+Red plastic stool | Ghế nhựa đỏ | Tabouret rouge | 红塑料凳 | 赤いプラスチック椅子 | Taburete rojo | Banquinho vermelho
+Lantern | Đèn lồng | Lanterne | 灯笼 | ランタン | Farolillo | Lanterna
+Football | Quả bóng | Ballon | 皮球 | ボール | Pelota | Bola
+Kumquat tree | Cây quất | Kumquat | 金桔树 | キンカンの木 | Kumquat | Pé de kinkan
+Drinks machine | Máy bán nước | Distributeur de boissons | 饮料机 | 自動販売機 | Máquina de bebidas | Máquina de bebidas
+Market tent | Lều chợ | Tente de marché | 集市帐篷 | 市場のテント | Carpa de mercado | Barraca de feira
+Fruit stall | Sạp trái cây | Étal de fruits | 水果摊 | 果物屋台 | Puesto de fruta | Banca de frutas
+Bus stop | Trạm xe buýt | Arrêt de bus | 公交站 | バス停 | Parada de autobús | Ponto de ônibus
+Fountain | Đài phun nước | Fontaine | 喷泉 | 噴水 | Fuente | Fonte
+Slide | Cầu trượt | Toboggan | 滑梯 | すべり台 | Tobogán | Escorregador
+Sports car | Xe thể thao | Voiture de sport | 跑车 | スポーツカー | Deportivo | Carro esportivo
+Ambulance | Xe cứu thương | Ambulance | 救护车 | 救急車 | Ambulancia | Ambulância
+Big motorbike | Mô tô phân khối lớn | Grosse moto | 大排量摩托 | 大型バイク | Moto grande | Motão
+Cyclo | Xích lô | Cyclo-pousse | 三轮车 | シクロ | Ciclotaxi | Riquixá
+Tube house | Nhà ống | Maison tube | 筒子楼 | 細長い家 | Casa tubo | Casa estreita
+Villa | Biệt thự | Villa | 别墅 | 邸宅 | Mansión | Mansão
+Tiled-roof house | Nhà mái ngói | Maison au toit de tuiles | 瓦房 | 瓦屋根の家 | Casa de tejas | Casa de telhas
+Small apartment block | Chung cư mini | Petit immeuble | 小公寓楼 | 小さなアパート | Bloque pequeño | Predinho
+Round glass tower | Tháp kính tròn | Tour de verre ronde | 圆形玻璃塔 | 丸いガラスタワー | Torre redonda de cristal | Torre redonda de vidro
+Stepped high-rise | Cao ốc bậc thang | Tour en gradins | 阶梯大楼 | 階段状のビル | Rascacielos escalonado | Prédio em degraus
+Twin towers | Tháp đôi | Tours jumelles | 双子塔 | ツインタワー | Torres gemelas | Torres gêmeas
+Hotel | Khách sạn | Hôtel | 酒店 | ホテル | Hotel | Hotel
+Supercar | Siêu xe | Supercar | 超跑 | スーパーカー | Superdeportivo | Supercarro
+Muscle car | Xe cơ bắp | Muscle car | 肌肉车 | マッスルカー | Muscle car | Muscle car
+Dark green GT convertible | Mui trần GT xanh đậm | Cabriolet GT vert foncé | 墨绿GT敞篷车 | 深緑のGTオープンカー | Descapotable GT verde oscuro | Conversível GT verde-escuro
+Convertible | Xe mui trần | Cabriolet | 敞篷车 | オープンカー | Descapotable | Conversível
+Vintage car | Xe cổ | Voiture ancienne | 老爷车 | クラシックカー | Coche clásico | Carro antigo
+Off-roader | Xe địa hình | Tout-terrain | 越野车 | オフロード車 | Todoterreno | Jipe
+Moss-green warhorse | Chiến mã xanh rêu | Destrier vert mousse | 苔绿战马 | モスグリーンの愛馬 | Corcel verde musgo | Corcel verde-musgo
+Mini electric car | Xe điện mini | Mini électrique | 迷你电动车 | ミニ電気自動車 | Mini eléctrico | Mini elétrico
+Police car | Xe cảnh sát | Voiture de police | 警车 | パトカー | Coche de policía | Viatura
+Chopper | Mô tô chopper | Chopper | 哈雷摩托 | チョッパー | Chopper | Chopper
+Giant wallet | Ví khổng lồ | Portefeuille géant | 巨型钱包 | 巨大な財布 | Cartera gigante | Carteira gigante
+Giant piggy bank | Heo đất khổng lồ | Tirelire géante | 巨型存钱罐 | 巨大な貯金箱 | Hucha gigante | Cofrinho gigante
+Klein bottle | Lọ của Klein | Bouteille de Klein | 克莱因瓶 | クラインの壺 | Botella de Klein | Garrafa de Klein
+Ship of Theseus | Con tàu của Theseus | Bateau de Thésée | 忒修斯之船 | テセウスの船 | Barco de Teseo | Navio de Teseu
+Möbius strip | Dải Möbius | Ruban de Möbius | 莫比乌斯环 | メビウスの帯 | Cinta de Möbius | Fita de Möbius
+# things in the endless zones
+Ammo crate | Thùng đạn | Caisse de munitions | 弹药箱 | 弾薬箱 | Caja de munición | Caixa de munição
+Field tent | Lều dã chiến | Tente militaire | 野战帐篷 | 野営テント | Tienda de campaña militar | Barraca militar
+Army truck | Xe tải quân sự | Camion militaire | 军用卡车 | 軍用トラック | Camión militar | Caminhão militar
+Tank | Xe tăng | Char | 坦克 | 戦車 | Tanque | Tanque
+Helicopter | Trực thăng | Hélicoptère | 直升机 | ヘリコプター | Helicóptero | Helicóptero
+Fighter jet | Máy bay chiến đấu | Avion de chasse | 战斗机 | 戦闘機 | Caza | Caça
+Control tower | Đài không lưu | Tour de contrôle | 塔台 | 管制塔 | Torre de control | Torre de controle
+Apartment block | Chung cư | Immeuble | 公寓楼 | マンション | Bloque de pisos | Prédio residencial
+Aircraft hangar | Nhà chứa máy bay | Hangar | 机库 | 格納庫 | Hangar | Hangar
+Airliner | Máy bay chở khách | Avion de ligne | 客机 | 旅客機 | Avión de pasajeros | Avião comercial
+Gustav gun | Đại bác Gustav | Canon Gustav | 古斯塔夫巨炮 | グスタフ砲 | Cañón Gustav | Canhão Gustav
+Skyscraper | Nhà chọc trời | Très haut gratte-ciel | 摩天大楼 | 摩天楼 | Rascacielos | Arranha-céu gigante
+Twisted tower | Tháp xoắn | Tour torsadée | 扭转塔 | ねじれタワー | Torre retorcida | Torre torcida
+Ferris wheel | Vòng đu quay | Grande roue | 摩天轮 | 観覧車 | Noria | Roda-gigante
+Stadium | Sân vận động | Stade | 体育场 | スタジアム | Estadio | Estádio
+City block | Cả khu phố | Pâté de maisons | 整个街区 | 街区まるごと | Manzana entera | Quarteirão inteiro
+Container ship | Tàu container | Porte-conteneurs | 集装箱船 | コンテナ船 | Buque portacontenedores | Navio cargueiro
+Space antenna | Ăng ten vũ trụ | Antenne spatiale | 太空天线 | 宇宙アンテナ | Antena espacial | Antena espacial
+Space shuttle | Tàu con thoi | Navette spatiale | 航天飞机 | スペースシャトル | Transbordador espacial | Ônibus espacial
+Rocket | Tên lửa | Fusée | 火箭 | ロケット | Cohete | Foguete
+Flying saucer | Đĩa bay | Soucoupe volante | 飞碟 | 空飛ぶ円盤 | Platillo volante | Disco voador
+Pyramid | Kim tự tháp | Pyramide | 金字塔 | ピラミッド | Pirámide | Pirâmide
+Aircraft carrier | Tàu sân bay | Porte-avions | 航空母舰 | 空母 | Portaaviones | Porta-aviões
+Battle cruiser | Phi thuyền chiến đấu | Croiseur spatial | 星际战舰 | 宇宙戦艦 | Crucero de batalla | Cruzador de batalha
+Spaceship | Tàu vũ trụ | Vaisseau spatial | 宇宙飞船 | 宇宙船 | Nave espacial | Nave espacial
+Space station | Trạm vũ trụ | Station spatiale | 空间站 | 宇宙ステーション | Estación espacial | Estação espacial
+Mothership | Tàu mẹ | Vaisseau mère | 母舰 | 母船 | Nave nodriza | Nave-mãe
+Strange crystal | Tinh thể lạ | Cristal étrange | 奇异水晶 | 謎のクリスタル | Cristal extraño | Cristal estranho
+Whole city | Cả thành phố | Ville entière | 整座城 | 街まるごと | Ciudad entera | Cidade inteira
+Mountain | Ngọn núi | Montagne | 高山 | 山 | Montaña | Montanha
+Asteroid | Tiểu hành tinh | Astéroïde | 小行星 | 小惑星 | Asteroide | Asteroide
+Moon base | Căn cứ Mặt Trăng | Base lunaire | 月球基地 | 月面基地 | Base lunar | Base lunar
+Volcano | Núi lửa | Volcan | 火山 | 火山 | Volcán | Vulcão
+Floating island | Đảo bay | Île volante | 浮空岛 | 空飛ぶ島 | Isla flotante | Ilha flutuante
+The Moon | Mặt Trăng | La Lune | 月球 | 月 | La Luna | A Lua
+Comet | Sao chổi | Comète | 彗星 | 彗星 | Cometa | Cometa
+Mars | Sao Hoả | Mars | 火星 | 火星 | Marte | Marte
+The Earth | Trái Đất | La Terre | 地球 | 地球 | La Tierra | A Terra
+Saturn | Sao Thổ | Saturne | 土星 | 土星 | Saturno | Saturno
+Jupiter | Sao Mộc | Jupiter | 木星 | 木星 | Júpiter | Júpiter
+The Sun | Mặt Trời | Le Soleil | 太阳 | 太陽 | El Sol | O Sol
+Star | Ngôi sao | Étoile | 恒星 | 恒星 | Estrella | Estrela
+Galaxy | Thiên hà | Galaxie | 星系 | 銀河 | Galaxia | Galáxia
+Red galaxy | Thiên hà đỏ | Galaxie rouge | 红色星系 | 赤い銀河 | Galaxia roja | Galáxia vermelha
+Black hole | Lỗ đen | Trou noir | 黑洞 | ブラックホール | Agujero negro | Buraco negro
+Nebula | Tinh vân | Nébuleuse | 星云 | 星雲 | Nebulosa | Nebulosa
+Rock | Tảng đá | Rocher | 岩石 | 岩 | Roca | Pedra
+Clay pot | Bình gốm | Poterie | 陶罐 | 土器のつぼ | Vasija | Vaso de barro
+Cactus | Xương rồng | Cactus | 仙人掌 | サボテン | Cactus | Cacto
+Camel | Lạc đà | Chameau | 骆驼 | ラクダ | Camello | Camelo
+Palm tree | Cây cọ | Palmier | 棕榈树 | ヤシの木 | Palmera | Palmeira
+Nomad tent | Lều du mục | Tente de nomade | 游牧帐篷 | 遊牧民のテント | Jaima | Tenda nômade
+Oasis | Ốc đảo | Oasis | 绿洲 | オアシス | Oasis | Oásis
+Sphinx | Tượng Nhân sư | Sphinx | 狮身人面像 | スフィンクス | Esfinge | Esfinge
+Desert butte | Núi đá sa mạc | Piton rocheux | 沙漠岩山 | 砂漠の岩山 | Peñasco del desierto | Morro do deserto
+Bunch of balloons | Chùm bóng bay | Bouquet de ballons | 一束气球 | 風船の束 | Racimo de globos | Cacho de balões
+Ice cream truck | Xe kem | Camion de glaces | 冰淇淋车 | アイスクリームワゴン | Furgoneta de helados | Carrinho de sorvete
+Teacup ride | Đu quay tách trà | Manège des tasses | 旋转茶杯 | コーヒーカップ | Tazas locas | Xícaras malucas
+Merry-go-round | Vòng quay ngựa gỗ | Carrousel | 旋转木马 | メリーゴーラウンド | Tiovivo | Carrossel
+Circus tent | Lều xiếc | Chapiteau | 马戏团帐篷 | サーカステント | Carpa de circo | Circo
+Roller coaster | Tàu lượn siêu tốc | Montagnes russes | 过山车 | ジェットコースター | Montaña rusa | Montanha-russa
+Hot-air balloon | Khinh khí cầu | Montgolfière | 热气球 | 気球 | Globo aerostático | Balão de ar quente
+Fairy-tale castle | Lâu đài cổ tích | Château de conte de fées | 童话城堡 | おとぎの城 | Castillo de cuento | Castelo de conto de fadas
+Moon rock | Đá Mặt Trăng | Pierre de Lune | 月球石 | 月の石 | Roca lunar | Rocha lunar
+Alien | Người ngoài hành tinh | Extraterrestre | 外星人 | 宇宙人 | Extraterrestre | Alienígena
+Alien leader | Thủ lĩnh ngoài hành tinh | Chef extraterrestre | 外星首领 | 宇宙人のリーダー | Líder extraterrestre | Líder alienígena
+Astronaut | Phi hành gia | Astronaute | 宇航员 | 宇宙飛行士 | Astronauta | Astronauta
+Flag | Lá cờ | Drapeau | 旗子 | 旗 | Bandera | Bandeira
+Rover | Xe tự hành | Rover | 月球车 | 探査車 | Róver | Rover
+Lunar lander | Tàu đổ bộ | Module lunaire | 登月舱 | 着陸船 | Módulo lunar | Módulo lunar
+Red mushroom | Nấm đỏ | Champignon rouge | 红蘑菇 | 赤いキノコ | Seta roja | Cogumelo vermelho
+Woodpile | Đống gỗ | Tas de bois | 木柴堆 | 薪の山 | Montón de leña | Pilha de lenha
+Campfire | Lửa trại | Feu de camp | 篝火 | キャンプファイヤー | Hoguera | Fogueira
+Deer | Hươu | Cerf | 鹿 | シカ | Ciervo | Cervo
+Brown bear | Gấu nâu | Ours brun | 棕熊 | ヒグマ | Oso pardo | Urso-pardo
+Log cabin | Nhà gỗ | Cabane en rondins | 小木屋 | 丸太小屋 | Cabaña | Cabana
+Forest lookout | Tháp canh rừng | Tour de guet | 森林瞭望塔 | 森の見張り台 | Torre de vigilancia | Torre de vigia
+Ancient pine | Thông cổ thụ | Pin millénaire | 古松 | 松の古木 | Pino milenario | Pinheiro ancestral
+Fish | Cá | Poisson | 鱼 | 魚 | Pez | Peixe
+Sea buoy | Phao biển | Bouée | 浮标 | ブイ | Boya | Boia
+Sea turtle | Rùa biển | Tortue de mer | 海龟 | ウミガメ | Tortuga marina | Tartaruga marinha
+Shark | Cá mập | Requin | 鲨鱼 | サメ | Tiburón | Tubarão
+Sailboat | Thuyền buồm | Voilier | 帆船 | ヨット | Velero | Veleiro
+Submarine | Tàu ngầm | Sous-marin | 潜艇 | 潜水艦 | Submarino | Submarino
+Lighthouse | Hải đăng | Phare | 灯塔 | 灯台 | Faro | Farol
+Whale | Cá voi | Baleine | 鲸鱼 | クジラ | Ballena | Baleia
+Pirate ship | Tàu cướp biển | Bateau pirate | 海盗船 | 海賊船 | Barco pirata | Navio pirata
+Tropical island | Đảo nhiệt đới | Île tropicale | 热带岛屿 | 南の島 | Isla tropical | Ilha tropical
+Ice block | Khối băng | Bloc de glace | 冰块 | 氷のかたまり | Bloque de hielo | Bloco de gelo
+Penguin | Chim cánh cụt | Manchot | 企鹅 | ペンギン | Pingüino | Pinguim
+Snowman | Người tuyết | Bonhomme de neige | 雪人 | 雪だるま | Muñeco de nieve | Boneco de neve
+Snowy pine | Thông phủ tuyết | Sapin enneigé | 雪松 | 雪の松 | Pino nevado | Pinheiro nevado
+Seal | Hải cẩu | Phoque | 海豹 | アザラシ | Foca | Foca
+Polar bear | Gấu trắng | Ours polaire | 北极熊 | シロクマ | Oso polar | Urso-polar
+Sled | Xe trượt tuyết | Traîneau | 雪橇 | そり | Trineo | Trenó
+Igloo | Nhà tuyết | Igloo | 冰屋 | イグルー | Iglú | Iglu
+Iceberg | Tảng băng trôi | Iceberg | 冰山 | 氷山 | Iceberg | Iceberg
+Icebreaker | Tàu phá băng | Brise-glace | 破冰船 | 砕氷船 | Rompehielos | Quebra-gelo
+Dinosaur egg | Trứng khủng long | Œuf de dinosaure | 恐龙蛋 | 恐竜のたまご | Huevo de dinosaurio | Ovo de dinossauro
+Giant fern | Dương xỉ khổng lồ | Fougère géante | 巨型蕨 | 巨大シダ | Helecho gigante | Samambaia gigante
+Skeleton | Bộ xương | Squelette | 骨架 | 骨 | Esqueleto | Esqueleto
+Raptor | Khủng long săn mồi | Raptor | 迅猛龙 | ラプトル | Raptor | Raptor
+Triceratops | Khủng long ba sừng | Tricératops | 三角龙 | トリケラトプス | Triceratops | Tricerátops
+Stegosaurus | Khủng long gai lưng | Stégosaure | 剑龙 | ステゴサウルス | Estegosaurio | Estegossauro
+T. rex | Khủng long bạo chúa | T. rex | 霸王龙 | ティラノサウルス | T. rex | T. rex
+Pterosaur | Thằn lằn bay | Ptérosaure | 翼龙 | 翼竜 | Pterosaurio | Pterossauro
+Long-necked dinosaur | Khủng long cổ dài | Dinosaure à long cou | 长颈恐龙 | 首長の恐竜 | Dinosaurio de cuello largo | Dinossauro pescoçudo
+Reeds | Cỏ lau | Roseaux | 芦苇 | アシ | Juncos | Juncos
+Lily pad | Lá súng | Nénuphar | 睡莲叶 | スイレンの葉 | Nenúfar | Vitória-régia
+Frog | Ếch | Grenouille | 青蛙 | カエル | Rana | Sapo
+Dragonfly | Chuồn chuồn | Libellule | 蜻蜓 | トンボ | Libélula | Libélula
+Water snake | Rắn nước | Serpent d'eau | 水蛇 | ミズヘビ | Serpiente de agua | Cobra-d'água
+White egret | Cò trắng | Aigrette blanche | 白鹭 | シラサギ | Garza blanca | Garça-branca
+Capybara | Chuột lang nước | Capybara | 水豚 | カピバラ | Capibara | Capivara
+Driftwood | Khúc gỗ trôi | Bois flotté | 浮木 | 流木 | Tronco a la deriva | Tronco à deriva
+Crocodile | Cá sấu | Crocodile | 鳄鱼 | ワニ | Cocodrilo | Crocodilo
+Hippo | Hà mã | Hippopotame | 河马 | カバ | Hipopótamo | Hipopótamo
+Airboat | Thuyền quạt | Hydroglisseur | 风扇艇 | エアボート | Hidrodeslizador | Aerobarco
+Mangrove | Cây đước | Palétuvier | 红树 | マングローブ | Mangle | Mangue
+Stilt house | Nhà sàn | Maison sur pilotis | 吊脚楼 | 高床の家 | Palafito | Palafita
+Ancient swamp tree | Cổ thụ đầm lầy | Vieil arbre du marais | 沼泽古树 | 沼の古木 | Árbol milenario del pantano | Árvore ancestral do pântano
+Whole region | Cả một vùng đất | Région entière | 整片土地 | 土地まるごと | Región entera | Região inteira
+# endless zones
+City | Thành phố | Ville | 城市 | 街 | Ciudad | Cidade
+Scooters, shophouses, even the Central Tower | Có xe máy, nhà phố, cả Toà nhà Trung Tâm | Scooters, maisons et même la tour Centrale | 摩托车、街屋，还有中央大厦 | スクーター、町家、そしてセントラルタワー | Motos, casas y hasta la Torre Central | Motos, casas e até a Torre Central
+Air base | Căn cứ không quân | Base aérienne | 空军基地 | 空軍基地 | Base aérea | Base aérea
+Tanks, planes and the Gustav gun | Có xe tăng, máy bay và đại bác Gustav | Des chars, des avions et le canon Gustav | 坦克、飞机和古斯塔夫巨炮 | 戦車、飛行機、グスタフ砲 | Tanques, aviones y el cañón Gustav | Tanques, aviões e o canhão Gustav
+Megacity | Siêu đô thị | Mégapole | 超级都市 | 巨大都市 | Megaciudad | Megacidade
+Skyscrapers, stadiums, whole city blocks | Có nhà chọc trời, sân vận động, cả khu phố | Gratte-ciel, stades, quartiers entiers | 摩天大楼、体育场、整片街区 | 摩天楼、スタジアム、街区まるごと | Rascacielos, estadios, manzanas enteras | Arranha-céus, estádios, quarteirões inteiros
+Spaceport | Sân bay vũ trụ | Port spatial | 太空港 | 宇宙港 | Puerto espacial | Porto espacial
+Rockets, space shuttles, aircraft carriers | Có tên lửa, tàu con thoi, tàu sân bay | Fusées, navettes, porte-avions | 火箭、航天飞机、航空母舰 | ロケット、シャトル、空母 | Cohetes, transbordadores, portaaviones | Foguetes, ônibus espaciais, porta-aviões
+Alien fleet | Hạm đội ngoài hành tinh | Flotte extraterrestre | 外星舰队 | 宇宙人の艦隊 | Flota extraterrestre | Frota alienígena
+Spaceships, floating islands, space stations, a mothership | Có phi thuyền, đảo bay, trạm vũ trụ, tàu mẹ | Vaisseaux, îles volantes, stations, vaisseau mère | 飞船、浮空岛、空间站、母舰 | 宇宙船、空飛ぶ島、宇宙ステーション、母船 | Naves, islas flotantes, estaciones, una nave nodriza | Naves, ilhas flutuantes, estações, uma nave-mãe
+Swamp | Đầm lầy | Marais | 沼泽 | 沼地 | Pantano | Pântano
+Crocodiles, hippos, and ponds to roll into | Có cá sấu, hà mã, và hồ nước để lăn xuống | Crocodiles, hippopotames et étangs où rouler | 鳄鱼、河马，还有能滚进去的池塘 | ワニ、カバ、転がり込める池 | Cocodrilos, hipopótamos y charcas para rodar | Crocodilos, hipopótamos e lagoas para rolar
+Solar System | Hệ Mặt Trời | Système solaire | 太阳系 | 太陽系 | Sistema solar | Sistema Solar
+Asteroids, the Earth, Saturn, even the Sun | Có thiên thạch, Trái Đất, Sao Thổ, cả Mặt Trời | Des astéroïdes, la Terre, Saturne et même le Soleil | 小行星、地球、土星，还有太阳 | 小惑星、地球、土星、そして太陽 | Asteroides, la Tierra, Saturno y hasta el Sol | Asteroides, a Terra, Saturno e até o Sol
+Sea of galaxies | Biển thiên hà | Mer de galaxies | 星系之海 | 銀河の海 | Mar de galaxias | Mar de galáxias
+Black holes, nebulas and whole galaxies | Có lỗ đen, tinh vân và cả thiên hà | Trous noirs, nébuleuses et galaxies entières | 黑洞、星云和整个星系 | ブラックホール、星雲、銀河まるごと | Agujeros negros, nebulosas y galaxias enteras | Buracos negros, nebulosas e galáxias inteiras
+Desert | Sa mạc | Désert | 沙漠 | 砂漠 | Desierto | Deserto
+Camels, oases, pyramids and the Sphinx | Có lạc đà, ốc đảo, kim tự tháp, tượng Nhân sư | Chameaux, oasis, pyramides et le Sphinx | 骆驼、绿洲、金字塔、狮身人面像 | ラクダ、オアシス、ピラミッド、スフィンクス | Camellos, oasis, pirámides y la Esfinge | Camelos, oásis, pirâmides e a Esfinge
+Theme park | Công viên giải trí | Parc d'attractions | 主题公园 | 遊園地 | Parque de atracciones | Parque de diversões
+Ferris wheels, roller coasters, circus tents | Có vòng đu quay, tàu lượn siêu tốc, lều xiếc | Grandes roues, montagnes russes, chapiteaux | 摩天轮、过山车、马戏团帐篷 | 観覧車、ジェットコースター、サーカス | Norias, montañas rusas, carpas de circo | Rodas-gigantes, montanhas-russas, circos
+Surface of the Moon | Bề mặt Mặt Trăng | Surface de la Lune | 月球表面 | 月面 | Superficie de la Luna | Superfície da Lua
+Aliens, rovers, lunar landers | Có người ngoài hành tinh, xe tự hành, tàu đổ bộ | Extraterrestres, rovers, modules lunaires | 外星人、月球车、登月舱 | 宇宙人、探査車、着陸船 | Extraterrestres, róveres, módulos lunares | Alienígenas, rovers, módulos lunares
+Pine forest | Rừng thông | Forêt de pins | 松林 | 松林 | Pinar | Floresta de pinheiros
+Bears, deer, log cabins, ancient pines | Có gấu, hươu, nhà gỗ, cây thông cổ thụ | Ours, cerfs, cabanes, pins millénaires | 熊、鹿、小木屋、古松 | クマ、シカ、丸太小屋、松の古木 | Osos, ciervos, cabañas, pinos milenarios | Ursos, cervos, cabanas, pinheiros ancestrais
+Sea and islands | Biển đảo | Mer et îles | 海岛 | 海と島 | Mar e islas | Mar e ilhas
+Whales, pirate ships, lighthouses | Có cá voi, tàu cướp biển, hải đăng | Baleines, bateaux pirates, phares | 鲸鱼、海盗船、灯塔 | クジラ、海賊船、灯台 | Ballenas, barcos pirata, faros | Baleias, navios piratas, faróis
+Arctic | Bắc Cực | Arctique | 北极 | 北極 | Ártico | Ártico
+Penguins, polar bears, icebreakers | Có chim cánh cụt, gấu trắng, tàu phá băng | Manchots, ours polaires, brise-glace | 企鹅、北极熊、破冰船 | ペンギン、シロクマ、砕氷船 | Pingüinos, osos polares, rompehielos | Pinguins, ursos-polares, quebra-gelos
+Age of dinosaurs | Thời khủng long | Temps des dinosaures | 恐龙时代 | 恐竜時代 | Era de los dinosaurios | Era dos dinossauros
+T. rexes, long-necked dinosaurs, volcanoes | Có khủng long bạo chúa, khủng long cổ dài, núi lửa | T. rex, dinosaures à long cou, volcans | 霸王龙、长颈恐龙、火山 | ティラノサウルス、首長の恐竜、火山 | T. rex, dinosaurios de cuello largo, volcanes | T. rex, dinossauros pescoçudos, vulcões
+# what people and animals say
+Don't spill my boba! | Đừng làm đổ trân châu của tui! | Ne renverse pas mes perles ! | 别弄洒我的珍珠！ | タピオカこぼさないで！ | ¡No me tires las perlas! | Não derrama meu boba!
+It's fully loaded! | Full topping đó nha! | Avec tous les suppléments ! | 料加满了！ | トッピング全部のせ！ | ¡Lleva de todo! | Tem de tudo aqui!
+I'm filming a trend! | Đang quay trend mà! | Je filme une tendance ! | 我在拍视频呢！ | いま撮影中！ | ¡Estoy grabando un trend! | Tô gravando uma trend!
+Make me go viral! | Cho lên xu hướng với! | Rends-moi célèbre ! | 让我火一把！ | バズらせて！ | ¡Hazme viral! | Me faz viralizar!
+Five more minutes… | Cho ngủ thêm 5 phút… | Encore cinq minutes… | 再睡五分钟… | あと5分… | Cinco minutos más… | Só mais cinco minutos…
+Sold! Sold! | Chốt đơn! Chốt đơn! | Vendu ! Vendu ! | 成交！成交！ | 売れた！売れた！ | ¡Vendido! ¡Vendido! | Vendido! Vendido!
+Free shipping for you! | Freeship cho bạn nè! | Livraison offerte ! | 给你包邮！ | 送料無料だよ！ | ¡Envío gratis para ti! | Frete grátis pra você!
+Slow down, dear! | Cháu ơi chậm thôi! | Doucement, mon petit ! | 孩子，慢点！ | ゆっくりね！ | ¡Más despacio, cielo! | Devagar, querido!
+I'm off to the market! | Bà đi chợ mà! | Je vais au marché ! | 我要去买菜！ | 市場に行くところよ！ | ¡Que voy a la compra! | Tô indo à feira!
+Meow… or no meow? | Meo… hay không meo? | Miaou… ou pas miaou ? | 喵…还是不喵？ | ニャー…か、ニャーじゃないか？ | ¿Miau… o no miau? | Miau… ou não miau?
+Open the box to find out! | Mở hộp ra mới biết! | Ouvre la boîte pour savoir ! | 打开盒子才知道！ | 箱を開けるまで分からない！ | ¡Abre la caja y verás! | Abra a caixa pra saber!
+Alive and… meow! | Vừa sống vừa… meo! | Vivant et… miaou ! | 又活着又…喵！ | 生きてるし…ニャー！ | ¡Vivo y… miau! | Vivo e… miau!
+I have no inside! | Tớ không có bên trong đâu! | Je n'ai pas d'intérieur ! | 我没有里面！ | 内側なんてないよ！ | ¡No tengo interior! | Eu não tenho lado de dentro!
+Pour water in… where does it go? | Đổ nước vào thì… chảy đi đâu? | Verse de l'eau… où va-t-elle ? | 倒水进去…流到哪？ | 水を入れたら…どこへ？ | Si me echas agua… ¿adónde va? | Se puser água… pra onde vai?
+All new planks. Still me? | Thay hết ván rồi, vẫn là tớ chứ? | Que des planches neuves. Toujours moi ? | 木板全换了，还是我吗？ | 板は全部新品。まだ私？ | Tablas nuevas. ¿Sigo siendo yo? | Tábuas novas. Ainda sou eu?
+Mmm, new-wood smell! | Ván mới thơm mùi gỗ! | Ça sent le bois neuf ! | 新木板真香！ | 新しい木の香り！ | ¡Huele a madera nueva! | Cheirinho de madeira nova!
+I only have one side! | Tớ chỉ có một mặt! | Je n'ai qu'une face ! | 我只有一面！ | 面は1つだけ！ | ¡Solo tengo una cara! | Eu só tenho um lado!
+Round and round, back again! | Đi mãi vẫn về chỗ cũ! | On revient toujours au départ ! | 走来走去又回原点！ | ぐるっと元どおり！ | ¡Vueltas y al mismo sitio! | Roda, roda e volta!
+Iced tea, kid? | Uống trà đá không cháu? | Un thé glacé, petit ? | 孩子，喝冰茶吗？ | アイスティーどう？ | ¿Un té helado, chaval? | Um chá gelado, garoto?
+Easy, mind the belly! | Từ từ, bụng chú to lắm! | Doucement, attention au ventre ! | 慢点，小心我的肚子！ | おっと、おなかに気をつけて！ | ¡Cuidado con la barriga! | Calma, olha a barriga!
+Dinosaurs get scared too! | Khủng long cũng biết sợ! | Les dinosaures ont peur aussi ! | 恐龙也会怕！ | 恐竜だって怖い！ | ¡Los dinosaurios también se asustan! | Dinossauro também tem medo!
+I'm not ripe yet! | Chuối chưa chín đâu! | Je ne suis pas mûre ! | 我还没熟！ | まだ熟してない！ | ¡Aún no estoy maduro! | Ainda não tô madura!
+Don't peel me! | Đừng bóc tớ! | Ne m'épluche pas ! | 别剥我！ | むかないで！ | ¡No me peles! | Não me descasca!
+Wait, one more photo! | Khoan, cho chụp cái đã! | Attends, une photo ! | 等等，再拍一张！ | 待って、もう1枚！ | ¡Espera, otra foto! | Espera, mais uma foto!
+This is my good side! | Góc này lên hình đẹp! | C'est mon meilleur profil ! | 这个角度最好看！ | この角度が映える！ | ¡Este es mi lado bueno! | Esse é meu melhor ângulo!
+These arms fear nothing! | Tay to không sợ! | Ces bras n'ont peur de rien ! | 肌肉在手，啥也不怕！ | この腕に怖いものなし！ | ¡Estos brazos no temen nada! | Esses braços não têm medo!
+Let me lift that! | Để anh nâng thử xem! | Laisse-moi soulever ça ! | 让我来举！ | 持ち上げてみよう！ | ¡Déjame levantar eso! | Deixa que eu levanto!
+The deadline is here! | Deadline dí sát rồi! | C'est pour ce soir ! | 要截止了！ | 締切が来る！ | ¡Que se acaba el plazo! | O prazo acabou!
+Boss, it's done! | Sếp ơi em làm xong rồi! | Chef, c'est fini ! | 老板，做完了！ | 部長、できました！ | ¡Jefe, ya está! | Chefe, terminei!
+Time to dab! | Dab cái nhẹ! | Petit dab ! | 来个Dab！ | ダブ！ | ¡Un dab! | Olha o dab!
+Smooth dodge, huh? | Né đẹp chưa? | Belle esquive, hein ? | 躲得帅吧？ | うまくよけたでしょ？ | Buen quiebro, ¿eh? | Bela esquiva, né?
+Woof woof! | Gâu gâu! | Ouaf ouaf ! | 汪汪！ | ワンワン！ | ¡Guau guau! | Au au!
+Woof! | Gâu! | Ouaf ! | 汪！ | ワン！ | ¡Guau! | Au!
+Grr… | Grừ… | Grr… | 呜… | グルル… | Grr… | Grr…
+Short legs, can't run! | Chân ngắn chạy không kịp! | Pattes trop courtes ! | 腿短跑不动！ | 足が短くて走れない！ | ¡Patas cortas, no llego! | Perna curta, não dá!
+Meow~ | Meo~ | Miaou~ | 喵~ | ニャー~ | Miau~ | Miau~
+Meow meow~ | Meo meo~ | Miaou miaou~ | 喵喵~ | ニャーニャー~ | Miau miau~ | Miau miau~
+Mrow! | Méo! | Mraou ! | 喵呜！ | ニャッ！ | ¡Marramiau! | Miaaau!
+Cock-a-doodle-doo! | Ò ó o! | Cocorico ! | 喔喔喔！ | コケコッコー！ | ¡Quiquiriquí! | Cocoricó!
+Cluck cluck! | Cục ta cục tác! | Cot cot ! | 咯咯哒！ | コッコッ！ | ¡Coc coc! | Có có!
+Cheep cheep! | Chiếp chiếp! | Cui cui ! | 叽叽！ | ピヨピヨ！ | ¡Pío pío! | Piu piu!
+Coo coo~ | Gù gù~ | Rou rou~ | 咕咕~ | クックー~ | Cucurrucú~ | Cru cru~
+Bunny on the run! | Thỏ chạy đây! | Je file ! | 兔子快跑！ | 逃げるぴょん！ | ¡Conejo a la fuga! | Coelho em fuga!
+Oink oink! | Ụt ịt! | Groin groin ! | 哼哼！ | ブーブー！ | ¡Oinc oinc! | Oinc oinc!
+Beee~ | Beee~ | Bêêê~ | 咩~ | メェ~ | Beee~ | Béé~
+Moo~ | Bòooo~ | Meuh~ | 哞~ | モー~ | Muuu~ | Muuu~
+Mmmuh~ | Ummmo~ | Meuuuh~ | 哞呜~ | ンモー~ | Mmmu~ | Mmmu~
+Raaawr! | Graooo! | Graouuu ! | 嗷呜！ | ガオー！ | ¡Groaaar! | Graaaur!
+Zzz… | Zzz… | Zzz… | Zzz… | Zzz… | Zzz… | Zzz…
+Buffaloes take it slow! | Trâu chậm thôi mà! | Un buffle prend son temps ! | 水牛慢慢走！ | 水牛はのんびり！ | ¡Los búfalos van sin prisa! | Búfalo não tem pressa!
+Give me a ride! | Cho đi ké với! | Emmène-moi ! | 搭个车！ | 乗せて！ | ¡Llévame! | Me dá carona!
+Wheee! | Wheee! | Youpi ! | 呜呼！ | わーい！ | ¡Yujuuu! | Uhuuu!
+Yeee! | Yeee! | Ouaaais ! | 耶！ | イエーイ！ | ¡Yiiija! | Êêê!
+Let's roll! | Lăn thôi! | On roule ! | 滚起来！ | 転がろう！ | ¡A rodar! | Vamos rolar!
+This is fun! | Vui ghê! | Trop drôle ! | 真好玩！ | 楽しい！ | ¡Qué divertido! | Que legal!
+Wait for me! | Chờ tớ với! | Attends-moi ! | 等等我！ | 待って！ | ¡Espérame! | Me espera!
+Purr-fect! | Tuyệt cú mèo! | Chat-pristi ! | 喵极了！ | さいこうニャ！ | ¡Miauravilloso! | Miauravilhoso!
+Where are we going? | Đi đâu đấy? | On va où ? | 去哪儿？ | どこ行くの？ | ¿Adónde vamos? | Pra onde vamos?
+Beep beep! | Bíp bíp! | Bip bip ! | 滴滴！ | ピッピー！ | ¡Pip pip! | Bip bip!
+Beep! | Bíp! | Bip ! | 滴！ | ピッ！ | ¡Pip! | Bip!
+Hey! | Ê ê! | Hé ! | 喂喂！ | ちょっと！ | ¡Eh! | Ei!
+Screech! | Kít! | Criii ! | 吱——！ | キキーッ！ | ¡Ñiiic! | Iiiih!
+We're trending! | Lên trend rồi! | On est en tendance ! | 上热门了！ | トレンド入り！ | ¡Somos tendencia! | Viramos trend!
+Put me in the video! | Cho lên hình với! | Filme-moi ! | 拍我拍我！ | 映して！ | ¡Sácame en el vídeo! | Me filma!
+So viral! | Viral luôn! | Ça va buzzer ! | 要火了！ | バズる！ | ¡Viral total! | Viralizou!
+Box open: the cat's alive! | Mở hộp: mèo vẫn sống! | Boîte ouverte : chat vivant ! | 开盒：猫活着！ | 箱を開けたら生きてた！ | Caja abierta: ¡el gato vive! | Caixa aberta: gato vivo!
+Box open: …empty?! | Mở hộp: …trống trơn?! | Boîte ouverte : …vide ?! | 开盒：…空的？！ | 箱を開けたら…空？！ | Caja abierta: …¿¡vacía!? | Caixa aberta: …vazia?!
+Both alive and rolling! | Mèo vừa sống vừa lăn! | À la fois vivant et roulant ! | 又活着又在滚！ | 生きてて転がってる！ | ¡Vivo y rodando a la vez! | Vivo e rolando!
+There is no inside to hold it! | Không có bên trong để chứa! | Pas d'intérieur pour la garder ! | 没有里面，装不住！ | 内側がないから入らない！ | ¡No hay interior donde guardarla! | Não tem dentro pra guardar!
+The Klein bottle slipped out! | Lọ Klein tuột ra rồi! | La bouteille de Klein a glissé ! | 克莱因瓶滑出来了！ | クラインの壺がすり抜けた！ | ¡La botella de Klein se escapó! | A garrafa de Klein escapou!
+Inside or outside? Both! | Trong hay ngoài? Cả hai! | Dedans ou dehors ? Les deux ! | 里面还是外面？都是！ | 内か外か？両方！ | ¿Dentro o fuera? ¡Las dos! | Dentro ou fora? Os dois!
+In it goes… and out it comes! | Chui vào… rồi chui ra! | Elle entre… et ressort ! | 进去…又出来了！ | 入った…と思ったら出た！ | Entra… ¡y sale! | Entrou… e saiu!
+Out it slips again! | Lần nữa! Lọ lại tuột ra! | Elle glisse encore ! | 又滑出来了！ | またすり抜けた！ | ¡Se escapó otra vez! | Escapou de novo!
+You kept the Klein bottle in! | Đã chứa được lọ Klein! | Tu as gardé la bouteille de Klein ! | 你装住了克莱因瓶！ | クラインの壺をとらえた！ | ¡Atrapaste la botella de Klein! | Você segurou a garrafa de Klein!
+New planks… still the same ship? | Tàu ván mới… vẫn là con tàu đó? | Planches neuves… même bateau ? | 换了新木板…还是那艘船吗？ | 新しい板…同じ船？ | Tablas nuevas… ¿el mismo barco? | Tábuas novas… o mesmo navio?
+It will be rebuilt with new planks… | Con tàu sẽ được đóng lại bằng ván mới… | Il sera reconstruit avec des planches neuves… | 它会用新木板重建… | 新しい板で造り直される… | Lo reconstruirán con tablas nuevas… | Ele será refeito com tábuas novas…
+Inside or outside? There is only one side! | Mặt trong hay mặt ngoài? Chỉ có một mặt! | Intérieur ou extérieur ? Il n'y a qu'une face ! | 里面还是外面？只有一面！ | 表か裏か？面は1つだけ！ | ¿Cara interior o exterior? ¡Solo hay una! | Lado de dentro ou de fora? Só há um!
+The Möbius strip always leads back to the start | Dải Möbius: đi mãi vẫn về chỗ cũ | Le ruban de Möbius ramène toujours au départ | 莫比乌斯环总会回到起点 | メビウスの帯は必ず元に戻る | La cinta de Möbius siempre vuelve al inicio | A fita de Möbius sempre volta ao começo
+One side, one edge, one loop | Một mặt, một cạnh, một vòng | Une face, un bord, une boucle | 一个面，一条边，一个圈 | 面1つ、辺1つ、輪1つ | Una cara, un borde, una vuelta | Um lado, uma borda, uma volta
+Rebuilt with new planks! | Đóng lại bằng ván mới! | Reconstruit à neuf ! | 用新木板重建了！ | 新しい板で復活！ | ¡Reconstruido con tablas nuevas! | Refeito com tábuas novas!
+Oh no! | Ơ kìa! | Oh non ! | 哎呀！ | あらら！ | ¡Ay, no! | Ah, não!
+Next time! | Ván sau nhé! | La prochaine fois ! | 下次再来！ | また次回！ | ¡A la próxima! | Na próxima!
+See you! | Hẹn gặp lại! | À plus ! | 再见！ | またね！ | ¡Nos vemos! | Até mais!
+I lost~ | Thua rồi~ | Perdu~ | 输了~ | 負けた~ | Perdí~ | Perdi~
+Bored now, bye! | Chán rồi, đi chơi đây! | Je m'ennuie, salut ! | 没意思，走了！ | 飽きた、じゃあね！ | ¡Me aburro, adiós! | Cansei, tchau!
+More tomorrow! | Mai chơi tiếp nha! | On continue demain ! | 明天再玩！ | 続きは明日！ | ¡Mañana más! | Amanhã tem mais!
+Back to eating | Thôi đi ăn tiếp | Je retourne manger | 继续去吃 | 食事に戻ろう | Sigo comiendo | Voltando a comer
+So hungry! | Đói quá! | J'ai faim ! | 好饿！ | おなかすいた！ | ¡Qué hambre! | Que fome!
+Nom nom~ | Măm măm tiếp~ | Miam miam~ | 吧唧吧唧~ | もぐもぐ~ | Ñam ñam~ | Nham nham~
+Let go! | Nhả ra! | Lâche ça ! | 放开！ | はなせ！ | ¡Suéltalo! | Solta!
+Mine! | Của tao! | À moi ! | 我的！ | ぼくの！ | ¡Mío! | É meu!
+Hee hee! | Hí hí! | Hi hi ! | 嘻嘻！ | ヒヒ！ | ¡Ji, ji! | Hihi!
+Nyah nyah! | Lêu lêu! | Nananère ! | 略略略！ | べーっ！ | ¡Chincha! | Lero-lero!
+Too slow! | Chậm quá! | Trop lent ! | 太慢了！ | 遅いよ！ | ¡Qué lento! | Muito lento!
+Delicious! | Ngon quá! | Délicieux ! | 真美味！ | うまい！ | ¡Delicioso! | Delícia!
+Yum yum! | Măm măm! | Miam ! | 好吃！ | もぐもぐ！ | ¡Ñam ñam! | Nhac!
+Thanks! | Cảm ơn nha! | Merci ! | 谢啦！ | ごちそうさま！ | ¡Gracias! | Valeu!
+Whoa, it's huge! | Ối, nó to quá! | Oh, elle est énorme ! | 哇，太大了！ | うわ、でかい！ | ¡Uy, qué grande! | Nossa, que enorme!
+Lunch comes to me! | Tự dâng tới miệng! | Le repas vient à moi ! | 送上门来了！ | ごはんが来た！ | ¡La comida viene sola! | A comida veio até mim!
+For me? Yum! | Ơ, mời à? Măm! | Pour moi ? Miam ! | 请我吃？嗷呜！ | くれるの？ぱくっ！ | ¿Para mí? ¡Ñam! | Pra mim? Nhac!
+Bored. Gulp! | Chán quá, nuốt luôn! | Je m'ennuie. Gloups ! | 无聊，吞了！ | 飽きた。ごくん！ | Me aburro. ¡Glup! | Tédio. Glup!
+Oops, gulp~ | Ực! Lỡ mồm~ | Oups, gloups~ | 哎呀，吞了~ | あっ、ごくん~ | Ups, glup~ | Ops, glup~
+Playtime's over! | Hết trò rồi, măm! | Fini de jouer ! | 不玩了，吞！ | 遊びは終わり！ | ¡Se acabó el juego! | Acabou a brincadeira!
+Can you catch me? | Đuổi được tớ không? | Tu m'attrapes ? | 追得到我吗？ | 捕まえられる？ | ¿Me pillas? | Me pega?
+Come and get me! | Hí hí, bắt đi! | Viens me chercher ! | 来抓我呀！ | こっちだよ！ | ¡Ven a por mí! | Vem me pegar!
+Bet you can't! | Đố bắt được! | Tu n'y arriveras pas ! | 你抓不到！ | ムリムリ！ | ¡A que no puedes! | Duvido!
+Hide and seek! | Trốn tìm nè! | Cache-cache ! | 捉迷藏！ | かくれんぼ！ | ¡Al escondite! | Esconde-esconde!
+I'm not playing with you! | Thôi không chơi với cậu nữa! | Je ne joue plus avec toi ! | 不跟你玩了！ | もう遊ばない！ | ¡Ya no juego contigo! | Não brinco mais com você!
+Hmph! I'm angry! | Hứ! Giận rồi! | Hmpf ! Je boude ! | 哼！生气了！ | ふん！怒った！ | ¡Hum! ¡Me enfadé! | Humpf! Fiquei bravo!
+That hurts! | Đau mà! | Ça fait mal ! | 好疼！ | 痛いよ！ | ¡Eso duele! | Isso dói!
+You dare bite me? | Dám cắn tao hả? | Tu oses me mordre ? | 你敢咬我？ | かんだな？ | ¿Te atreves a morderme? | Você ousa me morder?
+Ah! Run! | Á! Chạy thôi! | Ah ! Fuyons ! | 啊！快跑！ | わっ！逃げろ！ | ¡Ah! ¡A correr! | Ah! Corre!
+Hello! | Chào bạn! | Salut ! | 你好！ | こんにちは！ | ¡Hola! | Olá!
+Love this pink shirt! | Áo hồng này đẹp nha! | J'adore ce t-shirt rose ! | 这件粉衣服真好看！ | このピンクの服いいでしょ！ | ¡Me encanta esta camiseta rosa! | Adoro essa camiseta rosa!
+Lovely day today. | Hôm nay trời đẹp ghê. | Belle journée. | 今天天气真好。 | 今日はいい天気。 | Qué buen día hace. | Que dia lindo.
+Out for a walk too? | Bạn cũng đi dạo hả? | Tu te promènes aussi ? | 你也来散步吗？ | 散歩中？ | ¿También de paseo? | Passeando também?
+What's for lunch? | Trưa nay ăn gì ta? | On mange quoi à midi ? | 中午吃什么？ | お昼なに食べよう？ | ¿Qué hay de comer? | O que tem pro almoço?
+10,000 steps a day! | Mỗi ngày 10 nghìn bước! | 10 000 pas par jour ! | 每天一万步！ | 1日1万歩！ | ¡10 000 pasos al día! | 10 mil passos por dia!
+What a cute city. | Thành phố này dễ thương ghê. | Quelle ville mignonne. | 这城市真可爱。 | かわいい街だなあ。 | Qué ciudad tan mona. | Que cidade fofa.
+Sunny, like my shirt! | Nắng vàng như áo tui! | Du soleil, comme mon t-shirt ! | 阳光和我的衣服一样黄！ | 服みたいな日差し！ | ¡Sol como mi camiseta! | Sol igual à minha camiseta!
+Off to get coffee. | Đi mua cà phê nè. | Je vais chercher un café. | 去买咖啡。 | コーヒー買いに行くの。 | Voy a por café. | Vou buscar um café.
+Hi there! | Chào bạn nha! | Coucou ! | 嗨！ | やあ！ | ¡Buenas! | Oi!
+Live green, live well! | Sống xanh, sống khoẻ! | Vive le vert ! | 绿色生活真健康！ | エコで健康！ | ¡Vida verde, vida sana! | Vida verde, vida boa!
+Remember to recycle. | Nhớ phân loại rác nha. | Pense à trier. | 记得垃圾分类。 | ゴミは分別してね。 | Acuérdate de reciclar. | Lembre de reciclar.
+Walking beats traffic. | Đi bộ cho đỡ kẹt xe. | À pied, pas de bouchons. | 走路不堵车。 | 歩けば渋滞なし。 | Andando no hay atasco. | A pé não tem trânsito.
+I'm late, got to go! | Trễ giờ rồi, đi lẹ thôi! | Je suis en retard ! | 迟到了，快走！ | 遅刻だ、急げ！ | ¡Llego tarde! | Tô atrasado, tchau!
+I feel lucky today. | Hôm nay tui hên lắm nè. | J'ai de la chance aujourd'hui. | 今天运气真好。 | 今日はついてる。 | Hoy tengo suerte. | Hoje tô com sorte.
+Stop at red lights! | Đèn đỏ thì dừng nha! | On s'arrête au rouge ! | 红灯停！ | 赤は止まれ！ | ¡En rojo se para! | No vermelho, pare!
+Best hat for the sun! | Nón lá che nắng mát lắm! | Le meilleur chapeau de soleil ! | 斗笠遮阳最棒！ | 日よけに最高の帽子！ | ¡El mejor sombrero para el sol! | Melhor chapéu pro sol!
+Early market, fresh greens. | Đi chợ sớm cho rau tươi. | Marché tôt, légumes frais. | 早去市场菜新鲜。 | 朝市は野菜が新鮮。 | A primera hora, verdura fresca. | Feira cedo, verdura fresca.
+Have you eaten yet? | Con ăn cơm chưa? | Tu as mangé ? | 吃饭了吗？ | ごはん食べた？ | ¿Ya has comido? | Já comeu?
+One, two, three, stretch! | Một, hai, ba, bốn… vươn vai! | Un, deux, trois, on s'étire ! | 一二三四，伸展！ | いち、に、さん、のびー！ | ¡Uno, dos, tres, estira! | Um, dois, três, estica!
+I walk every morning. | Sáng nào ông cũng đi bộ đó. | Je marche tous les matins. | 我每天早上都走路。 | 毎朝歩いてるんだ。 | Camino todas las mañanas. | Caminho toda manhã.
+Exercise while you're young! | Trẻ thì phải tập thể dục nha cháu! | Bouge tant que tu es jeune ! | 趁年轻多运动！ | 若いうちに運動しなさい！ | ¡Haz ejercicio ahora que eres joven! | Faça exercício enquanto é jovem!
+New dress, like it? | Váy mới đó, đẹp không? | Nouvelle robe, ça te plaît ? | 新裙子，好看吗？ | 新しい服、どう？ | Vestido nuevo, ¿te gusta? | Vestido novo, gostou?
+Coffee with a friend. | Đi cà phê với bạn nè. | Un café entre amis. | 和朋友喝咖啡。 | 友だちとカフェ。 | Café con una amiga. | Café com uma amiga.
+Take my picture, please! | Chụp giùm tấm hình nha! | Tu me prends en photo ? | 帮我拍张照！ | 写真撮って！ | ¿Me haces una foto? | Tira uma foto minha!
+Two kilometres to go! | Còn 2 cây số nữa thôi! | Plus que deux kilomètres ! | 还有两公里！ | あと2キロ！ | ¡Quedan dos kilómetros! | Faltam dois quilômetros!
+Hair up, ready to run. | Buộc tóc lên cho dễ chạy. | Cheveux attachés, prête. | 扎起头发好跑步。 | 髪を結んで準備OK。 | Coleta y a correr. | Cabelo preso, pronta.
+Already ran five! | Sáng nay chạy được 5 cây rồi! | Déjà cinq kilomètres ! | 已经跑了五公里！ | もう5キロ走った！ | ¡Ya llevo cinco! | Já corri cinco!
+Off to my graduation photos! | Đi chụp kỷ yếu nè! | En route pour la photo de promo ! | 去拍毕业照！ | 卒業写真を撮りに！ | ¡Voy a las fotos de graduación! | Vou tirar foto de formatura!
+The wind loves this dress. | Gió thổi bay tà áo luôn. | Le vent adore cette robe. | 风吹起了衣摆。 | 風で裾がひらひら。 | El viento levanta el vestido. | O vento adora este vestido.
+Nothing beats an ao dai! | Áo dài là đẹp nhất! | Rien ne vaut un áo dài ! | 奥黛最美！ | アオザイが一番！ | ¡Nada como un ao dai! | Nada como um ao dai!
+Cheap greens today, dear! | Rau hôm nay rẻ lắm cháu ơi! | Les légumes sont donnés ! | 今天的菜真便宜！ | 今日は野菜が安いよ！ | ¡Hoy la verdura está barata! | Verdura barata hoje!
+I bought you a sweet. | Bà mua chè cho cháu nè. | Je t'ai pris une douceur. | 给你买了甜品。 | おやつ買ったよ。 | Te he comprado un dulce. | Comprei um doce pra você.
+Have you eaten enough? | Ăn no chưa cháu? | Tu as assez mangé ? | 吃饱了吗？ | おなかいっぱい？ | ¿Has comido bastante? | Comeu bastante?
+Put on a jacket! | Mặc thêm áo kẻo lạnh! | Mets une veste ! | 多穿件衣服！ | 上着を着なさい！ | ¡Ponte una chaqueta! | Põe um casaco!
+All the toppings, half sugar! | Full topping, ít đá, 50% đường! | Tous les suppléments, demi-sucre ! | 全加料，半糖！ | 全部のせ、甘さ半分！ | ¡Con todo y medio azúcar! | Com tudo e meio açúcar!
+Only my third cup today. | Ly thứ ba trong ngày thôi mà. | Mon troisième seulement. | 今天才第三杯。 | 今日まだ3杯目。 | Solo es el tercero hoy. | Só o terceiro hoje.
+Boba is true love! | Trân châu là chân ái! | Les perles, c'est l'amour ! | 珍珠是真爱！ | タピオカは愛！ | ¡Las perlas son amor! | Boba é amor!
+Caught the trend yet? | Bắt trend chưa? | Tu suis la tendance ? | 跟上潮流了吗？ | 流行に乗ってる？ | ¿Ya sigues el trend? | Já pegou a trend?
+Five, six, seven, eight, spin! | Năm, sáu, bảy, tám… quay! | Cinq, six, sept, huit, tourne ! | 五六七八，转！ | 5、6、7、8、回って！ | ¡Cinco, seis, siete, ocho, gira! | Cinco, seis, sete, oito, gira!
+This one's going viral! | Lên xu hướng là cái chắc! | Celle-là va percer ! | 这条肯定火！ | これは絶対バズる！ | ¡Este se hace viral! | Esse vai viralizar!
+Up late debugging… | Hôm qua thức khuya debug… | J'ai débogué toute la nuit… | 昨晚熬夜调试… | 夜中までデバッグ… | Anoche depuré hasta tarde… | Debuguei até tarde…
+Is it Monday again? | Lại thứ Hai rồi hả? | Déjà lundi ? | 又是周一？ | また月曜？ | ¿Otra vez lunes? | Já é segunda de novo?
+Just scan the code! | Quét mã cho nhanh nha! | Scanne le code ! | 扫码更快！ | コードをスキャンして！ | ¡Escanea el código! | É só escanear!
+I was a great roller once. | Hồi xưa chú lăn giỏi lắm đó. | Avant, je roulais très bien. | 当年我滚得可好了。 | 昔は転がりの名人だった。 | De joven rodaba muy bien. | Eu já rolei muito bem.
+Sit down, I'll tell you a story. | Ngồi xuống đây chú kể nghe. | Assieds-toi, je te raconte. | 坐下，听我讲。 | 座りな、話してやろう。 | Siéntate y te cuento. | Senta aí que eu conto.
+So hot in this costume. | Bộ đồ này nóng lắm á. | Quelle chaleur là-dedans. | 这衣服好热。 | この着ぐるみ暑い。 | Qué calor da este disfraz. | Que calor nesta fantasia.
+Extinct? Says who? | Ai bảo khủng long tuyệt chủng? | Éteint ? Qui a dit ça ? | 谁说恐龙灭绝了？ | 絶滅？誰が言った？ | ¿Extinto? ¿Quién lo dice? | Extinto? Quem disse?
+Full of potassium. | Giàu kali lắm đó. | Plein de potassium. | 富含钾。 | カリウムたっぷり。 | Rico en potasio. | Rico em potássio.
+The light is perfect! | Ánh sáng chuẩn luôn! | La lumière est parfaite ! | 光线完美！ | 光が完璧！ | ¡La luz es perfecta! | A luz tá perfeita!
+It's chest day! | Hôm nay tập ngực! | Aujourd'hui, pectoraux ! | 今天练胸！ | 今日は胸の日！ | ¡Hoy toca pecho! | Hoje é dia de peito!
+So tired of chicken breast. | Ức gà luộc hoài ngán quá. | Marre du blanc de poulet. | 吃腻鸡胸肉了。 | 鶏むね肉はもう飽きた。 | Harto de pechuga de pollo. | Cansei de peito de frango.
+Big enough yet? | Tay to vậy đủ chưa? | Assez gros, là ? | 够壮了吗？ | もう十分でかい？ | ¿Ya son bastante grandes? | Já tá grande o bastante?
+It works on my machine… | Máy em chạy được mà… | Ça marche chez moi… | 我电脑上能跑啊… | 自分の環境では動く… | En mi equipo funciona… | Na minha máquina funciona…
+Who merged straight to main? | Ai merge thẳng vào main vậy? | Qui a fusionné dans main ? | 谁直接合并到main了？ | mainに直接マージしたの誰？ | ¿Quién fusionó en main? | Quem deu merge na main?
+Five minutes left, deploy! | Còn 5 phút, deploy luôn! | Cinq minutes, on déploie ! | 还剩五分钟，上线！ | あと5分、デプロイ！ | ¡Cinco minutos, a desplegar! | Cinco minutos, faz deploy!
+Cool, right? | Ngầu chưa? | Classe, non ? | 酷吧？ | かっこいい？ | Mola, ¿eh? | Maneiro, né?
+2016 wants me back. | Năm 2016 gọi tui về. | 2016 me réclame. | 2016年叫我回去。 | 2016年が呼んでる。 | 2016 me reclama. | 2016 me quer de volta.
+Don't observe me! | Đừng quan sát tớ! | Ne m'observe pas ! | 别观察我！ | 観測しないで！ | ¡No me observes! | Não me observe!
+Throw the ball? | Chơi ném bóng không? | Tu lances la balle ? | 玩扔球吗？ | ボール投げて？ | ¿Me tiras la pelota? | Joga a bola?
+Got a treat? | Có bánh không? | Une friandise ? | 有零食吗？ | おやつある？ | ¿Tienes una galleta? | Tem petisco?
+I'm a great guard dog. | Tui canh nhà giỏi lắm. | Je suis un bon gardien. | 我看家可厉害了。 | 番犬は得意だよ。 | Soy un gran guardián. | Sou um ótimo cão de guarda.
+Grr… just kidding! | Grừ… đùa thôi! | Grr… je rigole ! | 呜…开玩笑的！ | グルル…なんてね！ | Grr… ¡es broma! | Grr… brincadeira!
+Count my spots! | Đếm đốm giùm tui với. | Compte mes taches ! | 数数我的斑点！ | ぶちを数えて！ | ¡Cuéntame las manchas! | Conta minhas manchas!
+Look at my tail wag! | Vẫy đuôi nè! | Regarde ma queue ! | 看我摇尾巴！ | しっぽフリフリ！ | ¡Mira cómo muevo la cola! | Olha meu rabo abanando!
+Short legs, fast feet! | Chân ngắn mà chạy nhanh! | Petites pattes, grande vitesse ! | 腿短跑得快！ | 短足でも速い！ | ¡Patas cortas pero rápidas! | Perna curta, mas rápida!
+Nice fluffy bottom, right? | Mông tròn xinh không? | Joli derrière, non ? | 屁股可爱吧？ | おしりかわいい？ | Qué culito, ¿eh? | Bumbum fofo, né?
+You may pet me. | Vuốt ve đi, tớ cho phép. | Tu peux me caresser. | 准你摸我。 | なでてもいいよ。 | Puedes acariciarme. | Pode fazer carinho.
+Where's my box? | Hộp đâu rồi? | Où est ma boîte ? | 我的盒子呢？ | 箱はどこ？ | ¿Y mi caja? | Cadê minha caixa?
+Black cats are lucky! | Mèo mun mà may mắn nha! | Les chats noirs portent chance ! | 黑猫是幸运的！ | 黒ネコは幸運だよ！ | ¡Los gatos negros dan suerte! | Gato preto dá sorte!
+Hunting mice, shh! | Đang rình chuột, suỵt! | Je guette une souris, chut ! | 在抓老鼠，嘘！ | ネズミを狙ってる、シーッ！ | Cazando ratones, ¡chis! | Caçando rato, psiu!
+Sunbathing. Do not disturb. | Đang phơi nắng, đừng phiền. | Je bronze. Ne pas déranger. | 晒太阳中，勿扰。 | 日光浴中。起こさないで。 | Tomando el sol. No molestar. | Tomando sol. Não perturbe.
+Where's the fish? | Cá đâu? | Où est le poisson ? | 鱼呢？ | 魚はどこ？ | ¿Y el pescado? | Cadê o peixe?
+I am a loaf of bread. | Tớ là ổ bánh mì. | Je suis une miche de pain. | 我是一条面包。 | 私は食パン。 | Soy una hogaza de pan. | Sou um pão.
+I'm not moving. | Không nhúc nhích đâu. | Je ne bouge pas. | 我不动。 | 動かないよ。 | No me muevo. | Não me mexo.
+This box is mine! | Hộp này của tớ! | Cette boîte est à moi ! | 这盒子是我的！ | この箱は私の！ | ¡Esta caja es mía! | Esta caixa é minha!
+If I fits, I sits! | Vừa khít luôn! | Pile à ma taille ! | 刚刚好！ | ぴったり！ | ¡Me queda perfecta! | Coube certinho!
+That plank was new yesterday. | Tấm ván này mới thay hôm qua. | Cette planche date d'hier. | 这块板昨天刚换。 | この板は昨日替えた。 | Esa tabla es de ayer. | Essa tábua é de ontem.
+With every plank replaced, am I still me? | Thay hết ván rồi, tớ có còn là tớ? | Toutes mes planches changées, suis-je encore moi ? | 所有木板都换了，我还是我吗？ | 板を全部替えても、私は私？ | Con todas las tablas nuevas, ¿sigo siendo yo? | Com todas as tábuas trocadas, ainda sou eu?
+Theseus himself sailed me! | Thần Theseus từng đi tớ đấy! | Thésée lui-même m'a barré ! | 忒修斯亲自驾驶过我！ | テセウス本人が乗った船だよ！ | ¡El mismísimo Teseo me navegó! | O próprio Teseu me navegou!
+An ant could walk me forever. | Kiến bò trên tớ mãi không hết đường. | Une fourmi y marcherait sans fin. | 蚂蚁在我身上永远走不完。 | アリは永遠に歩ける。 | Una hormiga andaría sin fin. | Uma formiga andaria pra sempre.
+My inside is my outside! | Mặt trong là mặt ngoài! | Mon dedans est mon dehors ! | 里面就是外面！ | 裏は表！ | ¡Mi dentro es mi fuera! | Meu dentro é meu fora!
+Try cutting me in half? | Cắt đôi tớ ra thử xem? | Essaie de me couper en deux ? | 把我剪成两半试试？ | 半分に切ってみる？ | ¿Y si me cortas por la mitad? | Tenta me cortar ao meio?
+I have no inside, and no outside either. | Tớ không có bên trong, cũng chẳng có bên ngoài. | Je n'ai ni dedans ni dehors. | 我没有里面，也没有外面。 | 内側も外側もないよ。 | No tengo dentro ni fuera. | Não tenho dentro nem fora.
+Try pouring water in me? | Rót nước vào tớ thử xem? | Essaie de me remplir d'eau ? | 往我里面倒水试试？ | 水を入れてみる？ | ¿Y si me echas agua? | Tenta pôr água em mim?
+Mathematicians love me! | Nhà toán học thích tớ lắm! | Les matheux m'adorent ! | 数学家最爱我！ | 数学者に大人気！ | ¡Los matemáticos me adoran! | Os matemáticos me adoram!
+Wait for me, Mum! | Mẹ ơi chờ con! | Maman, attends-moi ! | 妈妈等等我！ | ママ、待って！ | ¡Mamá, espérame! | Mãe, me espera!
+Wake up, time for work! | Dậy đi làm thôi! | Debout, au travail ! | 起床上班啦！ | 起きて、仕事だよ！ | ¡Arriba, a trabajar! | Acorda, hora do trabalho!
+Any breadcrumbs? | Có bánh mì vụn không? | Des miettes ? | 有面包屑吗？ | パンくずある？ | ¿Tienes migas? | Tem migalhas?
+I'm delivering a letter. | Tớ đi đưa thư nè. | Je livre une lettre. | 我在送信。 | 手紙を届けてるの。 | Llevo una carta. | Tô entregando uma carta.
+Got a carrot? | Có cà rốt không? | Tu as une carotte ? | 有胡萝卜吗？ | ニンジンある？ | ¿Tienes una zanahoria? | Tem cenoura?
+These ears hear everything! | Tai tớ nghe hết đó! | Ces oreilles entendent tout ! | 我的耳朵什么都听得见！ | この耳は全部聞こえる！ | ¡Estas orejas lo oyen todo! | Essas orelhas ouvem tudo!
+Hop hop! | Nhảy nhảy! | Hop hop ! | 蹦蹦跳！ | ぴょんぴょん！ | ¡Hop, hop! | Pula, pula!
+Eat, then sleep again. | Ăn xong lại ngủ. | Manger, puis dormir. | 吃完就睡。 | 食べたら寝る。 | Comer y a dormir. | Comer e dormir.
+The giant piggy bank is my cousin! | Heo đất khổng lồ là họ hàng tớ! | La tirelire géante est ma cousine ! | 巨型存钱罐是我亲戚！ | 巨大な貯金箱は親せきだよ！ | ¡La hucha gigante es mi prima! | O cofrinho gigante é meu primo!
+Tasty grass here. | Cỏ chỗ này ngon ghê. | L'herbe est bonne ici. | 这里的草真香。 | ここの草はおいしい。 | Qué rica la hierba. | Capim gostoso aqui.
+Fresh milk every morning! | Sữa tươi mỗi sáng nè! | Du lait frais chaque matin ! | 每天早上有鲜奶！ | 毎朝しぼりたて！ | ¡Leche fresca cada mañana! | Leite fresco toda manhã!
+Slow and steady. | Trâu chậm uống nước đục. | Lentement mais sûrement. | 慢慢来。 | ゆっくり着実に。 | Lento pero seguro. | Devagar e sempre.
+Back from the fields. | Đi cày về rồi đây. | De retour des champs. | 刚耕完田回来。 | 畑から帰ったよ。 | Vuelvo del campo. | Voltei da roça.
+Bye bye~ | Bye bye~ | Bye bye~ | 拜拜~ | バイバイ~ | Adiós~ | Tchau~
