@@ -162,7 +162,7 @@ function mpCount() {
 }
 function mpTime() {
   if (G.mode === 'end') return; const last = MP.dead; G.mode = 'end'; G.ended = G.clock; if (B.ballG.visible && !last) mpSend(); document.body.classList.remove('danger'); G.dangerOn = false; mpNote('');
-  sfx.end(); buzz([30, 60, 30]); comboEl.hidden = true; endFever(); input.active = false; input.x = input.y = 0; joy.hidden = true; $('#dashBtn').hidden = true; $('#hint').hidden = true; closePanel(); seek.on = false; store.set('seen', true);
+  sfx.end(); buzz([30, 60, 30]); comboEl.hidden = true; endFever(); joyOff(); $('#dashBtn').hidden = true; $('#hint').hidden = true; closePanel(); seek.on = false; store.set('seen', true);
   missScore(); mpTell({t: 'bonus', m: G.missM}); toast('HẾT GIỜ', 'Đang cộng điểm…', 'lvl');
 }
 function mpUpdate(dt) {
@@ -253,7 +253,7 @@ function mpLobby() {
 function mpMenuInGame() {   // the match goes on behind it
   if (document.hidden || G.mode !== 'play') return; if (!veil.hidden) { closePanel(); return; }
   panel(`<p class="ctx">Ván vẫn đang chạy</p><h2>Tuỳ chọn</h2><label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
-    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Cần gạt</button></div></div>`}
+    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Kéo để lái</button></div></div>`}
     <button class="go" id="resume" type="button">Chơi tiếp</button><button class="linkbtn" id="mpOut" type="button">${MP.cup ? 'Bỏ cuộc, rời giải' : 'Rời ván'}</button>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); }; $('#resume').onclick = closePanel; $('#mpOut').onclick = () => { mpQuit(); title(); };
   if (!DESK) { const setC = c => { CTL = c; store.set('ctl', c); $('#ctlP').classList.toggle('on', c === 'tap'); $('#ctlS').classList.toggle('on', c === 'stick'); seek.on = false; setHint(); }; $('#ctlP').onclick = () => setC('tap'); $('#ctlS').onclick = () => setC('stick'); }

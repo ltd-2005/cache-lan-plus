@@ -31,7 +31,7 @@ Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại
 
 | | Điện thoại | Máy tính |
 |---|---|---|
-| Di chuyển | Chạm vào chỗ hoặc món muốn tới, bóng tự lăn và ăn tiếp vài món gần đó. Có thể đổi sang **Cần gạt** (kéo để lái) trong cài đặt | `WASD` hoặc phím mũi tên |
+| Di chuyển | Kéo **cần gạt** ở góc dưới bên trái, hoặc chạm vào chỗ hay món muốn tới, bóng tự lăn và ăn tiếp vài món gần đó. Trong cài đặt có thể đổi chạm sang **Kéo để lái** (kéo ở bất kỳ đâu trên màn hình) | `WASD`, phím mũi tên, hoặc kéo cần gạt bằng chuột |
 | Lướt (⚡) | Chạm 2 lần hoặc bấm nút ⚡ | `Space` |
 | Tạm dừng | Nút ⏸ | `P` hoặc `Esc` |
 | Bắt đầu / chơi lại | Nút trên màn hình | `Enter` |
