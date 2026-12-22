@@ -13,6 +13,7 @@ Minigame 3D chơi trên điện thoại, làm cho gian Đội Core Service tại
 ## Mục lục
 
 - [Cách chơi](#cách-chơi)
+- [Lăn vô tận](#lăn-vô-tận)
 - [Cache Invalidation](#cache-invalidation)
 - [Chơi cùng bạn bè](#chơi-cùng-bạn-bè)
 - [Bảng xếp hạng](#bảng-xếp-hạng)
@@ -58,9 +59,19 @@ Chơi hết một ván 60 giây (không bị nuốt) là mở khoá vĩnh viễn
 - **Chạm vào một đồ vật** để xem tên và biết nó đã có trong bộ sưu tập (từ các ván chơi thật) hay chưa.
 - Thoát ra màn chính thì thành phố được dựng lại, ván chơi tiếp theo y như bình thường.
 
+## Lăn vô tận
+
+Chế độ không đồng hồ, không thua, chơi một mình (`src/ever.js`). Mở sẵn từ đầu, nút màu xanh lá ở màn chính.
+
+- **Thế giới rộng dần:** mỗi khi bóng to quá chỗ đang đứng (22,5 m, 56 m, 140 m...), sân chơi mở rộng ra 2,5 lần và có đồ to hơn để nuốt. Vùng cũ vẫn nằm ở giữa, nhỏ dần, tới lúc nuốt được cả vùng trong một miếng.
+- **Các vùng:** Thành phố; Căn cứ không quân (xe tăng, trực thăng, máy bay chở khách, đại bác Gustav); Siêu đô thị (nhà chọc trời, sân vận động, cả khu phố); Sân bay vũ trụ (tên lửa, tàu con thoi, tàu sân bay); Hạm đội ngoài hành tinh (tàu vũ trụ, trạm vũ trụ, tàu mẹ); Vành đai tiểu hành tinh; Hệ Mặt Trời; Biển thiên hà. Sau đó hai vùng cuối lặp lại mãi, cỡ vẫn tăng.
+- **Đối thủ** chỉ cắn, không nuốt được bạn. Bị cắn xong có 6 giây an toàn. Cỡ không tụt xuống dưới mức còn ăn được.
+- **Dừng:** bấm tạm dừng rồi chọn "Dừng ở đây, xem kết quả". Kỷ lục cỡ lưu trên máy, chưa có bảng xếp hạng.
+- **Cách làm:** khi bóng đạt bán kính 4,5 đơn vị thì cả thế giới (bóng, thành phố, camera) thu nhỏ 2,5 lần trong một khung hình nên mắt không thấy gì, còn hệ số mét `UNIT` tăng 2,5 lần. Nhờ vậy vật lý, camera và bóng đổ luôn chạy ở cỡ quen thuộc, chơi bao lâu cũng được. Model của chế độ này không nằm trong bộ sưu tập và không ảnh hưởng ván 60 giây hay phòng nhiều người.
+
 ## Cache Invalidation
 
-Chế độ nâng cao, chơi một mình, vô tận (`src/inf.js`). Mở sau khi chơi xong 1 ván thường.
+Chế độ sinh tồn nâng cao, chơi một mình (`src/inf.js`). Mở sau khi chơi xong 1 ván thường.
 
 - **TTL:** bóng bắt đầu 2,5 m và teo dần, phải ăn liên tục. Teo về 1,5 m (cỡ lúc mới sinh) là bị xoá, hết ván. Bị nuốt cũng hết ván. HUD hiện thời gian đã trụ, đợt, và TTL còn lại.
 - **Đợt:** mỗi 20 giây một đợt mới: teo nhanh hơn, bot nhanh hơn (tối đa +16 %), thành phố mọc lại chậm hơn. Teo nhanh theo cỡ nên không ăn hết được thành phố.
@@ -256,6 +267,7 @@ node tests/cup.js                  # luật giải đấu, từ 2 tới 56 ngư�
 python3 tests/cup.py               # giải đấu trên hai điện thoại và bốn máy giả
 python3 tests/board.py             # bảng xếp hạng, với Supabase giả lập
 python3 tests/inf.py               # Cache Invalidation: TTL, đợt, bot, kết quả, chơi lại, bảng xếp hạng riêng
+python3 tests/ever.py              # Lăn vô tận: mở rộng thế giới, đồ to hơn, không thua, kết quả, ván 60 giây không đổi
 python3 tests/phone.py             # HUD gọn trên điện thoại dọc: không tràn, không chạm nhau, mỗi lúc một thông báo, màn chính vừa một màn hình
 python3 tests/results.py           # màn kết quả: máy quay danh hiệu chỉ hiện ở ván đầu
 node tests/load.js 52              # đo tải (xem đầu file); "node tests/load.js cup 50" đấu trọn một giải
@@ -317,6 +329,7 @@ src/
   mp.js                 chơi nhiều người, phía điện thoại
   board.js              bảng xếp hạng
   inf.js                chế độ Cache Invalidation
+  ever.js               chế độ Lăn vô tận
 db/leaderboard.sql      bảng và hàm trên Supabase cho bảng xếp hạng
 server/                 server phòng chơi nhiều người (Node + ws)
 assets/og.jpg           ảnh xem trước khi chia sẻ link (Open Graph)
