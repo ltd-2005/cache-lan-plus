@@ -189,7 +189,7 @@ function everShrink(f) {
     e.rollG.children.forEach(m => { if (m === e.core) return; m.position.multiplyScalar(q); m.scale.multiplyScalar(q); });
     e.items.forEach(it => { it.s *= q; it.h *= q; });
   }
-  G.camD *= q; if (G.prevR) G.prevR *= q; G.pGrow *= q; seek.x *= q; seek.z *= q; G.seek = null; UNIT *= f;
+  G.camD *= q; if (G.prevR) G.prevR *= q; G.pGrow *= q; G.seek = null; UNIT *= f;
 }
 // what became a speck shrinks away over the first moments instead of blinking out
 function everMelt(t) {

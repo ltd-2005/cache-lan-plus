@@ -1,4 +1,4 @@
-"""Play many simulated phone games (tap controls) and save the results.
+"""Play many simulated phone games (joystick) and save the results.
 
   python3 sim/run.py novice,average,skilled 70 4 sim/runs.json
   (player types, games per type, parallel pages, output file)

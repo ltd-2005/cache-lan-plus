@@ -18,7 +18,7 @@ with sync_playwright() as p:
     r = ev("[EVER, INF, MS.list.length, +(B.rT * M_PER_R).toFixed(1), UNIT, EDGE]"); check('starts in the city: no missions, 1.5 m', r[:3] == [True, False, 0] and r[3] < 3 and r[4:] == [1, 60], r)
 
     # the moment the world opens up: the same picture, smaller numbers, the size you read does not change
-    ev("readInput = () => [0, 0]; seek.on = false; rivals.forEach(rv => { rv.x = B.x + 50; rv.z = B.z + 50; }); B.inv = 1e9; B.rT = B.r = 4.49; G.camD = camDist(); updateCamera(0)")
+    ev("readInput = () => [0, 0]; rivals.forEach(rv => { rv.x = B.x + 50; rv.z = B.z + 50; }); B.inv = 1e9; B.rT = B.r = 4.49; G.camD = camDist(); updateCamera(0)")
     r = ev("""(() => { const o = city.objs.filter(o => o.alive && !o.mov && o.s > 1).slice(0, 20), pos = () => o.map(o => screenOf(o.x, o.k.h * o.sc / 2, o.z)), size = everM(); camera.updateMatrixWorld();
       const a = pos(), d0 = G.camD; everShrink(EV_F); const d1 = G.camD; updateCamera(0); camera.updateMatrixWorld(); const c = pos(); return [Math.max(...a.map((q, i) => Math.hypot(q[0] - c[i][0], q[1] - c[i][1]))), everM() / size, d0 / d1]; })()""")
     check('shrinking the world does not move the picture', r[0] < 1 and abs(r[1] - 1) < 1e-6 and abs(r[2] - 2.5) < 1e-6, r)

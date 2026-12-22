@@ -62,9 +62,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .hbtn svg{width:18px;height:18px}
 
 /* joystick */
-.joy{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;border:3px solid #f8f1e2;background:rgba(59,35,22,.28);box-shadow:0 0 0 2px rgba(59,35,22,.55);opacity:.8;z-index:5;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
-.joy.on{opacity:1;cursor:grabbing}
-.joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--pink);border:3px solid #f8f1e2;box-shadow:0 3px 0 var(--pinkE);pointer-events:none}
+.joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid #f8f1e2;background:rgba(59,35,22,.28);box-shadow:0 0 0 2px rgba(59,35,22,.55);pointer-events:none;z-index:4}
+.joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--pink);border:3px solid #f8f1e2;box-shadow:0 3px 0 var(--pinkE)}
 .hint{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;font-weight:800;font-size:15px;white-space:nowrap;pointer-events:none}
 .hint svg{width:40px;height:40px;animation:drag 1.6s ease-in-out infinite}
 @keyframes drag{0%,100%{transform:translate(-6px,4px)}50%{transform:translate(8px,-6px)}}
@@ -169,7 +168,7 @@ button:focus-visible,.tog:focus-within{outline:3px solid var(--gold);outline-off
 .combo span{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:99px;background:var(--ink);color:#f8f1e2;font-size:11px;font-weight:900;letter-spacing:.1em}
 .combo.hit b{animation:cHit .18s ease-out}
 @keyframes cHit{40%{transform:scale(1.3) rotate(-4deg)}}
-.feverbox{position:fixed;left:calc(152px + env(safe-area-inset-left,0px));right:calc(112px + env(safe-area-inset-right,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px));max-width:300px;z-index:5;display:none;padding:6px 10px 8px;pointer-events:none}
+.feverbox{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));right:calc(112px + env(safe-area-inset-right,0px));bottom:calc(46px + env(safe-area-inset-bottom,0px));max-width:300px;z-index:5;display:none;padding:6px 10px 8px;pointer-events:none}
 .feverbox b{display:block;font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--pink);margin-bottom:4px}
 .feverbox .bar{height:8px;border-radius:99px;background:#f4dbd7;overflow:hidden}
 .feverbox .bar i{display:block;height:100%;width:100%;background:var(--pink);border-radius:99px}
@@ -281,14 +280,8 @@ body.fever .dash{background:var(--cyan);box-shadow:0 5px 0 #429d9a}
 @keyframes cmShake{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.combo.near .cmeter,.combo.near .cmeter i{animation:none}}
 
-/* touch: target ring under the finger, control switch in the pause menu */
-.tapDot{position:fixed;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(59,35,22,.25);pointer-events:none;z-index:3;animation:tdP .7s ease-in-out infinite alternate}
+
 @keyframes tdP{to{box-shadow:0 0 0 7px rgba(255,255,255,.25)}}
-.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#efe5dc;font-weight:800;font-size:14px}
-.ctl .seg{display:flex;padding:3px;border-radius:99px;background:#dfd2c8}
-.ctl .seg button{border:0;padding:7px 12px;border-radius:99px;background:none;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
-.ctl .seg button.on{background:#f8f1e2;color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.08)}
-@media (prefers-reduced-motion:reduce){.tapDot{animation:none}}
 
 /* first-time tutorial */
 .tut{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(360px,calc(100% - 28px));z-index:6;padding:12px 14px 12px}
@@ -533,11 +526,11 @@ body:has(.deal) #tags,body:has(.deal) .seek{visibility:hidden}
 .lbBox{margin:10px 0;padding:10px 12px;border-radius:14px;background:#f4dbd7;text-align:left}.lbBox[hidden]{display:none}.lbForm{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.lbForm .go{width:auto;height:46px;margin:0 0 5px;padding:0 16px;font-size:15px}.panel p.lbNote{margin:6px 2px 0;font-size:12.5px}
 .lbHead{display:flex;align-items:center;gap:10px}.lbHead span{flex:1;min-width:0;font-size:16px;font-weight:800}.lbHead small{display:block;color:var(--muted);font-size:12.5px;font-weight:700}.lbHead .linkbtn{width:auto;flex:none;margin:0}
 .lbList em{width:auto;min-width:18px}.lbList span{overflow:hidden;text-overflow:ellipsis}.panel p.lbGap{margin:0;text-align:center}.lbBox .mpRank>div{background:#f8f1e2}.lbBox .mpRank>div.me{outline:2px solid var(--pink)}.lbLinks{display:flex;justify-content:center;gap:18px}.lbLinks .linkbtn{width:auto}
-.mpBoard{position:fixed;left:calc(152px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:4;display:grid;gap:3px;width:148px;padding:7px 9px;border-radius:14px;background:rgba(255,255,255,.9);font-size:12px;font-weight:700;pointer-events:none}.mpBoard[hidden]{display:none}.mpBoard div{display:flex;align-items:center;gap:6px}.mpBoard i{width:9px;height:9px}.mpBoard span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpBoard .me{font-weight:900}
+.mpBoard{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:4;display:grid;gap:3px;width:148px;padding:7px 9px;border-radius:14px;background:rgba(255,255,255,.9);font-size:12px;font-weight:700;pointer-events:none}.mpBoard[hidden]{display:none}.mpBoard div{display:flex;align-items:center;gap:6px}.mpBoard i{width:9px;height:9px}.mpBoard span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpBoard .me{font-weight:900}
 .mpNote{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:7;padding:10px 16px;border-radius:99px;background:var(--ink);color:#f8f1e2;font-size:15px;font-weight:800;white-space:nowrap;pointer-events:none}.mpNote[hidden]{display:none}
 /* phones held upright: everything on one grid (12 px from the screen edge, 8 px between things), so the city has the room.
    --mh: height of the mission pills, --ht: where the HUD ends and messages start (both set in hudRoom) */
-@media (max-height:460px){.combo{top:84px}}@media (max-height:460px) and (min-width:700px){.hint{bottom:14px}}
+@media (max-height:460px) and (min-width:700px){.hint{bottom:14px}}
 .ph .hud{top:calc(10px + env(safe-area-inset-top,0px));width:calc(100% - 24px);display:flex;gap:8px;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
 .ph .tm,.ph .sz,.ph .hbtn{height:38px;border-radius:99px;background:rgba(246,238,220,.95);box-shadow:0 2px 0 rgba(59,35,22,.16)}
 .ph .tm{gap:7px;padding:0 13px 0 9px;font-size:16px;line-height:1}.ph .tm svg{width:20px;height:20px}
@@ -563,7 +556,7 @@ body:has(.deal) #tags,body:has(.deal) .seek{visibility:hidden}
 .ph .seek span{padding:5px 12px;font-size:12.5px;line-height:1.2}.ph .seek i{border-left-width:11px;border-top-width:7px;border-bottom-width:7px}
 .ph .rtag{padding:4px 10px;font-size:11.5px;line-height:1.2}
 .ph .cay{right:calc(23px + env(safe-area-inset-right,0px));bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-.ph .hint{bottom:calc(158px + env(safe-area-inset-bottom,0px));gap:8px;padding:8px 16px 8px 10px;border-width:2px;font-size:13px}.ph .hint svg{width:30px;height:30px}
+.ph .hint{gap:8px;padding:8px 16px 8px 10px;border-width:2px;font-size:13px}.ph .hint svg{width:30px;height:30px}
 .ph .tut{top:calc(60px + env(safe-area-inset-top,0px));width:calc(100% - 24px);padding:12px 16px 14px}
 .ph .rtag:not(.edge){display:flex;align-items:center;gap:5px}.ph .rtag::before{content:none}.ph .rtag b{font-weight:900}.ph .rtag:not(.edge) b+span::before{content:",";margin-right:2px}
 .ph .rtag .ic{width:15px;height:15px;flex:none;margin-left:-3px}.ph .rtag.deadly:not(.edge){padding:5px 12px;font-size:13px}.ph .rtag.deadly .ic{width:19px;height:19px}
@@ -609,7 +602,6 @@ body:has(.deal) #tags,body:has(.deal) .seek{visibility:hidden}
 .tile.locked{opacity:.6}.tile.locked .mi{color:var(--muted)}
 .opts.col{grid-template-columns:1fr;margin-bottom:10px}
 
-.ctl{flex-wrap:wrap}.ctl .seg button{white-space:nowrap}
 @media (max-height:600px){.panel p.tagline{display:none}.tiles{margin-top:10px;gap:6px}.tile{min-height:40px}.panel .go{margin-top:9px}}
 
 /* ---- 70s retro print layer ---- */
@@ -642,7 +634,7 @@ h2{font-size:21px;text-transform:uppercase}
 .panel p{font-size:14px}
 .card,.panel,.cardBox img{border-radius:6px}
 .panel{border-radius:8px}
-.go,.tile,.tog,.quiz button,.stats div,.hbtn,.pin,.exLink,.lbTabs,.lbTabs button,.mpField input,.mpill,.ctl .seg button,.tut .skip,.toast,.hint{border-radius:5px!important}
+.go,.tile,.tog,.quiz button,.stats div,.hbtn,.pin,.exLink,.lbTabs,.lbTabs button,.mpField input,.mpill,.tut .skip,.toast,.hint{border-radius:5px!important}
 .go{text-transform:uppercase;letter-spacing:.06em;font-size:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18),0 4px 0 var(--ink)}
 .go.alt,.go.out{box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(59,35,22,.12),0 4px 0 var(--ink)}
 .go:active,.go.pressed{box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 1px 0 var(--ink)}
