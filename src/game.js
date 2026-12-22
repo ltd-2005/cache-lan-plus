@@ -545,7 +545,7 @@ function buildCity(pre) {
   city.landmarks = city.objs.filter(o => o.k.landmark); city.gone = []; city.pops = [];
   city.cars = city.movers.filter(o => o.mov.t === 'drive'); city.cars.forEach((o, k) => { o.uid = k; });
   const grp = new Map(); city.movers.forEach(o => { if (o.mov.t !== 'walk') return; const k = o.mov.x0 + ',' + o.mov.z0; (grp.get(k) || grp.set(k, []).get(k)).push(o); o.mov.grp = grp.get(k); });
-  city.ground = makeGround(lay); world.add(city.ground);
+  if (!pl.bare) { city.ground = makeGround(lay); world.add(city.ground); }
 }
 function setInst(o) { _m4.compose(_v.set(o.x, o.y || 0, o.z), _q.setFromEuler(_e.set(o.tilt || 0, o.ry, 0)), _s3.set(o.sc, o.sc, o.sc)); o.im.setMatrixAt(o.n, _m4); o.im.instanceMatrix.needsUpdate = true; }
 function hideInst(o) { _m4.makeScale(0, 0, 0); o.im.setMatrixAt(o.n, _m4); o.im.instanceMatrix.needsUpdate = true; }
@@ -806,11 +806,12 @@ function spawnRival(k, x, z, r) {
 const PORTRAIT = () => camera.aspect < .8, camDist = () => (4.2 + B.r * (PH ? 9.8 : 7.4)) * (PORTRAIT() ? 1.22 : 1);   // phones held upright see less to the sides: pull back a little, and more as the ball grows
 // a street cell at least minD from every point given (as far as can be found)
 function roadNear([x0, z0], a, b) {
+  if (everWild()) { const q = rnd(0, Math.PI * 2), d = rnd(a, b); return [x0 + Math.cos(q) * d, z0 + Math.sin(q) * d]; }
   const roads = [...city.lay.road.keys()].filter(i => city.lay.road[i]).map(i => [cellX(i % NC), cellX(i / NC | 0)]).filter(([x, z]) => { const d = Math.hypot(x - x0, z - z0); return d >= a && d <= b; });
   return roads.length ? pick(roads) : roadSpot([[x0, z0]], a);
 }
 function roadSpot(away, minD) {
-  if (EVER && EV.n) return everSpot(away, minD);
+  if (everWild()) return everSpot(away, minD);
   const roads = [...city.lay.road.keys()].filter(i => city.lay.road[i]); let best = null, bd = -1;
   for (let k = 0; k < 60; k++) { const i = pick(roads), x = cellX(i % NC), z = cellX(i / NC | 0), d = Math.min(...away.map(([a, b]) => Math.hypot(x - a, z - b))); if (d >= minD) return [x, z]; if (d > bd) { bd = d; best = [x, z]; } }
   return best;
@@ -841,6 +842,7 @@ const sfx = {
   wall(k) { tone(95, .22, 'sine', .2 + k * .1, .5); tone(620, .12, 'triangle', .05, .7, .02); },
   level() { [523, 659, 784, 1046].forEach((f, k) => tone(f, .14, 'triangle', .12, 1.02, k * .07)); },
   fever() { [392, 523, 659, 784, 1046, 1318].forEach((f, k) => tone(f, .12, 'square', .05, 1.02, k * .05)); },
+  splash(k = 1) { noise(.35, .1 + .12 * k, 900, 'lowpass'); noise(.22, .05 + .06 * k, 2400, 'bandpass', .05); tone(260, .3, 'sine', .1 * k, .45, .03); },
   dash() { tone(300, .22, 'sawtooth', .06, 3.2); },
   chomp() { tone(220, .3, 'square', .08, .4); [880, 1175].forEach((f, k) => tone(f, .15, 'triangle', .1, 1.02, .12 + k * .08)); },
   ouch() { tone(420, .25, 'sawtooth', .07, .35); },
@@ -971,7 +973,7 @@ function grow(e, s, label, cat) {
   else if (scream && Math.random() < .55) floatLabel(pick(scream), false, true);
   else if (s >= .14) floatLabel(label, s >= .55);
   if (s >= .55) { sparkleAt3D(.6 + s * .4); buzz(12); G.punch = Math.min(.3, .08 + s * .08); }
-  if (EVER && EV.n ? s >= 1.2 && everFirst(label) : s >= 2.2) bigMoment('NUỐT TRỌN ' + label.toUpperCase() + '!', s >= 3 ? 'HUYỀN THOẠI!' : 'KHỔNG LỒ!');
+  if (everWild() ? s >= 1.2 && everFirst(label) : s >= 2.2) bigMoment('NUỐT TRỌN ' + label.toUpperCase() + '!', s >= 3 ? 'HUYỀN THOẠI!' : 'KHỔNG LỒ!');
   let tier = B.tier; while (tier + 1 < TIERS.length && B.rT >= TIERS[tier + 1][0]) tier++;
   if (tier > B.tier) { B.tier = tier; levelUp(); }
 }
@@ -1257,6 +1259,7 @@ function physics(e, wx, wz, dt, playing) {
   const lim = EDGE - e.r * .95; // the whole ball stays on the city
   if (Math.abs(e.x) > lim) { const sg = Math.sign(e.x), vn = e.vx * sg; e.x = sg * lim; e.vx *= -.45; if (e.isPlayer && playing && vn > .6) hitWall(0, sg, vn); }
   if (Math.abs(e.z) > lim) { const sg = Math.sign(e.z), vn = e.vz * sg; e.z = sg * lim; e.vz *= -.45; if (e.isPlayer && playing && vn > .6) hitWall(1, sg, vn); }
+  if (EV.water) everSwim(e, dt, playing); else if (e.lift) e.lift = 0;
   // frenzy magnet: small things nearby slide toward you
   if (fever) {
     const R = e.r * 2.6 + 1.6;
@@ -1282,7 +1285,7 @@ function rollBall(e, ox, oz, dt) {
   const mx = e.x - ox, mz = e.z - oz, dist = Math.hypot(mx, mz);
   if (dist > 1e-5) { _d.set(mz, 0, -mx).normalize(); _q.setFromAxisAngle(_d, dist / e.r); e.rollG.quaternion.premultiply(_q); }
   e.r += (e.rT - e.r) * Math.min(1, dt * 5);
-  e.ballG.position.set(e.x, e.r, e.z); e.core.scale.setScalar(e.r * .76);
+  e.ballG.position.set(e.x, e.r + (e.lift || 0), e.z); e.core.scale.setScalar(e.r * .76);
   if (e.pulse > 0) { e.pulse = Math.max(0, e.pulse - dt * .6); e.ballG.scale.setScalar(1 + e.pulse); } // a quick gulp
   e.blob.position.set(e.x, .1, e.z); e.blob.scale.setScalar(e.r * 1.05);
   e.tweens = e.tweens.filter(tw => {
@@ -1459,7 +1462,7 @@ function update(dt) {
 const REGROW_FROM = 10;                                  // metres: before this the city is still full anyway
 function regrow(dt) {
   const m = B.rT * M_PER_R, gone = city.gone; if ((m < REGROW_FROM && !INF && !EVER) || !gone.length) { G.regrowAcc = 0; return; }
-  G.regrowAcc = (G.regrowAcc || 0) + dt * (INF ? infRegrow() * Math.min(6, 2 + m * .25) : Math.min(8, 1.5 + Math.max(0, m - REGROW_FROM) * .3) * (EVER && EV.n ? 4 : 1));   // (Cache Invalidation: always, a little less every wave)   // per second: 1.5 at 10 m, about 7 at 28 m
+  G.regrowAcc = (G.regrowAcc || 0) + dt * (INF ? infRegrow() * Math.min(6, 2 + m * .25) : Math.min(8, 1.5 + Math.max(0, m - REGROW_FROM) * .3) * (everWild() ? 4 : 1));   // (Cache Invalidation: always, a little less every wave)   // per second: 1.5 at 10 m, about 7 at 28 m
   const far = 9 + B.r * 3, cap = B.r * EAT * .95;
   for (let tries = 0; G.regrowAcc >= 1 && tries < 10 && gone.length; tries++) {
     let best = -1, bs = -1;
@@ -1493,7 +1496,7 @@ function popIn(dt) {
 function moveCity(dt) {
   for (const o of city.movers) {
     if (!o.alive) continue; const m = o.mov;
-    if (m.t === 'roll' || m.t === 'fly') { everMove(o, dt); setInst(o); continue; }
+    if (m.t === 'roll' || m.t === 'fly' || m.t === 'swim' || m.t === 'float') { everMove(o, dt); setInst(o); continue; }
     if (m.t === 'drive') {
       if (MP.on) { mpCar(o); setInst(o); continue; }                            // a match: the server drives
       if (m.broken) { m.cur = 0; continue; }                                    // broken down (explore events): stays put
@@ -1844,7 +1847,7 @@ function about(back) {
 }
 function startGame() {
   endTutorial();
-  ac(); closePanel(); try { window.focus(); } catch (e) {} input.keys.clear(); buildCity(); resetBalls(); updateCamera(0, true); THESEUS.length = 0;
+  ac(); closePanel(); try { window.focus(); } catch (e) {} input.keys.clear(); buildCity(EVER ? everPlan() : undefined); if (EVER) everBegin(); resetBalls(); updateCamera(0, true); THESEUS.length = 0;
   G.t = DUR; G.lastSec = DUR + 1; G.mode = 'count'; G.ended = 0; G.dead = null; G.prevR = undefined; G.pGrow = 0; G.rivalsEaten = 0; G.quizM = 0; G.path = []; G.pathT = 0; endCineCleanup(); G.slow = 0; G.seek = null; wallTip = false; collNew = 0; G.phewAt = -9; callEl.hidden = true; hudKey = ''; comboEl.hidden = true; endFever(); $('#tags').hidden = false; hud(); $('#hud').classList.remove('off');
   G.fevers = 0; G.bites = 0; G.rage = 0; G.counters = 0; G.rageAt = 0; G.missM = 0; missPick(); if (INF) infStart(); if (EVER) everStart(); rageUI(); { const mb = $('#missBar'); if (mb) mb.hidden = true; }
   const c = $('#count'); let n = 3;

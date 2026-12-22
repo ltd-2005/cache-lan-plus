@@ -65,7 +65,8 @@ Chơi hết một ván 60 giây (không bị nuốt) là mở khoá vĩnh viễn
 Chế độ không đồng hồ, không thua, chơi một mình (`src/ever.js`). Mở sẵn từ đầu, nút màu xanh lá ở màn chính.
 
 - **Thế giới rộng dần:** mỗi khi bóng to quá chỗ đang đứng (22,5 m, 56 m, 140 m...), sân chơi mở rộng ra 2,5 lần và có đồ to hơn để nuốt. Vùng cũ vẫn nằm ở giữa, nhỏ dần, tới lúc nuốt được cả vùng trong một miếng.
-- **Các vùng:** Thành phố; Căn cứ không quân (xe tăng, trực thăng, máy bay chở khách, đại bác Gustav); Siêu đô thị (nhà chọc trời, sân vận động, cả khu phố); Sân bay vũ trụ (tên lửa, tàu con thoi, tàu sân bay); Hạm đội ngoài hành tinh (tàu vũ trụ, trạm vũ trụ, tàu mẹ); Vành đai tiểu hành tinh; Hệ Mặt Trời; Biển thiên hà. Sau đó hai vùng cuối lặp lại mãi, cỡ vẫn tăng.
+- **15 vùng:** Thành phố, Căn cứ không quân, Siêu đô thị, Sân bay vũ trụ, Hạm đội ngoài hành tinh, Đầm lầy, Hệ Mặt Trời, Biển thiên hà, Sa mạc, Công viên giải trí, Bề mặt Mặt Trăng, Rừng thông, Biển đảo, Bắc Cực, Thời khủng long. Thứ tự ngẫu nhiên, ván nào cũng có thể bắt đầu từ bất kỳ vùng nào; đủ cả 15 rồi mới xáo lại và lặp, cỡ vẫn tăng.
+- **Nước ở Đầm lầy:** hồ là lòng chảo đào vào nền đất. Mặt nước là một lưới cột nước mô phỏng phương trình sóng: sóng lan, gặp nhau, dội vào bờ. Bóng đẩy đi đúng phần nước nó chiếm chỗ và nổi theo lực đẩy Archimedes, nên lăn xuống thì chìm rồi trồi lên, bơi chậm hơn trên cạn, lăn lên bờ được. Giọt nước bắn lên rơi xuống cũng tạo sóng. Lá súng, khúc gỗ nổi theo sóng; cá sấu, hà mã, rùa bơi trong hồ.
 - **Đối thủ** chỉ cắn, không nuốt được bạn. Bị cắn xong có 6 giây an toàn. Cỡ không tụt xuống dưới mức còn ăn được.
 - **Dừng:** bấm tạm dừng rồi chọn "Dừng ở đây, xem kết quả". Kỷ lục cỡ lưu trên máy, chưa có bảng xếp hạng.
 - **Cách làm:** khi bóng đạt bán kính 4,5 đơn vị thì cả thế giới (bóng, thành phố, camera) thu nhỏ 2,5 lần trong một khung hình nên mắt không thấy gì, còn hệ số mét `UNIT` tăng 2,5 lần. Nhờ vậy vật lý, camera và bóng đổ luôn chạy ở cỡ quen thuộc, chơi bao lâu cũng được. Model của chế độ này không nằm trong bộ sưu tập và không ảnh hưởng ván 60 giây hay phòng nhiều người.
@@ -268,7 +269,7 @@ node tests/cup.js                  # luật giải đấu, từ 2 tới 56 ngư�
 python3 tests/cup.py               # giải đấu trên hai điện thoại và bốn máy giả
 python3 tests/board.py             # bảng xếp hạng, với Supabase giả lập
 python3 tests/inf.py               # Cache Invalidation: TTL, đợt, bot, kết quả, chơi lại, bảng xếp hạng riêng
-python3 tests/ever.py              # Lăn vô tận: mở rộng thế giới, đồ to hơn, không thua, kết quả, ván 60 giây không đổi
+python3 tests/ever.py              # Lăn vô tận: thứ tự 15 vùng, bắt đầu từ vùng bất kỳ, nước, mở rộng thế giới, không thua, kết quả, ván 60 giây không đổi
 python3 tests/phone.py             # HUD gọn trên điện thoại dọc: không tràn, không chạm nhau, mỗi lúc một thông báo, màn chính vừa một màn hình
 python3 tests/results.py           # màn kết quả: máy quay danh hiệu chỉ hiện ở ván đầu
 node tests/load.js 52              # đo tải (xem đầu file); "node tests/load.js cup 50" đấu trọn một giải
