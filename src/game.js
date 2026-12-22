@@ -521,8 +521,8 @@ function settleFloaters(dt) {
 const ZONE_FILL = {start: '#b1b456', down: '#ccbcad', market: '#e1bb9a', houses: '#b4b764', park: '#aeb152', campus: '#cccd97', yard: '#b3b65d', edge: '#a2a454', plaza: '#decab9'};
 // pre: a city planned elsewhere (the multiplayer server sends one); without it a new one is planned here
 function buildCity(pre) {
-  floaters.clear();
-  if (city) { city.meshes.forEach(m => { world.remove(m); m.dispose && m.dispose(); }); city.debris.forEach(d => world.remove(d.m)); world.remove(city.ground); city.ground.children.forEach(m => m.geometry.dispose()); }
+  floaters.clear(); everReset();
+  if (city) { city.meshes.forEach(m => { world.remove(m); m.dispose && m.dispose(); }); city.debris.forEach(d => world.remove(d.m)); if (city.ground) { world.remove(city.ground); city.ground.children.forEach(m => m.geometry.dispose()); } }
   city = {objs: [], movers: [], debris: [], hash: new Map(), meshes: [], ground: null, start: null};
   const pl = pre || cityPlan(LITE), {lay, kept} = pl; Object.assign(city, {lay, start: pl.start, startCell: pl.startCell, ponds: pl.ponds, plazas: pl.plazas, primaryCells: pl.primaryCells});
   // one instanced mesh per kind and per chunk of the city (3x3), so chunks out of view are not drawn at all;
@@ -754,7 +754,7 @@ function makeScenery() {
   rock.dispose(); boat.dispose();
   grp.position.y = LAND_Y; return grp;
 }
-scene.add(makeScenery());
+const SCENERY = makeScenery(); scene.add(SCENERY);
 
 /* ---------------- rolling balls: the player and the rival Caches share one model ---------------- */
 const UPV = new THREE.Vector3(0, 1, 0), BALLGEO = new THREE.IcosahedronGeometry(1, 2);
@@ -766,8 +766,8 @@ const RIVAL_BAND = [.6, .75, 1.55, 1.85];   // two to hunt; Cache Tím bites, Ca
 // Tím and Lá stay above you early, but their ceiling sinks as you grow: from ~24 m a good player can eat every cache
 const LA_MAX = 28 / 5;   // Lá tops out at 28 m: you need 35 m (rank S) to eat it
 const bandOf = k => k >= 4 ? BOTS[k - 4][4] : k < 2 || k === 3 ? RIVAL_BAND[k] : RIVAL_BAND[k] + (.7 - RIVAL_BAND[k]) * Math.min(1, Math.max(0, k === 2 ? (B.rT * 5 - 14) / 12 : 0));   // Tím keeps up till ~14 m, then fades: eatable from ~20 m
-const canSwallow = rv => rv.r / B.r >= SWALLOW_Q && !(MP.on && B.shield);   // big enough to swallow you whole (Tím too, though it mostly just teases)
-const relOf = rv => { const q = rv.r / B.r; if (MP.on) return q <= 1 / SWALLOW_Q && !rv.shield ? 'prey' : q < BITE_Q ? 'even' : q < SWALLOW_Q || B.shield ? 'bite' : 'eat'; return q <= EAT ? 'prey' : q < BITE_Q ? 'even' : q < SWALLOW_Q || rv.pers === 'tease' ? 'bite' : 'eat'; };   // Tím only teases: bites, never swallows
+const canSwallow = rv => !EVER && rv.r / B.r >= SWALLOW_Q && !(MP.on && B.shield);   // big enough to swallow you whole (Tím too, though it mostly just teases)
+const relOf = rv => { const q = rv.r / B.r; if (MP.on) return q <= 1 / SWALLOW_Q && !rv.shield ? 'prey' : q < BITE_Q ? 'even' : q < SWALLOW_Q || B.shield ? 'bite' : 'eat'; return q <= EAT ? 'prey' : q < BITE_Q ? 'even' : q < SWALLOW_Q || rv.pers === 'tease' || EVER ? 'bite' : 'eat'; };   // Tím only teases: bites, never swallows
 function makeBall(color, dark) {
   const ballG = new THREE.Group(), rollG = new THREE.Group(); ballG.add(rollG); world.add(ballG);
   // a faceted sphere with a few white "data dots" so the rolling reads even before anything sticks
@@ -798,7 +798,7 @@ function spawnRival(k, x, z, r) {
   e.name = name; e.k = k; e.x = x; e.z = z; e.r = e.rT = e.r0 = r; e.think = 0; e.goal = null; e.tired = 0; e.stuck = 0;
   e.pers = pers; e.hunter = e.pers === 'tease'; e.bitesLeft = bitesFor(e); e.chaseT = 0; e.seekT = 0;
   // a little load already stuck on, sized to the ball, so it looks like it has been busy
-  const load = KIND_LIST.filter(kd => kd.s <= r * .55 && kd.s >= r * .12 && !['primary', 'central'].includes(kd.id));
+  const load = (EVER && EV.n ? evAt(EV.n).what.map(w => ek(w[0])) : KIND_LIST).filter(kd => kd.s <= r * .55 && kd.s >= r * .12 && !['primary', 'central'].includes(kd.id));
   for (let n = 0; n < 9 && load.length; n++) { const kd = pick(load), m = new THREE.Mesh(kd.geo, MAT); _d.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(r * .8); m.position.copy(_d); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); e.rollG.add(m); e.items.push({m, s: kd.s, label: kd.label, cat: kd.cat, h: kd.h}); }
   e.tag = document.createElement('div'); e.tag.className = 'rtag'; e.tag.style.setProperty('--c', col); $('#tags').appendChild(e.tag);
   rivals.push(e); return e;
@@ -810,6 +810,7 @@ function roadNear([x0, z0], a, b) {
   return roads.length ? pick(roads) : roadSpot([[x0, z0]], a);
 }
 function roadSpot(away, minD) {
+  if (EVER && EV.n) return everSpot(away, minD);
   const roads = [...city.lay.road.keys()].filter(i => city.lay.road[i]); let best = null, bd = -1;
   for (let k = 0; k < 60; k++) { const i = pick(roads), x = cellX(i % NC), z = cellX(i / NC | 0), d = Math.min(...away.map(([a, b]) => Math.hypot(x - a, z - b))); if (d >= minD) return [x, z]; if (d > bd) { bd = d; best = [x, z]; } }
   return best;
@@ -1010,7 +1011,7 @@ const VOICE_BY_LABEL = Object.fromEntries(Object.entries(VOICE).filter(([id]) =>
 function grow(e, s, label, cat) {
   e.eaten++; e.cats[cat] = (e.cats[cat] || 0) + 1;
   if (!e.biggest || s > e.biggest.s) e.biggest = {s, label};
-  e.rT = Math.sqrt(e.rT * e.rT + growK(e) * (MP.on ? catchUp(e.rT, MP.top) : 1) * s * s);   // everyone grows by the same rule
+  e.rT = Math.sqrt(e.rT * e.rT + growK(e) * (MP.on ? catchUp(e.rT, MP.top) : EVER && e.isPlayer ? EV_GAIN : 1) * s * s);   // everyone grows by the same rule
   if (!e.isPlayer) { e.rT = Math.min(e.rT, Math.max(e.r0 || .4, B.rT * bandOf(e.k) * 1.08)); if (e.pers === 'glutton') e.rT = Math.min(e.rT, LA_MAX); return; } // a rival never outgrows its band
   // combo: keep eating within a second; 25 in a row starts the frenzy
   B.combo = B.comboT > 0 ? B.combo + 1 : 1; B.comboT = comboWin(); B.maxCombo = Math.max(B.maxCombo || 0, B.combo); showCombo();
@@ -1023,7 +1024,7 @@ function grow(e, s, label, cat) {
   else if (scream && Math.random() < .55) floatLabel(pick(scream), false, true);
   else if (s >= .14) floatLabel(label, s >= .55);
   if (s >= .55) { sparkleAt3D(.6 + s * .4); buzz(12); G.punch = Math.min(.3, .08 + s * .08); }
-  if (s >= 2.2) bigMoment('NUỐT TRỌN ' + label.toUpperCase() + '!', s >= 3 ? 'HUYỀN THOẠI!' : 'KHỔNG LỒ!');
+  if (EVER && EV.n ? s >= 1.2 && everFirst(label) : s >= 2.2) bigMoment('NUỐT TRỌN ' + label.toUpperCase() + '!', s >= 3 ? 'HUYỀN THOẠI!' : 'KHỔNG LỒ!');
   let tier = B.tier; while (tier + 1 < TIERS.length && B.rT >= TIERS[tier + 1][0]) tier++;
   if (tier > B.tier) { B.tier = tier; levelUp(); }
 }
@@ -1034,7 +1035,7 @@ function eatObj(e, o) {
   stick(e, m, o.s, k.label, k.cat, new THREE.Vector3(o.x, o.y || 0, o.z), _wq.setFromAxisAngle(UPV, o.ry).clone(), k.h * o.sc, o.s >= .5);
   grow(e, o.s, k.label, k.cat); if (MP.on) mpAte(o);
   if (k.id === 'klein') { o.kn = 0; if (e.isPlayer && !MP.on) kleinKept(); }   // (grown back later, it slips out again)
-  if (e.isPlayer && !MP.on && (k.id === 'theseus' || k.id === 'mobius')) memeAte(o);
+  if (e.isPlayer && !MP.on && !EVER && (k.id === 'theseus' || k.id === 'mobius')) memeAte(o);
 }
 // a Klein bottle has no inside: it goes through the ball and pops out on the far side (a match leaves it alone: the server decides what is eaten)
 const KLEIN_SAY = ['Không có bên trong để chứa!', 'Lọ Klein tuột ra rồi!', 'Trong hay ngoài? Cả hai!', 'Chui vào… rồi chui ra!'];
@@ -1090,8 +1091,8 @@ const BIG_M = 10;
 function shrink(frac, why) {
   const m0 = B.rT * M_PER_R; if (m0 < BIG_M) return 0;
   const k = Math.min(1, (m0 - BIG_M) / 20), f = frac[0] + (frac[1] - frac[0]) * k;
-  B.rT = Math.max(BIG_M / M_PER_R * .9, B.rT * (1 - f)); if (MP.on) mpLoss(f); const lost = m0 - B.rT * M_PER_R;
-  if (lost > .05) { floatLabel('- ' + lost.toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' m', true, false, 'loss'); G.shake = Math.max(G.shake, .25 + k * .15); G.punch = .2; }
+  B.rT = Math.max(BIG_M / M_PER_R * .9, B.rT * (1 - f * (EVER ? .5 : 1))); if (MP.on) mpLoss(f); const lost = m0 - B.rT * M_PER_R;
+  if (lost > .05) { floatLabel('- ' + fmtLost(lost), true, false, 'loss'); G.shake = Math.max(G.shake, .25 + k * .15); G.punch = .2; }
   return lost;
 }
 function knockOff(e, n, toward) {
@@ -1181,7 +1182,7 @@ const bitesFor = e => e.pers === 'tease' ? 1 + Math.floor(Math.random() * 3) : e
 function bitten(rv, kind) {
   const mNow = B.rT * M_PER_R; if (kind === 'bite' && mNow < 5) kind = 'light';
   // a same-size rival nips you: things fly off (you can pick them up again). A bigger one bites: you shrink as well
-  if (B.inv > 0 || B.fever > 0 || B.dash > 0) return; B.inv = kind === 'light' ? 1 : 1.5;
+  if (B.inv > 0 || B.fever > 0 || B.dash > 0) return; B.inv = EVER ? EV_SAFE : kind === 'light' ? 1 : 1.5;
   G.bites = (G.bites || 0) + 1; rageGain(); rv.bitesLeft--; rv.tired = 3; fxBite(rv, kind !== 'light' || (rv.pers === 'tease' && mNow >= 5));
   if (rv.bitesLeft <= 0) { rv.tired = rv.pers === 'tease' ? rnd(14, 20) : rv.k >= 4 ? infRest() + rnd(0, 2) : 25; rv.bitesLeft = bitesFor(rv); rv.seekT = 0; if (rv.threat) rv.threatDone = true; // had its fun: off to eat for a while
     setTimeout(() => { if (rv.alive && G.mode === 'play') shoutAt(rv.x, rv.r * 2.2, rv.z, rv.pers === 'tease' ? pick(['Chán rồi, đi chơi đây!', 'Bye bye~', 'Mai chơi tiếp nha!']) : pick(['Thôi đi ăn tiếp', 'Đói quá!', 'Măm măm tiếp~'])); }, 900); }
@@ -1191,14 +1192,14 @@ function bitten(rv, kind) {
     shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Nhả ra!', 'Của tao!', 'Hí hí!'])); rv.near = false;
     if (rv.pers === 'tease' && mNow >= 5) {   // the teaser's nip stings a little: you lose a bit of size too
       const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - rnd(.04, .06))); const lost = m0 - B.rT * M_PER_R;
-      floatLabel('- ' + lost.toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' m', true, false, 'loss'); rv.rT += lost / M_PER_R * .3;
+      floatLabel('- ' + fmtLost(lost), true, false, 'loss'); rv.rT += lost / M_PER_R * .3;
       return;
     }
     return;
   }
   const n = Math.min(B.r * M_PER_R >= BIG_M ? 14 : 8, B.items.length); knockOff(B, n);
-  const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - (m0 < BIG_M ? rnd(.08, .12) : rnd(.15, .2)))); const lost = m0 - B.rT * M_PER_R;
-  floatLabel('- ' + lost.toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' m', true, false, 'loss');
+  const m0 = B.rT * M_PER_R; B.rT = Math.max(R0, B.rT * (1 - (m0 < BIG_M || EVER ? rnd(.08, .12) : rnd(.15, .2)))); const lost = m0 - B.rT * M_PER_R;
+  floatLabel('- ' + fmtLost(lost), true, false, 'loss');
   rv.rT = Math.sqrt(rv.rT * rv.rT + GROW * .3 * n * .1) + lost / M_PER_R * .5;   // it gets fatter on what it took
   sfx.bite(); buzz([40, 30, 40]); G.shake = .35; G.punch = .2;
   shoutAt(rv.x, rv.r * 2.2, rv.z, pick(['Lêu lêu!', 'Ngon!', 'Hí hí!', 'Chậm quá!'])); rv.near = false;
@@ -1488,7 +1489,7 @@ function update(dt) {
   if (G.mode === 'play' && G.tut) tutTick();
   if (G.mode === 'play' && !G.tut) {
     G.t -= dt;
-    if (INF) infTick(dt); else {
+    if (INF) infTick(dt); else if (EVER) everTick(dt); else {
     const sec = Math.ceil(G.t); if (sec !== G.lastSec) { G.lastSec = sec; if (sec === 10) { callout('10 GIÂY CUỐI!', 'gold', true); buzz(30); } if (sec <= 10 && sec > 0) sfx.tick(sec <= 5); }
     if (G.t <= 0) { G.t = 0; endGame(); }
     }
@@ -1510,7 +1511,7 @@ function update(dt) {
   }
   playerTimers(dt);
   city.debris = city.debris.filter(d => !d.dead); settleFloaters(dt); updateFx(dt);
-  moveCity(dt); if (playing) { regrow(dt); trackPath(dt); theseusTick(); } popIn(dt);
+  moveCity(dt); if (playing) { regrow(dt); if (!EVER) trackPath(dt); theseusTick(); } popIn(dt);
   B.lastDrop += dt;
   G.shake = Math.max(0, G.shake - dt); G.punch = Math.max(0, G.punch - dt);
 }
@@ -1519,8 +1520,8 @@ function update(dt) {
    something left to roll into. Landmarks never come back. */
 const REGROW_FROM = 10;                                  // metres: before this the city is still full anyway
 function regrow(dt) {
-  const m = B.rT * M_PER_R, gone = city.gone; if ((m < REGROW_FROM && !INF) || !gone.length) { G.regrowAcc = 0; return; }
-  G.regrowAcc = (G.regrowAcc || 0) + dt * (INF ? infRegrow() * Math.min(6, 2 + m * .25) : Math.min(8, 1.5 + (m - REGROW_FROM) * .3));   // (Cache Invalidation: always, a little less every wave)   // per second: 1.5 at 10 m, about 7 at 28 m
+  const m = B.rT * M_PER_R, gone = city.gone; if ((m < REGROW_FROM && !INF && !EVER) || !gone.length) { G.regrowAcc = 0; return; }
+  G.regrowAcc = (G.regrowAcc || 0) + dt * (INF ? infRegrow() * Math.min(6, 2 + m * .25) : Math.min(8, 1.5 + Math.max(0, m - REGROW_FROM) * .3) * (EVER && EV.n ? 4 : 1));   // (Cache Invalidation: always, a little less every wave)   // per second: 1.5 at 10 m, about 7 at 28 m
   const far = 9 + B.r * 3, cap = B.r * EAT * .95;
   for (let tries = 0; G.regrowAcc >= 1 && tries < 10; tries++) {
     let best = -1, bs = -1;
@@ -1554,6 +1555,7 @@ function popIn(dt) {
 function moveCity(dt) {
   for (const o of city.movers) {
     if (!o.alive) continue; const m = o.mov;
+    if (m.t === 'roll' || m.t === 'fly') { everMove(o, dt); setInst(o); continue; }
     if (m.t === 'drive') {
       if (MP.on) { mpCar(o); setInst(o); continue; }                            // a match: the server drives
       if (m.broken) { m.cur = 0; continue; }                                    // broken down (explore events): stays put
@@ -1580,7 +1582,7 @@ function moveCity(dt) {
       m.u += m.cur * dt / (m.from === m.to ? UT_LEN * 1.25 : S);   // a U-turn is a longer (and slower) way round
       while (m.u >= 1) { m.u -= 1; const nc = m.to; m.from = m.cell; m.cell = nc; const st = nc + (nc - m.from); m.to = (m.ot || m.emg) && N4(nc).includes(st) && city.lay.road[st] ? st : nextCell(nc, m.from, city.lay.road); }
       const l0 = m.lane ?? .66; if (m.laneT != null) { m.lane = l0 + (m.laneT - l0) * Math.min(1, dt * 3); if (m.ot) exOvertakeStep(o); else if (!m.yield && !m.park && m.laneT === .66 && Math.abs(m.lane - .66) < .02) { m.laneT = null; m.lane = .66; } }
-      placeCar(o);
+      placeCar(o); if (m.k) { o.x *= m.k; o.z *= m.k; }                         // (the infinite mode has made the city smaller)
       if (m.laneT != null) o.ry -= Math.max(-.5, Math.min(.5, Math.atan2((m.lane - l0) / Math.max(dt, 1e-3), Math.max(.6, m.cur))));   // nose into the lane change
     } else {
       if (m.ev) { exWalk(o, dt); setInst(o); continue; }                        // busy with an explore event
@@ -1622,6 +1624,7 @@ function updateCamera(dt, snap) {
   const tx = B.x, ty = B.r * .6, tz = B.z, sh = G.shake > 0 && !CALM ? G.shake * .5 : 0;
   camera.position.set(tx + Math.sin(G.camYaw) * Math.cos(pitch) * d + rnd(-sh, sh), ty + Math.sin(pitch) * d, tz + Math.cos(G.camYaw) * Math.cos(pitch) * d + rnd(-sh, sh));
   camera.lookAt(tx, ty, tz);
+  if (EVER && Math.abs(camera.near - Math.max(.3, d * .08)) > .1) { camera.near = Math.max(.3, d * .08); camera.updateProjectionMatrix(); }   // (thin layers of ground need the depth precision)
   scene.fog.near = d * 1.6; scene.fog.far = d * 4.2 + 24;
   sun.position.set(tx - 10 - d * .8, 11 + d * .85, tz + 7 + d * .45); sun.target.position.set(tx, 0, tz); // a lowish afternoon sun: long, readable shadows
   const sz = Math.max(14, d * 2.3); const sc = sun.shadow.camera; // the sun's shadows cover the whole view, not just round the ball
@@ -1629,7 +1632,8 @@ function updateCamera(dt, snap) {
 }
 
 /* ---------------- HUD ---------------- */
-const fmtM = r => (r * M_PER_R).toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' m';
+const fmtLost = m => UNIT === 1 ? m.toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' m' : everFmt(m * UNIT);
+const fmtM = r => UNIT !== 1 ? everFmt(r * M_PER_R * UNIT) : (r * M_PER_R).toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' m';
 let hudKey = '';
 // phones: where the mission pills end and where messages may start
 const room = {at: -9, mh: -1, top: 140};
@@ -1684,7 +1688,7 @@ function groundRing(i, rv, lv) {
   const m = RINGS[i]; if (!m) return; m.visible = !!rv && lv !== 'even' && rv.ballG.visible && (G.mode === 'play' || G.mode === 'pause'); if (!m.visible) return;
   const bad = lv === 'deadly', k = bad && !CALM ? Math.sin(G.clock * 9) * .5 + .5 : 0; m.position.set(rv.x, .12, rv.z); m.scale.setScalar(rv.r * (1 + k * .14)); m.material.color.copy(ringCol[lv]); m.material.opacity = bad ? .95 - k * .25 : lv === 'danger' ? .85 : .5;
 }
-const fmtDot = r => { const m = r * M_PER_R; return m < 9.95 ? m.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : String(Math.round(m)); };
+const fmtDot = r => { const m = r * M_PER_R * UNIT; return m >= 1e3 ? everFmt(m) : m < 9.95 ? m.toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) : String(Math.round(m)); };
 function hud() {
   hudRoom(); const dots = []; let ri = 0;
   if (G.mode === 'play') missTick();
@@ -1735,7 +1739,7 @@ function hud() {
   const cd = B.dashCd / (B.fever > 0 ? 1 : 2.4); db.classList.toggle('cd', cd > 0); $('#dashRing').setAttribute('stroke-dashoffset', (176 * cd).toFixed(1));
   if (B.fever > 0 && PH) { if (comboEl.hidden) { comboEl.hidden = false; comboEl.querySelector('b').textContent = 'Cuồng'; } comboEl.classList.add('fev'); $('#cmFill').style.width = (B.fever / FEVER_T * 100).toFixed(0) + '%'; }   // the same little bar counts the frenzy down
   if (B.fever > 0) $('#feverBar').style.width = (B.fever / FEVER_T * 100).toFixed(0) + '%';
-  if (INF) { infHud(); return; } $('#tmW').hidden = true;
+  if (INF) { infHud(); return; } if (EVER) { everHud(); return; } $('#tmW').hidden = true;
   const t = Math.max(0, G.t), key = Math.ceil(t) + '|' + B.rT.toFixed(3) + '|' + B.tier;
   if (key === hudKey) return; hudKey = key;
   $('#tmTxt').textContent = `${Math.floor(Math.ceil(t) / 60)}:${String(Math.ceil(t) % 60).padStart(2, '0')}`;
@@ -1862,18 +1866,19 @@ function title() {
   ringsOff();
   { const r = $('#rage'); if (r) r.hidden = true; $('#dashBtn').classList.remove('cayOn'); }
   { const mb = $('#missBar'); if (mb) mb.hidden = true; document.body.classList.remove('hasMiss'); }
-  G.mode = 'title'; INF = false; document.body.classList.remove('ttlLow'); $('#hud').classList.add('off'); $('#hint').hidden = true; $('#tags').hidden = true; $('#dashBtn').hidden = true; comboEl.hidden = true; endFever();
+  G.mode = 'title'; INF = EVER = false; document.body.classList.remove('ttlLow'); $('#hud').classList.add('off'); $('#hint').hidden = true; $('#tags').hidden = true; $('#dashBtn').hidden = true; comboEl.hidden = true; endFever();
   const best = store.get('best', 0), seen = store.get('seen', false), exOk = store.get('explore', false), lb = !!lbUrl();
   // one screen, no scrolling on a small phone: play first, the two other modes under it, then a row of small tiles.
   // How to play and the settings have pages of their own (a first game starts with the tutorial anyway)
   panel(`<h1>Cache <span>Lăn</span></h1>
     <p class="tagline"><b>Nuốt mọi thứ nhỏ hơn mình</b> để lớn dần. Có <b>${DUR} giây</b></p>
     <button class="go" id="start">Bắt đầu lăn${best ? `<small class="gsub">Kỷ lục của bạn ${fmtBig(best)} m</small>` : ''}</button>
-    <button class="go inf" id="toInf"${seen ? '' : ' disabled'}>${INF_EM}<span class="infTx"><b>CACHE INVALIDATION</b><small class="gsub">${!seen ? `${MINI.lock}Chơi 1 ván để mở` : store.get('infBest', 0) ? `Kỷ lục ${infFmt(store.get('infBest', 0))}` : 'Chế độ vô tận'}</small></span></button>
+    <button class="go ever" id="toEver">${MINI.inf}Lăn vô tận${store.get('everBest', 0) ? `<small class="gsub">Kỷ lục ${everFmt(store.get('everBest', 0))}</small>` : ''}</button>
+    <button class="go inf" id="toInf"${seen ? '' : ' disabled'}>${INF_EM}<span class="infTx"><b>CACHE INVALIDATION</b><small class="gsub">${!seen ? `${MINI.lock}Chơi 1 ván để mở` : store.get('infBest', 0) ? `Kỷ lục ${infFmt(store.get('infBest', 0))}` : 'Teo dần, ăn để sống'}</small></span></button>
     ${mpUrl() ? `<button class="go out" id="toMp">${MINI.people}Chơi cùng bạn bè</button>` : ''}
     <div class="tiles">${lb ? `<button class="tile" id="toBoard" type="button">${MINI.cup}<span>Xếp hạng</span></button>` : ''}<button class="tile${exOk ? '' : ' locked'}" id="toExplore" type="button"${exOk ? '' : ' aria-disabled="true"'}>${exOk ? MINI.map : MINI.lock}<span>Khám phá</span></button><button class="tile" id="toHow" type="button">${MINI.help}<span>Cách chơi</span></button><button class="tile" id="toSet" type="button">${MINI.gear}<span>Cài đặt</span></button></div>
     <button class="linkbtn" id="toAbout">Giới thiệu</button>`);
-  $('#start').onclick = () => store.get('tut', false) ? startGame() : startTutorial(); if ($('#toMp')) $('#toMp').onclick = () => mpMenu(); $('#toInf').onclick = () => { INF = true; startGame(); }; if ($('#toBoard')) $('#toBoard').onclick = () => lbPage(); $('#toAbout').onclick = () => about(title);
+  $('#start').onclick = () => store.get('tut', false) ? startGame() : startTutorial(); if ($('#toMp')) $('#toMp').onclick = () => mpMenu(); $('#toInf').onclick = () => { INF = true; startGame(); }; $('#toEver').onclick = () => { EVER = true; startGame(); }; if ($('#toBoard')) $('#toBoard').onclick = () => lbPage(); $('#toAbout').onclick = () => about(title);
   $('#toExplore').onclick = () => { if (exOk) { explore(); return; } const t = $('#toExplore span'); t.textContent = 'Chơi 1 ván'; setTimeout(() => { if (t.isConnected) t.textContent = 'Khám phá'; }, 1600); };   // locked: says how to open it
   $('#toHow').onclick = howTo; $('#toSet').onclick = settings;
 }
@@ -1905,7 +1910,7 @@ function startGame() {
   endTutorial();
   ac(); closePanel(); try { window.focus(); } catch (e) {} input.keys.clear(); buildCity(); resetBalls(); updateCamera(0, true); THESEUS.length = 0;
   G.t = DUR; G.lastSec = DUR + 1; G.mode = 'count'; G.ended = 0; G.dead = null; G.prevR = undefined; G.pGrow = 0; G.rivalsEaten = 0; G.quizM = 0; G.path = []; G.pathT = 0; endCineCleanup(); G.slow = 0; G.seek = null; seek.on = false; seek.ended = 0; G.tapNudge = 0; wallTip = false; collNew = 0; G.phewAt = -9; callEl.hidden = true; hudKey = ''; comboEl.hidden = true; endFever(); $('#tags').hidden = false; hud(); $('#hud').classList.remove('off');
-  G.fevers = 0; G.bites = 0; G.rage = 0; G.counters = 0; G.rageAt = 0; G.missM = 0; missPick(); if (INF) infStart(); rageUI(); { const mb = $('#missBar'); if (mb) mb.hidden = true; }
+  G.fevers = 0; G.bites = 0; G.rage = 0; G.counters = 0; G.rageAt = 0; G.missM = 0; missPick(); if (INF) infStart(); if (EVER) everStart(); rageUI(); { const mb = $('#missBar'); if (mb) mb.hidden = true; }
   const c = $('#count'); let n = 3;
   const tick = () => {
     if (G.mode !== 'count') { c.hidden = true; return; }
@@ -2243,14 +2248,15 @@ tutEl.querySelector('.go').onclick = () => { const st = tut.steps[tut.step]; if 
 function pause() {
   if (MP.on) { mpMenuInGame(); return; }
   if (G.mode !== 'play') return; G.mode = 'pause'; input.active = false; input.x = input.y = 0; joy.hidden = true; tapDot.hidden = true; jid = null;
-  panel(`<p class="ctx">Tạm dừng</p><h2>Cache đang nghỉ</h2><p>Cỡ hiện tại <b>${fmtM(B.rT)}</b>, ${INF ? `đã trụ <b>${infFmt(infT())}</b>, đợt ${G.infW}` : `còn <b>${Math.ceil(G.t)} giây</b>`}.</p>
+  panel(`<p class="ctx">Tạm dừng</p><h2>Cache đang nghỉ</h2><p>Cỡ hiện tại <b>${fmtM(B.rT)}</b>, ${INF ? `đã trụ <b>${infFmt(infT())}</b>, đợt ${G.infW}` : EVER ? `đã lăn <b>${infFmt(infT())}</b>, vùng ${EV.n + 1}` : `còn <b>${Math.ceil(G.t)} giây</b>`}.</p>
     <label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
     ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Cần gạt</button></div></div>`}
-    <button class="go" id="resume">Tiếp tục</button>${G.tut ? '' : '<button class="link" id="tutAgain">Xem lại hướng dẫn</button>'}<div class="row2"><button class="go alt" id="restart">Chơi lại</button><button class="go alt" id="home">Màn chính</button></div>`);
+    <button class="go" id="resume">Tiếp tục</button>${EVER ? '<button class="link" id="finish">Dừng ở đây, xem kết quả</button>' : G.tut ? '' : '<button class="link" id="tutAgain">Xem lại hướng dẫn</button>'}<div class="row2"><button class="go alt" id="restart">Chơi lại</button><button class="go alt" id="home">Màn chính</button></div>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); };
   if (!DESK) { const setC = c => { CTL = c; store.set('ctl', c); $('#ctlP').classList.toggle('on', c === 'tap'); seek.on = false; $('#ctlS').classList.toggle('on', c === 'stick'); setHint(); }; $('#ctlP').onclick = () => setC('tap'); $('#ctlS').onclick = () => setC('stick'); }
   $('#resume').onclick = () => { closePanel(); G.mode = 'play'; };
   $('#restart').onclick = startGame; $('#home').onclick = () => { endTutorial(); buildCity(); resetBalls(); title(); };
+  if (EVER) { everSave(); $('#finish').onclick = () => { closePanel(); endGame(); }; }
   if ($('#tutAgain')) $('#tutAgain').onclick = () => { buildCity(); startTutorial(); };
 }
 $('#pauseBtn').onclick = pause;
@@ -2259,7 +2265,7 @@ function endGame() {
   document.body.classList.remove('danger'); G.dangerOn = false;
   G.mode = 'end'; G.ended = G.clock; sfx.end(); $('#dashBtn').hidden = true; comboEl.hidden = true; endFever(); buzz([30, 60, 30]); store.set('seen', true);
   input.active = false; input.x = input.y = 0; joy.hidden = true; tapDot.hidden = true; $('#hint').hidden = true;
-  if (INF) { infEnd(); return; }
+  if (INF) { infEnd(); return; } if (EVER) { everEnd(); return; }
   if (G.dead) toast('BỊ NUỐT', `${G.dead.name} đã nuốt chửng Cache ${fmtM(B.rT)} của bạn`, 'lvl');
   else toast('HẾT GIỜ', 'Cache của bạn dài ' + fmtM(B.rT), 'lvl');
   setTimeout(G.dead ? results : quiz, G.dead ? 1900 : 1500);
@@ -3075,7 +3081,7 @@ function cull() {
   // small things in chunks far from the camera are mere specks: skip them (they are still there to be eaten)
   const lod = LITE ? .022 : .008;
   for (const c of city.chunks) { if (!_fr.intersectsSphere(c.sphere)) { c.im.visible = false; continue; } const d = camera.position.distanceTo(c.sphere.center) - c.sphere.radius; c.im.visible = d <= 0 || c.h / d > lod; }
-  for (const d of sceneryParts) d.visible = _fr.intersectsSphere(d.userData.sphere);
+  for (const d of sceneryParts) d.visible = EDGE < H || _fr.intersectsSphere(d.userData.sphere);
 }
 // light graphics: if the phone still cannot keep up, render at a lower resolution (and go back up if it recovers)
 let resAcc = 0, resN = 0, resLvl = 0;
