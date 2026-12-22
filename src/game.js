@@ -858,12 +858,31 @@ const sfx = {
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
 /* ---------------- input ----------------
-   Touch has two schemes (switch in the pause menu):
+   A joystick sits in the bottom left corner (finger or mouse) and always works; holding it overrides the scheme below.
+   The rest of the screen has two schemes (switch in the pause menu):
    'tap' (default): tap a spot and the ball rolls there by itself; tap on or near something edible and it locks on,
           then keeps going to the next edible thing along the way, a short chain, until you tap again
-   'stick': a fixed virtual stick where the finger lands; a short push (about 14 px) already means full speed
-   Both get aim assist and snappier turning. Double-tap (or the ⚡ button) dashes. Keyboard: WASD / arrows + Space */
+   'stick': drag from anywhere, the corner joystick follows; a short push (about 14 px) already means full speed
+   All get aim assist and snappier turning. Double-tap (or the ⚡ button) dashes. Keyboard: WASD / arrows + Space */
 const joy = $('#joy'), joyK = $('#joyK'), tapDot = $('#tapDot'); let jid = null, jx0 = 0, jy0 = 0, lastTap = 0, lastTapX = 0, lastTapY = 0;
+let sid = null;   // the pointer holding the joystick
+const JOY_R = 38;   // how far the knob travels
+function pushStick(dx, dy, dead, full) {
+  const d = Math.hypot(dx, dy), k = d > JOY_R ? JOY_R / d : 1, m = d < dead ? 0 : Math.min(1, d / full) / d;
+  input.x = dx * m; input.y = dy * m; joyK.style.transform = `translate(${dx * k}px,${dy * k}px)`;   // the base stays put; the knob stops at the rim
+}
+const letGo = () => { sid = jid = null; input.active = false; input.x = input.y = 0; joyK.style.transform = ''; joy.classList.remove('on'); tapDot.hidden = true; };
+const joyOff = () => { letGo(); joy.hidden = true; };
+const joyMove = e => { const r = joy.getBoundingClientRect(); pushStick(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, 7, 26); };
+joy.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (sid !== null || G.mode !== 'play' && G.mode !== 'count') return;
+  letGo(); sid = e.pointerId; G.touch = e.pointerType !== 'mouse' || !DESK; input.keys.clear(); input.active = true;
+  seek.on = false; seek.ended = 0;   // the joystick takes over from a tapped target
+  joy.classList.add('on'); try { joy.setPointerCapture(sid); } catch (err) {}
+  joyMove(e); ac();
+});
+joy.addEventListener('pointermove', e => { if (e.pointerId === sid) joyMove(e); });
+['pointerup', 'pointercancel'].forEach(t => joy.addEventListener(t, e => { if (e.pointerId === sid) letGo(); }));
 let CTL = store.get('ctl', 'tap'); if (CTL !== 'stick') CTL = 'tap'; G.touch = false;
 const finger = {x: 0, y: 0};
 canvas.addEventListener('pointerdown', e => {
@@ -871,9 +890,10 @@ canvas.addEventListener('pointerdown', e => {
   const now = performance.now();
   const dbl = now - lastTap < 300 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 60 && G.mode === 'play';
   lastTap = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  if (sid !== null) { if (dbl) dash(); return; }   // steering with the joystick: a second finger can only dash
   G.touch = e.pointerType !== 'mouse' || !DESK; input.keys.clear();
   jid = e.pointerId; jx0 = finger.x = e.clientX; jy0 = finger.y = e.clientY; input.active = true; input.x = input.y = 0;
-  if (CTL === 'stick') { joy.style.left = jx0 + 'px'; joy.style.top = jy0 + 'px'; joyK.style.transform = ''; joy.hidden = false; }
+  if (CTL === 'stick') joy.classList.add('on');
   try { canvas.setPointerCapture(jid); } catch (err) {}
   if (CTL === 'tap' && G.mode === 'play' || CTL === 'tap' && G.mode === 'count') tapTarget(e.clientX, e.clientY);
   if (dbl) dash();   // after the target is set, so a double tap dashes towards it
@@ -882,14 +902,10 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   if (e.pointerId !== jid) return;
   finger.x = e.clientX; finger.y = e.clientY;
-  if (CTL === 'stick') {
-    let dx = e.clientX - jx0, dy = e.clientY - jy0; const d = Math.hypot(dx, dy), R = 60, full = 14;
-    const kx = d > R ? dx * R / d : dx, ky = d > R ? dy * R / d : dy;   // the base stays put; the knob stops at the rim
-    input.x = d < 5 ? 0 : dx / d * Math.min(1, d / full); input.y = d < 5 ? 0 : dy / d * Math.min(1, d / full);
-    joyK.style.transform = `translate(${kx}px,${ky}px)`;
-  } else if (Math.hypot(e.clientX - jx0, e.clientY - jy0) > 14) { tapTarget(e.clientX, e.clientY, true); jx0 = e.clientX; jy0 = e.clientY; } // dragging just moves the target
+  if (CTL === 'stick') pushStick(e.clientX - jx0, e.clientY - jy0, 5, 14);
+  else if (Math.hypot(e.clientX - jx0, e.clientY - jy0) > 14) { tapTarget(e.clientX, e.clientY, true); jx0 = e.clientX; jy0 = e.clientY; } // dragging just moves the target
 });
-const endDrag = e => { if (e.pointerId !== jid) return; jid = null; input.active = false; input.x = input.y = 0; joy.hidden = true; tapDot.hidden = true; };
+const endDrag = e => { if (e.pointerId === jid) letGo(); };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
 // 'tap' scheme
 const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2(), _gp = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _hit = new THREE.Vector3();
@@ -941,7 +957,7 @@ function updateMark(dt) {
 }
 // aim assist (touch only): bend the heading a little towards the best edible thing just ahead
 function assist(wx, wz) {
-  if (!G.touch || CTL !== 'stick' || (!wx && !wz)) return [wx, wz];
+  if (!G.touch || CTL !== 'stick' && sid === null || (!wx && !wz)) return [wx, wz];
   const R = B.r * 3 + 2.2; let best = null, bs = 0;
   forNear(B.x, B.z, R, o => {
     if (!o.alive || o.s > B.r * EAT || o.s < B.r * .06) return; const dx = o.x - B.x, dz = o.z - B.z, d = Math.hypot(dx, dz); if (d < .01 || d > R) return;
@@ -965,7 +981,7 @@ addEventListener('keydown', e => {
   else if (k === 'p' || k === 'escape') { if (G.mode === 'play') pause(); else if (G.mode === 'pause' && $('#resume')) $('#resume').click(); }
 });
 const DESK = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const setHint = () => { $('#hint span').textContent = DESK ? 'WASD / mũi tên để lăn, Space để lướt' : CTL === 'tap' ? 'Chạm vào chỗ muốn đến' : 'Kéo nhẹ để lăn'; };
+const setHint = () => { $('#hint span').textContent = DESK ? 'WASD / mũi tên để lăn, Space để lướt' : CTL === 'tap' ? 'Kéo cần gạt hoặc chạm chỗ muốn đến' : 'Kéo nhẹ để lăn'; };
 setHint();
 $('#dashBtn').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (G.mode === 'play') dash(); });
 function readInput() {
@@ -1649,9 +1665,10 @@ function edgeDots(list) {
   for (const [tag, x, y, behind] of list) {
     let dx = x - W / 2, dy = y - Ht / 2; if (behind) { dx = -dx; dy = Math.abs(dy) + Ht; }
     const k = Math.min((W / 2 - 38) / Math.abs(dx || 1e-3), (dy < 0 ? Ht / 2 - T : Bt - Ht / 2) / Math.abs(dy || 1e-3)); let px = W / 2 + dx * k, py = Ht / 2 + dy * k;
-    const side = px < L + 1 || px > R - 1, step = side ? (py > Ht / 2 ? -60 : 60) : (px > W / 2 ? -60 : 60);
+    let side = px < L + 1 || px > R - 1, step = side ? (py > Ht / 2 ? -60 : 60) : (px > W / 2 ? -60 : 60);
     for (let i = 0; i < 6; i++) {
       if (px > W - 126 && py > Ht - 150) { if (side) py = Ht - 150; else px = W - 126; }   // the dash button
+      if (px < 162 && py > Ht - 190) { px = L; py = Ht - 190; side = true; step = -60; }   // the joystick: go up the left edge
       if (!put.some(q => Math.hypot(q[0] - px, q[1] - py) < 58)) break; if (side) py += step; else if (px + step < L || px + step > R) py += 60; else px += step;
     }
     put.push([px, py]); tag.style.visibility = underMsg(px, py) ? 'hidden' : ''; tag.classList.toggle('down', dy > Math.abs(dx) * .6); tag.style.setProperty('--a', Math.atan2(dy, dx).toFixed(2) + 'rad'); tag.style.transform = `translate(${px.toFixed(0)}px,${py.toFixed(0)}px) translate(-50%,-50%)`;
@@ -1731,7 +1748,7 @@ function hud() {
     }
   }
   lmkPins();
-  const db = $('#dashBtn'); db.hidden = G.mode !== 'play' && G.mode !== 'count';
+  const db = $('#dashBtn'); db.hidden = G.mode !== 'play' && G.mode !== 'count'; if (joy.hidden !== db.hidden) { if (db.hidden) joyOff(); else joy.hidden = false; }
   const cd = B.dashCd / (B.fever > 0 ? 1 : 2.4); db.classList.toggle('cd', cd > 0); $('#dashRing').setAttribute('stroke-dashoffset', (176 * cd).toFixed(1));
   if (B.fever > 0 && PH) { if (comboEl.hidden) { comboEl.hidden = false; comboEl.querySelector('b').textContent = 'Cuồng'; } comboEl.classList.add('fev'); $('#cmFill').style.width = (B.fever / FEVER_T * 100).toFixed(0) + '%'; }   // the same little bar counts the frenzy down
   if (B.fever > 0) $('#feverBar').style.width = (B.fever / FEVER_T * 100).toFixed(0) + '%';
@@ -1862,7 +1879,7 @@ function title() {
   ringsOff();
   { const r = $('#rage'); if (r) r.hidden = true; $('#dashBtn').classList.remove('cayOn'); }
   { const mb = $('#missBar'); if (mb) mb.hidden = true; document.body.classList.remove('hasMiss'); }
-  G.mode = 'title'; INF = false; document.body.classList.remove('ttlLow'); $('#hud').classList.add('off'); $('#hint').hidden = true; $('#tags').hidden = true; $('#dashBtn').hidden = true; comboEl.hidden = true; endFever();
+  G.mode = 'title'; INF = false; document.body.classList.remove('ttlLow'); $('#hud').classList.add('off'); $('#hint').hidden = true; $('#tags').hidden = true; $('#dashBtn').hidden = true; joyOff(); comboEl.hidden = true; endFever();
   const best = store.get('best', 0), seen = store.get('seen', false), exOk = store.get('explore', false), lb = !!lbUrl();
   // one screen, no scrolling on a small phone: play first, the two other modes under it, then a row of small tiles.
   // How to play and the settings have pages of their own (a first game starts with the tutorial anyway)
@@ -1880,14 +1897,14 @@ function title() {
 // how to play: the three steps that used to fill the title screen, and the tutorial again
 function howTo() {
   panel(`<h2>Lăn, nuốt, lớn dần</h2>
-    <div class="steps"><div>${ICON.drag}<span>${DESK ? '<b>WASD / mũi tên</b> để lăn, <b>Space</b> để lướt.' : CTL === 'tap' ? '<b>Chạm</b> vào chỗ (hoặc món) muốn đến, bóng tự lăn và ăn tiếp, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.' : '<b>Kéo nhẹ</b> để lăn, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.'}</span></div><div>${ICON.eat}<span>Nuốt đồ <b>nhỏ hơn bạn</b>. Nuốt liên tục ${FEVER_AT} món để vào <b>Chế độ cuồng</b>.</span></div><div>${ICON.rival}<span>Cache đối thủ: <b>nhỏ hơn thì nuốt</b>, to hơn thì né!</span></div></div>
+    <div class="steps"><div>${ICON.drag}<span>${DESK ? '<b>WASD / mũi tên</b> để lăn, <b>Space</b> để lướt.' : CTL === 'tap' ? '<b>Kéo cần gạt</b> ở góc dưới bên trái để lái, hoặc <b>chạm</b> vào chỗ (hoặc món) muốn đến, bóng tự lăn và ăn tiếp, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.' : '<b>Kéo nhẹ</b> để lăn, <b>chạm 2 lần</b> hoặc nút ⚡ để lướt.'}</span></div><div>${ICON.eat}<span>Nuốt đồ <b>nhỏ hơn bạn</b>. Nuốt liên tục ${FEVER_AT} món để vào <b>Chế độ cuồng</b>.</span></div><div>${ICON.rival}<span>Cache đối thủ: <b>nhỏ hơn thì nuốt</b>, to hơn thì né!</span></div></div>
     <button class="go" id="howTut">Xem lại hướng dẫn</button><button class="go alt" id="howBack">Quay lại</button>`);
   $('#howBack').onclick = title; $('#howTut').onclick = () => { closePanel(); buildCity(); startTutorial(); };
 }
 function settings() {
   panel(`<h2>Cài đặt</h2>
     <div class="opts col"><label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label><label class="tog"><span>Đồ hoạ nhẹ<small>Cho máy yếu, game sẽ tải lại</small></span><input type="checkbox" id="gfxT" ${LITE ? 'checked' : ''}><i></i></label></div>
-    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Cần gạt</button></div></div>`}
+    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Kéo để lái</button></div></div>`}
     <button class="go alt" id="setBack">Quay lại</button>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); if (G.sound) tone(880, .08, 'triangle', .1); };
   $('#gfxT').onchange = e => { store.set('gfx', e.target.checked ? 'lite' : 'full'); location.reload(); };
@@ -2177,7 +2194,7 @@ function missResults(dead) {
 /* ---------------- first-time tutorial: how to move, eat and dash. Once, skippable, the clock does not run ---------------- */
 const tutEl = $('#tut'), handEl = $('#tutHand');
 const TUT = () => [
-  {k: 'Di chuyển', t: DESK ? '<b>WASD</b> hoặc <b>phím mũi tên</b> để lăn. Lăn tới món có vòng sáng nhé.' : CTL === 'tap' ? '<b>Chạm</b> vào món có vòng sáng. Bóng sẽ tự lăn tới và nuốt nó.' : '<b>Kéo nhẹ</b> về phía món có vòng sáng để lăn tới đó.', done: () => B.eaten >= 1},
+  {k: 'Di chuyển', t: DESK ? '<b>WASD</b> hoặc <b>phím mũi tên</b> để lăn. Lăn tới món có vòng sáng nhé.' : CTL === 'tap' ? '<b>Kéo cần gạt</b> ở góc dưới bên trái để lăn tới món có vòng sáng, hoặc <b>chạm</b> thẳng vào món đó.' : '<b>Kéo nhẹ</b> về phía món có vòng sáng để lăn tới đó.', done: () => B.eaten >= 1},
   {k: 'Nuốt để lớn', t: 'Nuốt thêm <b>5 món nhỏ hơn bạn</b>. Đồ to hơn sẽ chặn bạn lại.' + (!DESK && CTL === 'tap' ? ' Bóng chỉ tự ăn tiếp 2 món, sau đó bạn chạm tiếp.' : ''), done: s => B.eaten - s.e0 >= 5},
   {k: 'Lướt', t: DESK ? 'Bấm <b>Space</b> để lướt thật nhanh.' : '<b>Chạm 2 lần</b> hoặc bấm nút <b>⚡</b> để lướt thật nhanh.', done: () => B.dash > 0},
   {k: 'Nuốt Cache đối thủ', t: 'Cache có nhãn <span class="ttag prey">ĂN ĐƯỢC</span> nhỏ hơn bạn. <b>Lăn vào nuốt nó!</b>', limit: 25,
@@ -2242,10 +2259,10 @@ tutEl.querySelector('.go').onclick = () => { const st = tut.steps[tut.step]; if 
 
 function pause() {
   if (MP.on) { mpMenuInGame(); return; }
-  if (G.mode !== 'play') return; G.mode = 'pause'; input.active = false; input.x = input.y = 0; joy.hidden = true; tapDot.hidden = true; jid = null;
+  if (G.mode !== 'play') return; G.mode = 'pause'; joyOff();
   panel(`<p class="ctx">Tạm dừng</p><h2>Cache đang nghỉ</h2><p>Cỡ hiện tại <b>${fmtM(B.rT)}</b>, ${INF ? `đã trụ <b>${infFmt(infT())}</b>, đợt ${G.infW}` : `còn <b>${Math.ceil(G.t)} giây</b>`}.</p>
     <label class="tog"><span>Âm thanh</span><input type="checkbox" id="sndT" ${G.sound ? 'checked' : ''}><i></i></label>
-    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Cần gạt</button></div></div>`}
+    ${DESK ? '' : `<div class="ctl"><span>Điều khiển</span><div class="seg"><button id="ctlP" class="${CTL === 'tap' ? 'on' : ''}">Chạm để đi</button><button id="ctlS" class="${CTL === 'stick' ? 'on' : ''}">Kéo để lái</button></div></div>`}
     <button class="go" id="resume">Tiếp tục</button>${G.tut ? '' : '<button class="link" id="tutAgain">Xem lại hướng dẫn</button>'}<div class="row2"><button class="go alt" id="restart">Chơi lại</button><button class="go alt" id="home">Màn chính</button></div>`);
   $('#sndT').onchange = e => { G.sound = e.target.checked; store.set('sound', G.sound); };
   if (!DESK) { const setC = c => { CTL = c; store.set('ctl', c); $('#ctlP').classList.toggle('on', c === 'tap'); seek.on = false; $('#ctlS').classList.toggle('on', c === 'stick'); setHint(); }; $('#ctlP').onclick = () => setC('tap'); $('#ctlS').onclick = () => setC('stick'); }
@@ -2258,7 +2275,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G.m
 function endGame() {
   document.body.classList.remove('danger'); G.dangerOn = false;
   G.mode = 'end'; G.ended = G.clock; sfx.end(); $('#dashBtn').hidden = true; comboEl.hidden = true; endFever(); buzz([30, 60, 30]); store.set('seen', true);
-  input.active = false; input.x = input.y = 0; joy.hidden = true; tapDot.hidden = true; $('#hint').hidden = true;
+  joyOff(); $('#hint').hidden = true;
   if (INF) { infEnd(); return; }
   if (G.dead) toast('BỊ NUỐT', `${G.dead.name} đã nuốt chửng Cache ${fmtM(B.rT)} của bạn`, 'lvl');
   else toast('HẾT GIỜ', 'Cache của bạn dài ' + fmtM(B.rT), 'lvl');
