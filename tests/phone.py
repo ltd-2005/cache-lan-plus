@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent; URL = (ROOT / 'build/test
 def check(name, ok, info=''):
     print(('PASS ' if ok else 'FAIL ') + name, info, flush=True); ok or fails.append(name)
 # every visible part of the HUD: inside the screen with a margin, its text inside it, at least 4 px from the others
-AUDIT = '''() => { const W = innerWidth, H = innerHeight, bad = [], L = [...document.querySelectorAll('#tm,#sz,#pauseBtn,#missBar .mpill,#mpBoard,#combo,#dashBtn,.toast,.rtag.edge')]
+AUDIT = '''() => { const W = innerWidth, H = innerHeight, bad = [], L = [...document.querySelectorAll('#tm,#sz,#pauseBtn,#missBar .mpill,#mpBoard,#combo,#dashBtn,#joy,.toast,.rtag.edge')]
     .filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map(e => { let r = e.getBoundingClientRect(); const s = e.matches('.rtag') && e.querySelector('span'); if (s) { const q = s.getBoundingClientRect(); r = {left: Math.min(r.left, q.left), right: Math.max(r.right, q.right), top: Math.min(r.top, q.top), bottom: Math.max(r.bottom, q.bottom)}; } return [e.id || e.className, r, e]; });
   for (const [n, r, e] of L) { if (r.left < 10 || r.top < 8 || r.right > W - 10 || r.bottom > H - 10) bad.push('edge: ' + n);
     for (const c of e.matches('.rtag') ? [] : e.querySelectorAll('b,span')) { const q = c.getBoundingClientRect(); if (q.width && (q.left < r.left + (n === 'combo' ? -2 : 4) || q.right > r.right - 6 && n !== 'combo')) bad.push('text: ' + n); } }
@@ -42,6 +42,19 @@ with sync_playwright() as p:
             pg.click('#toHow'); ok = pg.is_visible('#howTut'); pg.click('#howBack'); pg.click('#toSet'); pg.click('#sndT + i'); ok = ok and ev('G.sound') is False; pg.click('#setBack')
             check('how to play, and the settings (sound off)', ok and pg.is_visible('#start') and not errs, errs)
         pg.close()
+    # the joystick in the bottom left corner: steers, beats a tapped target, lets a second finger tap, and stops when let go
+    for w, h in ((360, 640), (740, 360), (1280, 800)):
+        pg = b.new_context(viewport={'width': w, 'height': h}, is_mobile=w < 1000, has_touch=w < 1000).new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.goto(URL + '#lite')
+        pg.wait_for_selector('#start'); ev = lambda s: pg.evaluate('s => __ev(s)', s); shut = ev('joy.hidden'); pg.click('#start'); pg.wait_for_function("__ev('G.mode') === 'play' && !document.querySelector('.deal')", timeout=45000); pg.wait_for_timeout(300)
+        q = pg.locator('#joy').bounding_box(); cx, cy = q['x'] + q['width'] / 2, q['y'] + q['height'] / 2
+        check(f'{w}x{h}: the joystick is in the bottom left corner, only during play', shut and q['x'] < 30 and h - q['y'] - q['height'] < 40, q)
+        ev("seek.on = true; seek.x = B.x - 50; seek.z = B.z"); pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx + 60, cy, steps=3)
+        r = ev("[readInput(), seek.on]"); check(f'{w}x{h}: pushed right, it steers right and drops the tapped target', r[0][0] > .99 and abs(r[0][1]) < .05 and not r[1], r)
+        r = ev("(() => { G.camYaw = 0; B.vx = B.vz = 0; const x = B.x; for (let k = 0; k < 15; k++) rollPlayer(1 / 30, true); return B.x - x; })()"); check(f'{w}x{h}: the ball rolls that way', r > .3, r)
+        ev("canvas.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 77, pointerType: 'touch', clientX: innerWidth / 2, clientY: innerHeight / 2})); canvas.dispatchEvent(new PointerEvent('pointerup', {pointerId: 77}))")
+        r = ev("[readInput()[0], seek.on]"); check(f'{w}x{h}: a second finger does not take over', r[0] > .99 and not r[1], r)
+        pg.mouse.up(); r = ev("[readInput(), joyK.style.transform]"); check(f'{w}x{h}: let go, it centres and stops', r == [[0, 0], ''], r)
+        pg.mouse.move(cx, cy); pg.mouse.down(); pg.mouse.move(cx, cy - 50); ev('pause()'); r = ev("[readInput(), joy.hidden]"); pg.mouse.up(); check(f'{w}x{h}: pausing lets go of it', r == [[0, 0], True] and not errs, (r, errs)); pg.close()
     pg, ev, errs = game(1280, 800); pg.wait_for_timeout(300); check('a computer keeps the full HUD', ev("!PH && !document.body.classList.contains('ph') && getComputedStyle($('#tierTxt')).display !== 'none'") and not errs, errs)
     b.close()
 print('\n' + ('all passed' if not fails else 'FAILED: ' + ', '.join(fails))); sys.exit(1 if fails else 0)

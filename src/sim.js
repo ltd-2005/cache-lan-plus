@@ -10,7 +10,8 @@ const EAT = .8;                 // you can swallow anything whose footprint radi
 let GROW = .34;              // r² += GROW · s²  (area-like growth: feels fast early, still rewarding late)
 const M_PER_R = 5;              // diameter in metres = r · 5
 
-const S = 4, NC = 30, L = NC * S, H = L / 2, EDGE = H;   // the ball stays on the city
+const S = 4, NC = 30, L = NC * S, H = L / 2;
+let EDGE = H;                   // the ball stays on the city (the infinite mode moves this while the land opens up)
 const FOLK = ['personP', 'personB', 'personY', 'personG', 'personR', 'personNon', 'personOld', 'girlY', 'girlB', 'girlAoDai', 'grandma', 'girlY', 'girlB'];
 const MEMES = ['memeUncle', 'memeDino', 'memeBanana', 'memeSelfie', 'memeGym', 'memeDeadline', 'memeDab', 'memeMilkTea', 'memeTiktok', 'memeSleepy', 'memeShopping'];
 const PETS = ['cat', 'dog', 'cat', 'dog', 'dogBlack', 'dogSpot', 'dogCorgi', 'catBlack', 'catGrey', 'catLoaf', 'catBox'];
