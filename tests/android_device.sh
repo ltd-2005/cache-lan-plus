@@ -4,19 +4,26 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app=io.github.ltd2005.cachelan
+# a software-drawn emulator can stall: no single step may hang the whole run
+adb() { timeout 90 "$(type -P adb)" "$@"; }
+step() { echo "$(date +%T) $*"; }
 fail() { echo "FAIL $1"; adb logcat -d -s CacheLan AndroidRuntime chromium | tail -60; exit 1; }
+step install
 adb install -r build/cache-lan.apk
 adb logcat -c
-adb shell am start -W -n "$app/.MainActivity"
+step open
+adb shell am start -n "$app/.MainActivity"
 for _ in $(seq 60); do adb logcat -d -s CacheLan | grep -q 'page ready' && break; sleep 1; done
 adb logcat -d -s CacheLan | grep -q 'page ready' || fail 'the page never loaded'
 echo 'PASS the page loaded from the APK'
 sleep 10
 adb exec-out screencap -p > build/device-title.png
+step "start a game"
 # the title screen's first button is the start button
 adb shell input keyevent KEYCODE_ENTER
 sleep 15
 adb exec-out screencap -p > build/device-game.png
+step "press Back"
 adb shell input keyevent KEYCODE_BACK
 sleep 3
 adb exec-out screencap -p > build/device-back.png
