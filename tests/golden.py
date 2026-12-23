@@ -16,6 +16,8 @@ INIT = """(() => { let a = 1; window.__seed = n => { a = n >>> 0; };
   Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   window.__now = 0; performance.now = () => window.__now; window.requestAnimationFrame = () => 0;
   const A = window.AudioContext; window.AudioContext = class extends A { constructor() { super({sampleRate: 44100}); } }; })()"""
+# drawing in detail makes new meshes, and three.js draws random numbers for their ids: those must not come out of the game's dice
+CALM = "(() => { const pass = hdPass; hdPass = () => { const dice = Math.random; Math.random = () => .5; try { pass(); } finally { Math.random = dice; } }; })()"
 RUN = """(seed => { __seed(seed); buildCity(); resetBalls(); updateCamera(0, true); cull();
   let h = 0; const mix = v => { h = Math.imul(h, 31) + Math.round(v * 1e4) | 0; };
   city.objs.forEach(o => { mix(KIND_LIST.indexOf(o.k)); mix(o.x); mix(o.z); mix(o.ry); mix(o.sc); });
@@ -30,7 +32,7 @@ with sync_playwright() as p:
     for seed in (11, 22, 33, 44):
         for mode in ('#full', '#lite'):
             pg = b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); pg.add_init_script(INIT)
-            pg.goto(URL + mode); pg.evaluate('s => __ev(s)', BOT); out.append({'mode': mode, **pg.evaluate('s => __ev(s)', RUN.replace('SEED', str(seed)))}); pg.close()
+            pg.goto(URL + mode); pg.evaluate('s => __ev(s)', CALM); pg.evaluate('s => __ev(s)', BOT); out.append({'mode': mode, **pg.evaluate('s => __ev(s)', RUN.replace('SEED', str(seed)))}); pg.close()
     b.close()
 if '--update' in sys.argv:
     FILE.write_text('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in out) + '\n]\n', encoding='utf8'); print('recorded', len(out)); sys.exit(0)
