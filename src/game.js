@@ -64,63 +64,104 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-/* ---------------- low-poly kit: flat-shaded parts merged into one vertex-coloured geometry ---------------- */
-const MAT = LITE ? new THREE.MeshLambertMaterial({vertexColors: true}) : new THREE.MeshStandardMaterial({vertexColors: true, roughness: .88, metalness: 0, flatShading: true});
-const stdMat = (o = {}) => LITE ? new THREE.MeshLambertMaterial(o) : new THREE.MeshStandardMaterial(Object.assign({roughness: .7, metalness: 0, flatShading: true}, o));
-const PRIM = {box: new THREE.BoxGeometry(1, 1, 1), sph: new THREE.IcosahedronGeometry(1, 1), ico: new THREE.IcosahedronGeometry(1, 0)};
+/* ---------------- the model kit: rounded, smooth-shaded parts merged into one vertex-coloured geometry ----------------
+   Every model is built at two levels of detail from the same recipe. The light one is for things that are small on screen; the
+   detailed one (HD, built by hiOf when first needed) has round wheels, soft edges and many more triangles, and is what you see up close */
+const MAT = LITE ? new THREE.MeshLambertMaterial({vertexColors: true}) : new THREE.MeshStandardMaterial({vertexColors: true, roughness: .88, metalness: 0});
+const stdMat = (o = {}) => LITE ? new THREE.MeshLambertMaterial(o) : new THREE.MeshStandardMaterial(Object.assign({roughness: .7, metalness: 0}, o));
+let HD = false;                                          // true while a detailed model is being built
+const hq = n => HD ? n * 2 : n;                          // segments of a one-off shape
+const round = g => { const p = g.attributes.position; g.setAttribute('normal', new THREE.BufferAttribute(p.array.slice(), 3)); return g; };   // a unit ball: the normals are the points
+const icoG = [], ico = d => icoG[d] || (icoG[d] = round(new THREE.IcosahedronGeometry(1, d)));
+const PRIM = {box: new THREE.BoxGeometry(1, 1, 1), sph: ico(1), ico: ico(0)};
 const cylG = {}, coneG = {};
 const cyl = seg => cylG[seg] || (cylG[seg] = new THREE.CylinderGeometry(1, 1, 1, seg));
 const coneGeo = seg => coneG[seg] || (coneG[seg] = new THREE.ConeGeometry(1, 1, seg));
 const _c = new THREE.Color(), _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s3 = new THREE.Vector3();
+// normals for a shape without any: faces that meet at less than the angle (its cosine) are blended into one curve, sharper edges stay sharp
+function crease(g, cos = .8) {
+  const p = g.attributes.position.array, n = p.length / 3, f = new Float32Array(n), nor = new Float32Array(n * 3), at = new Map();
+  for (let i = 0; i < n; i += 3) {   // a face's normal, as long as the face is big: big faces decide
+    const a = i * 3, ux = p[a + 3] - p[a], uy = p[a + 4] - p[a + 1], uz = p[a + 5] - p[a + 2], vx = p[a + 6] - p[a], vy = p[a + 7] - p[a + 1], vz = p[a + 8] - p[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    f[a / 3] = Math.hypot(x, y, z) || 1e-12; for (let k = 0; k < 3; k++) { const j = i + k, b = j * 3; nor[b] = x; nor[b + 1] = y; nor[b + 2] = z; f[j] = f[i]; const key = Math.round(p[b] * 5e3) * 73856093 + Math.round(p[b + 1] * 5e3) * 19349663 + Math.round(p[b + 2] * 5e3) * 83492791, l = at.get(key); if (l) l.push(j); else at.set(key, [j]); }
+  }
+  const out = new Float32Array(n * 3);
+  at.forEach(l => { for (const i of l) { let x = 0, y = 0, z = 0; const a = i * 3; for (const j of l) { const b = j * 3; if (nor[a] * nor[b] + nor[a + 1] * nor[b + 1] + nor[a + 2] * nor[b + 2] >= cos * f[i] * f[j]) { x += nor[b]; y += nor[b + 1]; z += nor[b + 2]; } } const d = Math.hypot(x, y, z) || 1; out[a] = x / d; out[a + 1] = y / d; out[a + 2] = z / d; } });
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 3)); return g;
+}
 function part(geo, color, p, r, s) {
-  const g = (geo.index ? geo.toNonIndexed() : geo.clone());
+  const g = (geo.index ? geo.toNonIndexed() : geo.clone()), q = geo.parameters;
+  if (!g.attributes.normal || (q && q.radialSegments && (q.thetaLength || Math.PI * 2) / q.radialSegments > 1.1 && !q.tube)) crease(g);   // three to five sides: a prism or a pyramid, not something round
   _m4.compose(_v.set(p[0], p[1], p[2]), _q.setFromEuler(_e.set(r[0], r[1], r[2])), _s3.set(s[0], s[1], s[2])); g.applyMatrix4(_m4);
-  Object.keys(g.attributes).forEach(k => { if (k !== 'position') g.deleteAttribute(k); });
+  Object.keys(g.attributes).forEach(k => { if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); });
   const n = g.attributes.position.count, col = new Float32Array(n * 3); _c.set(color).convertSRGBToLinear();
   for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
+  // a shape turned inside out (the hollow of a dish) is lit from its inside
+  const a = g.attributes.position.array, m = g.attributes.normal.array;
+  for (let i = 0; i < a.length; i += 9) {
+    const ux = a[i + 3] - a[i], uy = a[i + 4] - a[i + 1], uz = a[i + 5] - a[i + 2], vx = a[i + 6] - a[i], vy = a[i + 7] - a[i + 1], vz = a[i + 8] - a[i + 2];
+    if ((uy * vz - uz * vy) * (m[i] + m[i + 3] + m[i + 6]) + (uz * vx - ux * vz) * (m[i + 1] + m[i + 4] + m[i + 7]) + (ux * vy - uy * vx) * (m[i + 2] + m[i + 5] + m[i + 8]) < 0) for (let k = i; k < i + 9; k++) m[k] = -m[k];
+  }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
 }
 function merge(parts) {
-  const total = parts.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(total * 3), col = new Float32Array(total * 3);
-  let o = 0; parts.forEach(g => { pos.set(g.attributes.position.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; g.dispose(); });
-  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  out.computeVertexNormals(); out.computeBoundingSphere(); return out; // non-indexed: one normal per face, so it reads flat and faceted
+  const total = parts.reduce((t, g) => t + g.attributes.position.count, 0), out = new THREE.BufferGeometry(), to = ['position', 'normal', 'color'].map(k => { const a = new Float32Array(total * 3); out.setAttribute(k, new THREE.BufferAttribute(a, 3)); return [k, a]; });
+  let o = 0; parts.forEach(g => { if (!g.attributes.normal) crease(g); to.forEach(([k, a]) => a.set(g.attributes[k].array, o * 3)); o += g.attributes.position.count; g.dispose(); });
+  out.computeBoundingSphere(); return out;
+}
+// how round a detailed cylinder or cone of this radius is
+const hdSeg = r => LITE ? (r < .03 ? 6 : r < .12 ? 10 : r < .5 ? 14 : 22) : r < .03 ? 8 : r < .045 ? 12 : r < .12 ? 20 : r < .5 ? 26 : 40;
+// a cylinder (or a cut-off cone) with a softly rounded rim, normals and all
+function drumGeo(rt, rb, h, seg) {
+  const e = Math.min(.035, Math.max(rt, rb) * .16, h * .22), sl = (rb - rt) / h, L = Math.hypot(1, sl), s = [1 / L, sl / L], pos = [], nor = [], q = .29 * e;   // rings from the top down: [radius, height, normal out, normal up]
+  const t = Math.max(0, rt - e), b = Math.max(0, rb - e), y = h / 2, R = [[0, y, 0, 1], [t, y, 0, 1], [Math.max(0, rt - q), y - q, .707, .707], [rt + sl * e, y - e, ...s], [rb - sl * e, e - y, ...s], [Math.max(0, rb - q), q - y, .707, -.707], [b, -y, 0, -1], [0, -y, 0, -1]];
+  for (let k = 0; k < R.length - 1; k++) { const A = R[k], C = R[k + 1]; for (let i = 0; i < seg; i++) {
+    const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2, put = ([r, yy, o, u], a) => { const c = Math.cos(a), n = Math.sin(a); pos.push(c * r, yy, n * r); nor.push(c * o, u, n * o); };
+    if (A[0] > 0) { put(A, a0); put(A, a1); put(C, a1); } if (C[0] > 0) { put(A, a0); put(C, a1); put(C, a0); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g;
 }
 // helpers: positions are part centres, sizes are full extents
 const Bx = (w, h, d, x, y, z, c, ry = 0, rx = 0, rz = 0) => part(PRIM.box, c, [x, y, z], [rx, ry, rz], [w, h, d]);
-const Cy = (rt, h, x, y, z, c, seg = 8, rx = 0, rz = 0, rb = rt) => { const g = new THREE.CylinderGeometry(rt, rb, 1, seg); const p = part(g, c, [x, y, z], [rx, 0, rz], [1, h, 1]); g.dispose(); return p; };
-const Co = (r, h, x, y, z, c, seg = 6, ry = 0) => part(coneGeo(seg), c, [x, y, z], [0, ry, 0], [r, h, r]);
-const Sp = (rx, ry, rz, x, y, z, c, low = false) => part(low ? PRIM.ico : PRIM.sph, c, [x, y, z], [0, 0, 0], [rx, ry, rz]);
-const wheel = (r, x, y, z, w = .05) => Cy(r, w, x, y, z, '#3b2316', 8, Math.PI / 2);
-const prism = (len, w, h, x, y, z, c) => { const g = new THREE.CylinderGeometry(1, 1, 1, 3); const p = part(g, c, [x, y, z], [0, 0, Math.PI / 2], [h, len, w * .58]); g.dispose(); return p; };
+const Co = (r, h, x, y, z, c, seg = 6, ry = 0) => part(coneGeo(HD && (seg > 4 || r < .1) ? hdSeg(r) : seg), c, [x, y, z], [0, ry, 0], [r, h, r]);
+const Sp = (rx, ry, rz, x, y, z, c, low = false) => part(low ? rockGeo() : HD ? ico(LITE ? 4 : 7) : PRIM.sph, c, [x, y, z], [0, 0, 0], [rx, ry, rz]);
+// a lumpy stone, near enough a unit ball
+const ROCKG = {};
+function rockGeo() {
+  if (ROCKG[HD]) return ROCKG[HD]; const g = new THREE.IcosahedronGeometry(1, HD ? LITE ? 4 : 7 : 2), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { _v.fromBufferAttribute(p, i); const {x, y, z} = _v; _v.multiplyScalar(Math.min(1, .94 + .1 * Math.sin(3.1 * x + 1.3 * z + 1) + .07 * Math.sin(5.3 * y - 2.7 * x + 2) + .05 * Math.sin(7.1 * z + 4.3 * y)) * (1 - .05 * Math.abs(Math.sin(9 * x + 7 * y - 8 * z)))); p.setXYZ(i, _v.x, _v.y, _v.z); }
+  g.deleteAttribute('normal'); return ROCKG[HD] = crease(g, HD ? .9 : .7);
+}
 
-/* rounded, bevelled boxes (the city look): soft corners that catch the light. Light graphics fall back to plain boxes */
+/* rounded, bevelled boxes (the city look): soft corners that catch the light. Light graphics keep plain boxes for what is far away */
 const RBG = {};
 function rboxGeo(w, h, d, r) {
-  const bs = LITE ? 0 : Math.min(.06, h / 5, r * .7), bv = bs / .8;
+  const plain = LITE && !HD, bs = plain ? 0 : Math.min(.06, h / 5, r * .7, w * .4, d * .4), bv = bs / .8, big = Math.max(w, h, d), steps = !HD || big < .12 ? 1 : LITE || big < .6 ? 2 : 3;
   r = Math.max(.001, Math.min(r, w / 2 - bs - .002, d / 2 - bs - .002));
-  const key = [w, h, d, r].map(v => v.toFixed(3)).join();
+  const key = [w, h, d, r].map(v => v.toFixed(3)).join() + HD;
   if (RBG[key]) return RBG[key];
-  if (LITE) return RBG[key] = new THREE.BoxGeometry(w, h, d);
+  if (plain) return RBG[key] = new THREE.BoxGeometry(w, h, d);
   const W0 = w - 2 * bs, D0 = d - 2 * bs, s = new THREE.Shape(), x = -W0 / 2 + r, y = -D0 / 2 + r, W = W0 - 2 * r, D = D0 - 2 * r;
   s.moveTo(x, y - r); s.lineTo(x + W, y - r); s.quadraticCurveTo(x + W + r, y - r, x + W + r, y); s.lineTo(x + W + r, y + D); s.quadraticCurveTo(x + W + r, y + D + r, x + W, y + D + r); s.lineTo(x, y + D + r); s.quadraticCurveTo(x - r, y + D + r, x - r, y + D); s.lineTo(x - r, y); s.quadraticCurveTo(x - r, y - r, x, y - r);
-  const g = new THREE.ExtrudeGeometry(s, {depth: Math.max(.001, h - 2 * bv), bevelEnabled: bs > 0, bevelThickness: bv, bevelSize: bs, bevelSegments: 1, curveSegments: 2});
-  g.rotateX(-Math.PI / 2); g.center(); return RBG[key] = g;
+  const g = new THREE.ExtrudeGeometry(s, {depth: Math.max(.001, h - 2 * bv), bevelEnabled: bs > 0, bevelThickness: bv, bevelSize: bs, bevelSegments: steps, curveSegments: steps + 1});
+  g.rotateX(-Math.PI / 2); g.center(); return RBG[key] = crease(g, .6);
 }
 // tiny parts are not worth the bevel: they stay plain boxes (keeps thousands of small things cheap to draw)
-const Rb = (w, h, d, x, y, z, c, r = .06, ry = 0, rx = 0, rz = 0) => Math.max(w, h, d) < .3 ? part(PRIM.box, c, [x, y, z], [rx, ry, rz], [w, h, d]) : part(rboxGeo(w, h, d, r), c, [x, y, z], [rx, ry, rz], [1, 1, 1]);
+const Rb = (w, h, d, x, y, z, c, r = .06, ry = 0, rx = 0, rz = 0) => Math.max(w, h, d) < (HD ? .04 : .3) || HD && Math.min(w, h, d) < .015 ? part(PRIM.box, c, [x, y, z], [rx, ry, rz], [w, h, d]) : part(rboxGeo(w, h, d, r), c, [x, y, z], [rx, ry, rz], [1, 1, 1]);
 // a gable roof: a bevelled triangular prism, ridge along x
 const GBG = {};
 function gableGeo(w, h, d) {
-  const key = [w, h, d].join(); if (GBG[key]) return GBG[key];
+  const key = [w, h, d].join() + HD; if (GBG[key]) return GBG[key];
   const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(d / 2, 0); s.lineTo(0, h); s.lineTo(-d / 2, 0);
-  const b = LITE ? 0 : .05, g = new THREE.ExtrudeGeometry(s, {depth: w - 2 * b, bevelEnabled: !LITE, bevelThickness: b, bevelSize: b, bevelSegments: 1});
-  g.translate(0, 0, -(w - 2 * b) / 2); g.rotateY(Math.PI / 2); return GBG[key] = g;
+  const b = LITE && !HD ? 0 : .05, g = new THREE.ExtrudeGeometry(s, {depth: w - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: HD ? 3 : 1});
+  g.translate(0, 0, -(w - 2 * b) / 2); g.rotateY(Math.PI / 2); return GBG[key] = crease(g);
 }
 const Gb = (w, h, d, x, y, z, c, ry = 0) => part(gableGeo(w, h, d), c, [x, y, z], [0, ry, 0], [1, 1, 1]);
-const Cyl = (r, h, x, y, z, c, seg = 12, rx = 0, rz = 0, rb = r) => { const g = new THREE.CylinderGeometry(r, rb, 1, LITE || Math.max(r, rb) < .065 ? Math.min(seg, 6) : Math.max(r, rb) < .12 ? Math.min(seg, 8) : seg); const p = part(g, c, [x, y, z], [rx, 0, rz], [1, h, 1]); g.dispose(); return p; };
-const SPH = new THREE.IcosahedronGeometry(1, 2);
-const Ball = (rx, ry, rz, x, y, z, c) => { const m = Math.max(rx, ry, rz); return part(LITE || m < .3 ? PRIM.ico : m < .45 ? PRIM.sph : SPH, c, [x, y, z], [0, 0, 0], [rx, ry, rz]); };
+const Cyl = (r, h, x, y, z, c, seg = 12, rx = 0, rz = 0, rb = r) => { const m = Math.max(r, rb), rim = HD && m >= .05 && h >= .02, g = rim ? drumGeo(r, rb, h, hdSeg(m)) : new THREE.CylinderGeometry(r, rb, 1, HD ? hdSeg(m) : LITE || m < .065 ? Math.min(seg, 6) : m < .12 ? Math.min(seg, 8) : seg), p = part(g, c, [x, y, z], [rx, 0, rz], [1, rim ? 1 : h, 1]); g.dispose(); return p; };
+const SPH = ico(2);
+const Ball = (rx, ry, rz, x, y, z, c) => { const m = Math.max(rx, ry, rz); return part(HD ? ico(LITE ? (m < .03 ? 1 : m < .3 ? 2 : 4) : m < .02 ? 1 : m < .06 ? 2 : m < .3 ? 4 : 6) : LITE || m < .3 ? PRIM.ico : m < .45 ? PRIM.sph : SPH, c, [x, y, z], [0, 0, 0], [rx, ry, rz]); };
+// the detailed version of a kind (made once, on first use)
+function hiOf(k) { if (!k.hi) { const was = HD; HD = true; try { k.hi = merge((k._parts || k.build)()); } finally { HD = was; } } return k.hi; }
+const geoOf = k => HD ? hiOf(k) : k.geo;                 // a model used as a part of another one
 
 /* ---------------- what the city is made of ----------------
    s: footprint radius (swallow test + collision), h: height, cat: group name for the results screen.
@@ -309,10 +350,10 @@ kind('cafe', 'Coffee shop', 'shops', 1.25, 1.7, () => [Rb(2.4, .08, 2.2, 0, .04,
 const towerKit = (W, Ht, body, band, crown) => () => { const o = [Rb(W + .5, .2, W + .5, 0, .1, 0, P.podium, .12), Rb(W, Ht, W, 0, .2 + Ht / 2, 0, body, .14)]; for (let y = .9; y < Ht - .3; y += .62) o.push(Rb(W + .06, .2, W + .06, 0, .2 + y, 0, band, .1)); o.push(Rb(W * .62, .35, W * .62, 0, .2 + Ht + .17, 0, crown, .1), Cyl(.04, .7, W * .2, .2 + Ht + .65, W * .2, P.white, 6), Ball(.09, .09, .09, W * .2, .2 + Ht + 1.02, W * .2, P.glow)); return o; };
 kind('office', 'Office tower', 'office blocks', 1.8, 4.9, towerKit(2.4, 3.9, '#ddeaee', '#93bcca', P.white));
 kind('office2', 'High-rise', 'office blocks', 1.85, 3.9, () => [...towerKit(2.5, 3, '#f4e5d7', '#a8ceda', '#f3c69f')(), Rb(1.2, .5, .06, 0, 1.3, 1.26, '#e88f41', .05)]);
-const faceKit = (W, y, col) => { const g = new THREE.CircleGeometry(1, 20), out = [part(g, P.white, [0, y, W / 2 + .07], [0, 0, 0], [.42, .42, 1]), part(g, col, [0, y + .08, W / 2 + .085], [0, 0, 0], [.15, .15, 1])]; g.dispose(); return out; };
+const faceKit = (W, y, col) => { const g = new THREE.CircleGeometry(1, hq(20)), out = [part(g, P.white, [0, y, W / 2 + .07], [0, 0, 0], [.42, .42, 1]), part(g, col, [0, y + .08, W / 2 + .085], [0, 0, 0], [.15, .15, 1])]; g.dispose(); return out; };
 kind('replica', 'Replica Tower', 'towers', 1.1, 3.9, () => [...towerKit(1.7, 3, '#9dcede', P.glass, P.white)(), ...faceKit(1.7, 2.6, '#9dcede')]);
 kind('water', 'Water tower', 'towers', 1.3, 3.3, () => [...[[.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]].map(([x, z]) => Cyl(.06, 2, x, 1, z, P.grey, 8)), Rb(1.5, .08, .08, 0, 1, .7, P.grey, .03), Rb(.08, .08, 1.5, .7, 1, 0, P.grey, .03), Cyl(1, 1, 0, 2.5, 0, '#459e9b', 18), Cyl(1.02, .12, 0, 2.2, 0, P.white, 18), Co(1.08, .5, 0, 3.25, 0, '#3a8a87', 18), Ball(.1, .1, .1, 0, 3.55, 0, P.white)]);
-kind('primary', 'Primary Tower', 'towers', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#e86b57', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#e86b57')); const dish = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
+kind('primary', 'Primary Tower', 'towers', 2.4, 7.2, () => { const W = 2.6, Ht = 5.6, o = [Rb(W + 1.2, .35, W + 1.2, 0, .18, 0, P.podium, .2), Rb(W, Ht, W, 0, .35 + Ht / 2, 0, '#e86b57', .22)]; for (let y = 1.5; y < Ht - .2; y += .9) o.push(Rb(W + .08, .24, W + .08, 0, .35 + y, 0, P.glass, .14)); o.push(Rb(W * .6, .55, W * .6, 0, .35 + Ht + .28, 0, P.white, .14), ...faceKit(W, Ht * .84, '#e86b57')); const dish = new THREE.SphereGeometry(1, hq(12), hq(6), 0, Math.PI * 2, 0, Math.PI / 2); o.push(part(dish, P.white, [-.45, .35 + Ht + .6, .3], [-.6, 0, 0], [.6, .6, .6])); dish.dispose(); o.push(Cyl(.06, 1, .5, .35 + Ht + 1, -.4, P.white, 6), Ball(.18, .18, .18, .5, .35 + Ht + 1.55, -.4, P.glow)); return o; });
 kind('central', 'Central Tower', 'central tower', 3.2, 9.4, () => { const W = 4, o = [Rb(5.6, .4, 5.6, 0, .2, 0, P.podium, .3), Rb(W, 6.8, W, 0, 3.8, 0, P.pink, .3)]; for (let y = 1.3; y < 6.6; y += .9) o.push(Rb(W + .1, .28, W + .1, 0, y, 0, '#f4dbd7', .2)); o.push(Rb(3, 1.6, 3, 0, 8, 0, P.pink, .25), Rb(3.1, .2, 3.1, 0, 7.15, 0, P.white, .1), Rb(1.7, 1.5, .12, 0, 6.1, 2.1, P.white, .3)); [[-.32, 6.4], [.32, 6.4], [-.32, 5.8], [.32, 5.8]].forEach(([x, y]) => o.push(Rb(.5, .5, .14, x, y, 2.16, P.deep, .1))); o.push(Rb(1.6, 1.1, .1, 0, .95, 2.09, P.glass, .1), Rb(2.2, .14, .5, 0, 1.6, 2.2, P.white, .05), Cyl(.06, 1.4, 1, 9.5, 1, P.white, 6), Ball(.2, .2, .2, 1, 10.25, 1, P.glow)); return o; });
 /* ---- more variety: Vietnamese street life, more homes, towers, cars and bikes ---- */
 // small things
@@ -339,7 +380,7 @@ kind('suvB', 'Car', 'cars', .62, .85, () => CAR.suv('#3f616c'));
 kind('ambulance', 'Ambulance', 'cars', .66, 1.0, () => [...CAR.van('#f8f1e2'), Rb(1.24, .06, .69, -.02, .36, 0, '#e36338', .02), Rb(.06, .2, .69, -.25, .6, 0, '#e36338', .02), Rb(.2, .06, .69, -.25, .6, 0, '#e36338', .02), Rb(.36, .08, .2, .2, .87, 0, '#e36338', .04), Rb(.16, .085, .2, .2, .87, 0, '#55aac6', .02)]);
 kind('icecream', 'Ice cream truck', 'cars', .7, 1.3, () => [...CAR.van('#f4dbd7'), Rb(1.26, .1, .7, -.02, .4, 0, P.pink, .03), Co(.16, .36, -.2, 1.0, 0, '#e4a369', 8), Ball(.17, .15, .17, -.2, 1.25, 0, P.pink), Ball(.06, .05, .06, -.2, 1.38, 0, '#e36338')].map(g => g));
 kind('pkl', 'Big motorbike', 'bikes', .34, .58, () => [...wheelP(.15, -.27, .15, 0, .09), ...wheelP(.15, .3, .15, 0, .08), Rb(.5, .2, .2, .05, .33, 0, '#e36338', .06, 0, 0, -.12), Rb(.24, .13, .19, -.02, .46, 0, '#3b2416', .05), Rb(.24, .05, .16, -.22, .45, 0, P.ink, .02), Rb(.2, .08, .14, -.34, .48, 0, '#e36338', .03, 0, 0, .3), Rb(.1, .14, .16, .27, .5, 0, P.glass, .03, 0, 0, .6), Rb(.05, .05, .08, .32, .38, 0, P.glow, .01), Rb(.03, .03, .32, .17, .56, 0, P.ink, .01), Cyl(.025, .3, .27, .27, 0, '#dcd2c8', 6, 0, -.35)]);
-kind('cyclo', 'Cyclo', 'bikes', .45, .95, () => [...wheelP(.17, .25, .17, .3, .04), ...wheelP(.17, .25, .17, -.3, .04), ...wheelP(.17, -.4, .17, 0, .04), Rb(.42, .1, .58, .2, .38, 0, '#55aac6', .04), Rb(.08, .3, .58, .02, .55, 0, '#55aac6', .04), Rb(.3, .06, .5, .2, .46, 0, '#e36338', .02), part(new THREE.CylinderGeometry(1, 1, 1, 10, 1, true, Math.PI / 2, Math.PI), '#e6b237', [.18, .6, 0], [Math.PI / 2, 0, 0], [.3, .6, .32]), Rb(.55, .04, .04, -.2, .4, 0, P.ink, .01), Rb(.03, .3, .03, -.38, .55, 0, P.ink, .01), Rb(.14, .04, .1, -.38, .7, 0, P.ink, .02)]);
+kind('cyclo', 'Cyclo', 'bikes', .45, .95, () => [...wheelP(.17, .25, .17, .3, .04), ...wheelP(.17, .25, .17, -.3, .04), ...wheelP(.17, -.4, .17, 0, .04), Rb(.42, .1, .58, .2, .38, 0, '#55aac6', .04), Rb(.08, .3, .58, .02, .55, 0, '#55aac6', .04), Rb(.3, .06, .5, .2, .46, 0, '#e36338', .02), part(new THREE.CylinderGeometry(1, 1, 1, hq(10), 1, true, Math.PI / 2, Math.PI), '#e6b237', [.18, .6, 0], [Math.PI / 2, 0, 0], [.3, .6, .32]), Rb(.55, .04, .04, -.2, .4, 0, P.ink, .01), Rb(.03, .3, .03, -.38, .55, 0, P.ink, .01), Rb(.14, .04, .1, -.38, .7, 0, P.ink, .02)]);
 // homes
 const tubeHouse = (front, trim) => () => { const W = 1.35, D = 1.6, o = [Rb(W + .3, .08, D + .4, 0, .04, .1, P.lot, .08), Rb(W, 2.55, D, 0, 1.35, -.05, front, .06)];
   o.push(Rb(W * .8, .7, .05, 0, .45, D / 2 - .02, '#9ea7ab', .03)); for (let k = 0; k < 6; k++) o.push(Rb(W * .78, .02, .06, 0, .15 + k * .11, D / 2 + .01, '#bfc7c9', .005));
@@ -436,7 +477,7 @@ const seg = (x1, y1, x2, y2, z, w, c) => { const dx = x2 - x1, dy = y2 - y1; ret
 kind('cycloR', 'Cyclo', 'bikes', .45, 1.25, () => { const sx = -.38, sy = .74, pants = '#425358', shirt = '#ede9de';
   const o = [...KINDS.cyclo._parts(), seg(-.38, .7, -.4, .17, 0, .04, P.ink), seg(-.4, .17, -.1, .38, 0, .035, P.ink), Rb(.04, .04, .52, -.04, .76, 0, P.ink, .01), Cyl(.05, .05, -.4, .17, .1, P.ink, 8, Math.PI / 2), Cyl(.05, .05, -.4, .17, -.1, P.ink, 8, Math.PI / 2)];
   [[.08, -.3, .27, -.42, .1], [-.08, -.22, .4, -.48, .24]].forEach(([z, kx, ky, fx, fy]) => o.push(seg(sx, sy, kx, ky + .2, z, .075, pants), seg(kx, ky + .2, fx, fy, z, .07, pants), Rb(.1, .04, .07, fx + .03, fy - .02, z, P.tire, .01)));
-  o.push(Rb(.14, .26, .2, sx + .05, sy + .17, 0, shirt, .05, 0, 0, -.35), Ball(.065, .07, .065, sx + .14, sy + .39, 0, P.skin2), part(new THREE.ConeGeometry(1, 1, 8), '#c28550', [sx + .14, sy + .45, 0], [0, 0, 0], [.13, .08, .13]));
+  o.push(Rb(.14, .26, .2, sx + .05, sy + .17, 0, shirt, .05, 0, 0, -.35), Ball(.065, .07, .065, sx + .14, sy + .39, 0, P.skin2), part(coneGeo(HD ? 20 : 8), '#c28550', [sx + .14, sy + .45, 0], [0, 0, 0], [.13, .08, .13]));
   for (const z of [.1, -.1]) o.push(seg(sx + .1, sy + .27, -.06, .76, z, .05, shirt));
   return o; });
 // giant things: as big as the Primary tower, set in the middle ring
@@ -449,7 +490,7 @@ kind('walletM', 'Giant wallet', 'giants', 2.3, 5.2, () => { const o = [Rb(5, .3,
   [[1.9, .9], [-1.9, 1.1], [1.3, -1.2], [-1.4, -1.1], [2.1, -.3]].forEach(([x, z], k) => o.push(Cyl(.42, .14, x, .37 + (k % 2) * .14, z, '#e6b237', 14), Cyl(.3, .15, x, .38 + (k % 2) * .14, z, '#d59d1a', 14)));
   return o; });
 // the piggy bank, kept simple like a real one: a round body, big soft ears, dot eyes, a flat snout, four stubby legs
-const PIGSPH = new THREE.SphereGeometry(1, 28, 20), PIGEAR = new THREE.SphereGeometry(1, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+const PIGSPH = new THREE.SphereGeometry(1, LITE ? 28 : 44, LITE ? 20 : 32), PIGEAR = new THREE.SphereGeometry(1, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2);
 kind('pigM', 'Giant piggy bank', 'giants', 2.5, 5.3, () => { const pk = '#f2a497', pkD = '#ee9284', o = [Rb(5.4, .3, 4.6, 0, .15, 0, P.podium, .3)];
   o.push(part(PIGSPH, pk, [0, 2.6, 0], [0, 0, 0], [2.5, 2.25, 2.3]));                                                        // body
   [[-1.1, -1.05], [-1.1, 1.05], [1.1, -1.05], [1.1, 1.05]].forEach(([x, z]) => o.push(Cyl(.46, .75, x, .66, z, pkD, 16, 0, 0, .5)));  // stubby legs
@@ -460,12 +501,12 @@ kind('pigM', 'Giant piggy bank', 'giants', 2.5, 5.3, () => { const pk = '#f2a497
   // coin slot set into the top of the body: a soft rim, a dark slit, and a coin half-way in
   o.push(part(PIGSPH, pkD, [-.3, 4.78, 0], [0, 0, 0], [.72, .1, .26]), Rb(1.0, .1, .13, -.3, 4.8, 0, '#52231b', .04),
     Cyl(.56, .12, -.3, 4.98, 0, '#e6b237', 20, Math.PI / 2), Cyl(.42, .13, -.3, 4.98, 0, '#d59d1a', 20, Math.PI / 2));
-  { const tor = new THREE.TorusGeometry(.26, .085, 8, 16, Math.PI * 1.6); o.push(part(tor, pkD, [-2.62, 2.95, 0], [0, 0, 1.2], [1, 1, 1])); tor.dispose(); } // a little curly tail on its back
+  { const tor = new THREE.TorusGeometry(.26, .085, hq(8), hq(16), Math.PI * 1.6); o.push(part(tor, pkD, [-2.62, 2.95, 0], [0, 0, 1.2], [1, 1, 1])); tor.dispose(); } // a little curly tail on its back
   return o; });
 // Klein's bottle: a glass bottle whose neck bends over and goes back in through its own side. It has no inside, so you can't
 // keep one: swallowed, it comes out the other side of the ball (twice; the third time it stays). Last in the list, so the
 // numbers the multiplayer server gives the other kinds stay the same
-{ const Tor = (R, t, arc, x, y, z, c, rz = 0) => { const g = new THREE.TorusGeometry(R, t, 6, LITE ? 8 : 12, arc); const p = part(g, c, [x, y, z], [0, 0, rz], [1, 1, 1]); g.dispose(); return p; };
+{ const Tor = (R, t, arc, x, y, z, c, rz = 0) => { const g = new THREE.TorusGeometry(R, t, hq(6), hq(LITE ? 8 : 12), arc); const p = part(g, c, [x, y, z], [0, 0, rz], [1, 1, 1]); g.dispose(); return p; };
   const glass = '#9bcfcd', deep = '#569d9b';
   kind('klein', 'Klein bottle', 'memes', .15, .5, () => [Sp(.12, .13, .12, 0, .13, 0, glass), Cyl(.055, .025, 0, .014, 0, deep, 10),
     Cyl(.03, .09, 0, .275, 0, glass, 10, 0, 0, .08), Cyl(.03, .1, 0, .37, 0, glass, 8), Tor(.07, .027, Math.PI, -.07, .42, 0, glass), Cyl(.027, .22, -.14, .31, 0, glass, 8),
@@ -494,7 +535,6 @@ const KIND_LIST = Object.values(KINDS);
 // (computed per pixel from the world position, so it is never blurry and has no edges or shapes of its own)
 const GROUND_MAT = MAT.clone();
 GROUND_MAT.onBeforeCompile = sh => {
-  sh.fragmentShader = '#define FACET .08\n' + sh.fragmentShader;
   sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
   sh.fragmentShader = `varying vec3 vWPos;
     float gh2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -507,10 +547,6 @@ GROUND_MAT.onBeforeCompile = sh => {
       vec3 warm = diffuseColor.rgb * vec3(1.08, 1.04, .84), cool = diffuseColor.rgb * vec3(.92, .99, 1.04);
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(cool, warm, smoothstep(.2, .8, n)), grass);
       diffuseColor.rgb *= mix(.975 + .05 * n, 1., grass);
-      // low-poly facets, like the hills outside: the land is split into big triangles, each a shade lighter or darker
-      vec2 q = mat2(.866, -.5, .5, .866) * p / 3.4, ci = floor(q), cf = fract(q);
-      float th = gh2(ci + step(1., cf.x + cf.y) * vec2(.37, .71));
-      diffuseColor.rgb *= 1. + (th - .5) * mix(.025, FACET, grass);
     }`);
 };
 // a tuft of grass: a few thin three-sided blades leaning out, two greens. Scenery only (never eaten), so it is cheap and everywhere
@@ -539,7 +575,7 @@ function settleFloaters(dt) {
 const ZONE_FILL = {start: '#b1b456', down: '#ccbcad', market: '#e1bb9a', houses: '#b4b764', park: '#aeb152', campus: '#cccd97', yard: '#b3b65d', edge: '#a2a454', plaza: '#decab9'};
 // pre: a city planned elsewhere (the multiplayer server sends one); without it a new one is planned here
 function buildCity(pre) {
-  floaters.clear(); everReset();
+  hdClear();   floaters.clear(); everReset();
   if (city) { city.meshes.forEach(m => { world.remove(m); m.dispose && m.dispose(); }); city.debris.forEach(d => world.remove(d.m)); if (city.ground) { world.remove(city.ground); city.ground.children.forEach(m => m.geometry.dispose()); } }
   city = {objs: [], movers: [], debris: [], hash: new Map(), meshes: [], ground: null, start: null};
   const pl = pre || cityPlan(LITE), {lay, kept} = pl; Object.assign(city, {lay, start: pl.start, startCell: pl.startCell, ponds: pl.ponds, plazas: pl.plazas, primaryCells: pl.primaryCells});
@@ -565,15 +601,43 @@ function buildCity(pre) {
   const grp = new Map(); city.movers.forEach(o => { if (o.mov.t !== 'walk') return; const k = o.mov.x0 + ',' + o.mov.z0; (grp.get(k) || grp.set(k, []).get(k)).push(o); o.mov.grp = grp.get(k); });
   if (!pl.bare) { city.ground = makeGround(lay); world.add(city.ground); }
 }
-function setInst(o) { _m4.compose(_v.set(o.x, o.y || 0, o.z), _q.setFromEuler(_e.set(o.tilt || 0, o.ry, 0)), _s3.set(o.sc, o.sc, o.sc)); o.im.setMatrixAt(o.n, _m4); o.im.instanceMatrix.needsUpdate = true; }
-function hideInst(o) { _m4.makeScale(0, 0, 0); o.im.setMatrixAt(o.n, _m4); o.im.instanceMatrix.needsUpdate = true; }
+// where a thing is drawn: in its kind's mesh, or, while it is big on screen, in the kind's detailed one
+function setInst(o) { _m4.compose(_v.set(o.x, o.y || 0, o.z), _q.setFromEuler(_e.set(o.tilt || 0, o.ry, 0)), _s3.set(o.sc, o.sc, o.sc)); const im = o.hd ? o.hd.im : o.im; im.setMatrixAt(o.hd ? o.hi : o.n, _m4); im.instanceMatrix.needsUpdate = true; }
+function hideInst(o) { if (o.hd) hdLeave(o); else noInst(o); }
+function noInst(o) { _m4.makeScale(0, 0, 0); o.im.setMatrixAt(o.n, _m4); o.im.instanceMatrix.needsUpdate = true; }
+const HDS = {pools: new Map(), turn: 0, k: 1, ease: 1, tris: 0, acc: 0, n: 0}, HD_TRIS = LITE ? 70000 : 260000, HD_PX = LITE ? 10 : 6;   // the most triangles they may add up to; how big (half its height, in pixels) a thing is drawn in detail
+function hdClear() { HDS.pools.forEach(p => { if (p.im) { world.remove(p.im); p.im.dispose(); } }); HDS.pools.clear(); }
+function hdJoin(o) {
+  let p = HDS.pools.get(o.k); if (!p) HDS.pools.set(o.k, p = {im: null, cap: 0, list: [], tris: hiOf(o.k).attributes.position.count / 3});
+  if (p.list.length === p.cap) {   // full (or new): one twice the size
+    const old = p.im, im = p.im = new THREE.InstancedMesh(hiOf(o.k), MAT, p.cap = Math.max(8, p.cap * 2)); im.castShadow = im.receiveShadow = !LITE; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    if (old) { im.instanceMatrix.array.set(old.instanceMatrix.array); world.remove(old); old.dispose(); } world.add(im);
+  }
+  noInst(o); o.hd = p; o.hi = p.list.push(o) - 1; p.im.count = p.list.length; p.im.visible = true; setInst(o);
+}
+function hdLeave(o) {   // the last one takes its place
+  const p = o.hd, z = p.list.pop(), a = p.im.instanceMatrix.array; if (z !== o) { p.list[o.hi] = z; a.copyWithin(o.hi * 16, z.hi * 16, z.hi * 16 + 16); z.hi = o.hi; }
+  o.hd = null; p.im.count = p.list.length; p.im.visible = p.list.length > 0; p.im.instanceMatrix.needsUpdate = true;
+}
+// once a frame, for a third of the things: which of them are near enough to be drawn in detail. At most one model is built in a frame
+function hdPass() {
+  const cam = camera.position, px = innerHeight / 2 / Math.tan(camera.fov * Math.PI / 360), need = HD_PX * HDS.k * HDS.ease, objs = city.objs; let made = false;
+  for (let i = HDS.turn = (HDS.turn + 1) % 3; i < objs.length; i += 3) {
+    const o = objs[i]; if (!o.alive) continue; const h = Math.max(o.s, o.k.h * o.sc * .5), dx = o.x - cam.x, dy = (o.y || 0) + h - cam.y, dz = o.z - cam.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const on = h * px > d * need * (o.hd ? .85 : 1) && (d < h * 3 || _fr.intersectsSphere(_rs.set(_v.set(o.x, (o.y || 0) + h, o.z), h * 2)));
+    if (on === !!o.hd) continue; if (!on) { hdLeave(o); setInst(o); continue; }
+    if (!o.k.hi) { if (made) continue; made = true; } hdJoin(o);
+  }
+  if (HDS.turn) return; let t = 0; HDS.pools.forEach(p => { t += p.list.length * p.tris; }); HDS.tris = t;   // too many: only the bigger ones; room to spare: smaller ones too
+  if (t > HD_TRIS) HDS.k *= Math.min(1.5, Math.sqrt(t / HD_TRIS) + .03); else if (HDS.k > 1 && t < HD_TRIS * .7) HDS.k = Math.max(1, HDS.k * .97);
+}
 const UP = new THREE.Vector3(0, 1, 0);
 
 /* ground: real flat geometry (crisp at any size). Kerb, sidewalk and asphalt are drawn per street cell as a rounded
    square plus an arm towards each joining street, city chapter 1 style, so corners come out rounded */
-const PLANE = new THREE.PlaneGeometry(1, 1), DISC = new THREE.CircleGeometry(1, 28);
+const PLANE = new THREE.PlaneGeometry(1, 1), DISC = new THREE.CircleGeometry(1, LITE ? 40 : 64);
 const RSQ = {};
-function rsqGeo(w, r) { const k = w + '|' + r; if (RSQ[k]) return RSQ[k]; const s = new THREE.Shape(), h = w / 2; s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return RSQ[k] = new THREE.ShapeGeometry(s, 4); }
+function rsqGeo(w, r) { const k = w + '|' + r; if (RSQ[k]) return RSQ[k]; const s = new THREE.Shape(), h = w / 2; s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h); s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h); return RSQ[k] = new THREE.ShapeGeometry(s, LITE ? 5 : 10); }
 const flat = (x, z, w, d, y, c, a = 0) => part(PLANE, c, [x, y, z], [-Math.PI / 2, 0, a], [w, d, 1]);
 const disc = (x, z, rx, rz, y, c, a = 0) => part(DISC, c, [x, y, z], [-Math.PI / 2, 0, a], [rx, rz, 1]);
 const rsq = (x, z, w, r, y, c) => part(rsqGeo(w, r), c, [x, y, z], [-Math.PI / 2, 0, 0], [1, 1, 1]);
@@ -668,30 +732,23 @@ function landAt(x, z) {
 }
 const sceneryParts = []; let TERR = null;   // the countryside mesh (its self-shadowing is switched off for the far end shot)
 function makeScenery() {
-  const grp = new THREE.Group(), R = IN + (LITE ? 95 : 150), cell = LITE ? 6 : 3.6, seg = Math.ceil(R * 2 / cell), c0 = -R;
-  // height grid
-  const hs = new Float32Array((seg + 1) * (seg + 1));
-  for (let j = 0; j <= seg; j++) for (let i = 0; i <= seg; i++) hs[j * (seg + 1) + i] = landAt(c0 + i * cell, c0 + j * cell).h;
-  const pos = [], col = [], c = new THREE.Color();
-  const face = (ax, az, bx, bz, cx, cz, ha, hb, hc) => {
-    const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3, L0 = landAt(mx, mz), h = (ha + hb + hc) / 3, steep = Math.max(ha, hb, hc) - Math.min(ha, hb, hc);
-    const [wN, wS, wE, wW] = L0.w, r = Math.random();
-    if (h < -.6) c.set('#709ead');
-    else if (wE > .4 && L0.lk < 1.3 && h < 1) c.set(r < .5 ? '#ebdab2' : '#e4d2aa');                // sandy shore
-    else if (h > 22 + L0.n * 4) c.set('#f8f1e2');                                                 // snow
-    else if (wW > .55 && h > .5 && h < 15) c.set(steep > 1.2 ? '#9ea154' : Math.round(h / 1.6) % 2 ? '#d5d881' : '#bcc05c'); // rice terraces: ripe and young rice in steps
-    else if (h > 12 || steep > 4) c.set(r < .5 ? '#af9982' : '#a58c72');                          // rock
-    else c.set(r < .33 ? '#abae5a' : r < .66 ? '#a1a356' : '#b2b562');
-    c.convertSRGBToLinear(); pos.push(ax, ha, az, bx, hb, bz, cx, hc, cz);
-    for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b);
-  };
-  for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) {
-    const x0 = c0 + i * cell, z0 = c0 + j * cell, x1 = x0 + cell, z1 = z0 + cell;
-    if (Math.max(Math.abs(x0), Math.abs(x1)) < H - 1 && Math.max(Math.abs(z0), Math.abs(z1)) < H - 1) continue; // under the city
-    const h00 = hs[j * (seg + 1) + i], h10 = hs[j * (seg + 1) + i + 1], h01 = hs[(j + 1) * (seg + 1) + i], h11 = hs[(j + 1) * (seg + 1) + i + 1];
-    face(x0, z0, x0, z1, x1, z0, h00, h01, h10); face(x1, z0, x0, z1, x1, z1, h10, h01, h11);
+  const grp = new THREE.Group(), R = IN + (LITE ? 95 : 150), cell = LITE ? 4.5 : 2.4, seg = Math.ceil(R * 2 / cell), c0 = -R;
+  // the hills: a grid of heights, each point with its own colour, so the slopes and the colours run into each other smoothly
+  const M = seg + 1, pos = new Float32Array(M * M * 3), nor = new Float32Array(M * M * 3), col = new Float32Array(M * M * 3), idx = [], lands = [], c = new THREE.Color(), c2 = new THREE.Color();
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) lands.push(landAt(c0 + i * cell, c0 + j * cell));
+  const hAt = (i, j) => lands[Math.min(seg, Math.max(0, j)) * M + Math.min(seg, Math.max(0, i))].h, PAL = Object.fromEntries(Object.entries({water: '#709ead', sand: '#ebdab2', sand2: '#e4d2aa', snow: '#f8f1e2', bank: '#9ea154', rice: '#d5d881', rice2: '#bcc05c', rock: '#af9982', rock2: '#a58c72', grass: '#a1a356', grass2: '#b2b562'}).map(([k, v]) => [k, lin(v)]));
+  for (let j = 0, a = 0; j < M; j++) for (let i = 0; i < M; i++, a++) {
+    const L0 = lands[a], h = L0.h, x = c0 + i * cell, z = c0 + j * cell, gx = hAt(i + 1, j) - hAt(i - 1, j), gz = hAt(i, j + 1) - hAt(i, j - 1), steep = Math.hypot(gx, gz) / 2 * 3.6 / cell, l = Math.hypot(gx, 2 * cell, gz), t = .5 + .3 * Math.sin(x * .21 + z * .08) + .2 * Math.sin(z * .33 - x * .12 + 2), [, , wE, wW] = L0.w;
+    if (h < -.6) c.copy(PAL.water);
+    else if (wE > .4 && L0.lk < 1.3 && h < 1) c.copy(PAL.sand).lerp(PAL.sand2, t);                 // sandy shore
+    else if (h > 22 + (L0.n || 0) * 4) c.copy(PAL.snow);
+    else if (wW > .55 && h > .5 && h < 15) c.copy(steep > 1.2 ? PAL.bank : Math.round(h / 1.6) % 2 ? PAL.rice : PAL.rice2);   // rice terraces: ripe and young rice in steps
+    else c.copy(PAL.grass).lerp(PAL.grass2, t).lerp(c2.copy(PAL.rock).lerp(PAL.rock2, t), Math.max(smooth(h, 10, 14), smooth(steep, 3, 5)));
+    pos.set([x, h, z], a * 3); nor.set([-gx / l, 2 * cell / l, -gz / l], a * 3); col.set([c.r, c.g, c.b], a * 3);
+    if (i === seg || j === seg || (Math.max(Math.abs(x), Math.abs(x + cell)) < H - 1 && Math.max(Math.abs(z), Math.abs(z + cell)) < H - 1)) continue;   // under the city
+    idx.push(a, a + M, a + 1, a + 1, a + M, a + M + 1);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(idx);
   { const terr = new THREE.Mesh(g, LITE ? MAT : GROUND_MAT); terr.receiveShadow = !LITE; grp.add(terr); TERR = terr; }
   // the lake's surface and a far ground plane under everything
   const water = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({color: lin('#92bcca')}));
@@ -699,7 +756,7 @@ function makeScenery() {
   const far = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({color: lin('#a1a356')}));
   far.rotation.x = -Math.PI / 2; far.position.y = -2; grp.add(far);
   // trees, bushes and rocks on the land, merged into one mesh
-  const parts = [], place = (geo, x, y, z, sc, ry) => { const p = geo.clone(); _m4.compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s3.set(sc, sc, sc)); p.applyMatrix4(_m4); Object.keys(p.attributes).forEach(k => { if (k !== 'position' && k !== 'color') p.deleteAttribute(k); }); parts.push(p); };
+  const parts = [], place = (geo, x, y, z, sc, ry) => { const p = geo.clone(); _m4.compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s3.set(sc, sc, sc)); p.applyMatrix4(_m4); Object.keys(p.attributes).forEach(k => { if (k !== 'position' && k !== 'normal' && k !== 'color') p.deleteAttribute(k); }); parts.push(p); };
   const rock = merge([Sp(1, .7, 1.1, 0, .3, 0, '#af9982', true), Sp(.6, .5, .6, .8, .2, .3, '#a58c72', true)]);
   const boat = merge([Bx(1.6, .3, .6, 0, .15, 0, '#c28550'), Bx(.08, 1.2, .08, 0, .8, 0, '#8f6642'), Bx(.05, .9, .7, .1, .85, 0, '#f8f1e2', 0, 0, .1)]);
   let placed = 0, tries = 0; const want = LITE ? 110 : 520;
@@ -752,8 +809,12 @@ function makeScenery() {
       else { tri(cR, Q[k], Q[k2], T[k2]); tri(cR, Q[k], T[k2], T[k]); }
       tri(snow ? cS : cR, T[k], T[k2], A);
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos2, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-    _m4.compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, rot), _s3.set(Rr, Hh, Rr)); g.applyMatrix4(_m4); parts.push(g);
+    // every face is cut into smaller ones and the rock roughened, the same way at every shared point, so no gaps open
+    const N = LITE ? 2 : 4, fine = [], fcol = [], rough = v => { const q = Math.sin(9 * v.x + 4 * v.y + seed) * Math.sin(8 * v.z - 7 * v.y) * .5 + Math.sin(19 * v.x - 11 * v.z) * Math.sin(17 * v.y + 13 * v.z + seed) * .3, k = 1 + q * .1; return [v.x * k, v.y + q * .03 * Math.min(1, v.y * 3), v.z * k]; };
+    for (let i = 0; i < pos2.length; i += 9) { const [a, b, d] = [0, 3, 6].map(k => V(pos2[i + k], pos2[i + k + 1], pos2[i + k + 2])), at = (u, v) => rough(V(0, 0, 0).addScaledVector(a, 1 - (u + v) / N).addScaledVector(b, u / N).addScaledVector(d, v / N)), put = (...q) => q.forEach(([u, v]) => { fine.push(...at(u, v)); fcol.push(cols[i], cols[i + 1], cols[i + 2]); });
+      for (let u = 0; u < N; u++) for (let v = 0; v < N - u; v++) { put([u, v], [u + 1, v], [u, v + 1]); if (u + v < N - 1) put([u + 1, v], [u + 1, v + 1], [u, v + 1]); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fine, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(fcol, 3));
+    _m4.compose(_v.set(x, y, z), _q.setFromAxisAngle(UP, rot), _s3.set(Rr, Hh, Rr)); g.applyMatrix4(_m4); parts.push(crease(g, .75));
   };
   const ROCK = ['#889498', '#9aa5a9', '#7f8b8f', '#8d989b'];
   // [x, z, radius, height, rock colour, snow]: a staggered range in the north, peaks behind the lake, a few on the far sides
@@ -775,7 +836,7 @@ function makeScenery() {
 const SCENERY = makeScenery(); scene.add(SCENERY);
 
 /* ---------------- rolling balls: the player and the rivals ---------------- */
-const UPV = new THREE.Vector3(0, 1, 0), BALLGEO = new THREE.SphereGeometry(1, LITE ? 24 : 40, LITE ? 16 : 28);
+const UPV = new THREE.Vector3(0, 1, 0), BALLGEO = new THREE.SphereGeometry(1, LITE ? 40 : 72, LITE ? 28 : 48);
 const RIVALS = [['Teal Ball', '#52cdc9', '#429d9a'], ['Gold Ball', '#e68835', '#ce701d'], ['Sky Ball', '#93c3d4', '#6c9fb0'], ['Green Ball', '#739346', '#577132']];
 // each rival keeps to a size band relative to you, all game long: two are usually prey, one is about your size,
 // one is the bully. They still grow by eating, but no faster than their band, and when food runs out they are
@@ -814,7 +875,7 @@ function spawnRival(k, x, z, r) {
   e.pers = pers; e.hunter = e.pers === 'tease'; e.bitesLeft = bitesFor(e); e.chaseT = 0; e.seekT = 0;
   // a little load already stuck on, sized to the ball, so it looks like it has been busy
   const load = (EVER && EV.n ? evAt(EV.n).what.map(w => ek(w[0])) : KIND_LIST).filter(kd => kd.s <= r * .55 && kd.s >= r * .12 && !['primary', 'central'].includes(kd.id));
-  for (let n = 0; n < 9 && load.length; n++) { const kd = pick(load), m = new THREE.Mesh(kd.geo, MAT); _d.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(r * .8); m.position.copy(_d); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); e.rollG.add(m); e.items.push({m, s: kd.s, label: kd.label, cat: kd.cat, h: kd.h}); }
+  for (let n = 0; n < 9 && load.length; n++) { const kd = pick(load), m = new THREE.Mesh(kd.hi || kd.geo, MAT); _d.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(r * .8); m.position.copy(_d); m.rotation.set(rnd(0, 6), rnd(0, 6), rnd(0, 6)); e.rollG.add(m); e.items.push({m, s: kd.s, label: kd.label, cat: kd.cat, h: kd.h}); }
   e.tag = document.createElement('div'); e.tag.className = 'rtag'; e.tag.style.setProperty('--c', col); $('#tags').appendChild(e.tag);
   rivals.push(e); return e;
 }
@@ -994,7 +1055,7 @@ function grow(e, s, label, cat) {
 function eatObj(e, o) {
   if (o.k.id === 'klein' && e.isPlayer && !MP.on && (o.kn = (o.kn || 0) + 1) < 3) { kleinSlip(o); return; }
   o.alive = false; hideInst(o); if (!o.k.landmark) city.gone.push(o);   // remembered, so the city can grow it back later
-  const k = o.k, m = new THREE.Mesh(k.geo, MAT); m.castShadow = !LITE && e.isPlayer; m.scale.setScalar(o.sc);
+  const k = o.k, m = new THREE.Mesh(k.hi || k.geo, MAT); m.castShadow = !LITE && e.isPlayer; m.scale.setScalar(o.sc);
   stick(e, m, o.s, k.label, k.cat, new THREE.Vector3(o.x, o.y || 0, o.z), _wq.setFromAxisAngle(UPV, o.ry).clone(), k.h * o.sc, o.s >= .5);
   grow(e, o.s, k.label, k.cat); if (MP.on) mpAte(o);
   if (k.id === 'klein') { o.kn = 0; if (e.isPlayer && !MP.on) kleinKept(); }   // (grown back later, it slips out again)
@@ -2186,7 +2247,7 @@ function exEvBuild() {
   g.userData.lamps = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => { const l = new THREE.Mesh(bx, lamp); l.userData.p = [a, b]; g.add(l); return l; });
   const smokeM = new THREE.MeshBasicMaterial({color: lin('#987d61'), transparent: true, opacity: .6, depthWrite: false}), sg = new THREE.IcosahedronGeometry(.13, 0);
   g.userData.smoke = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(sg, smokeM.clone()); m.userData.ph = i / 4; g.add(m); return m; });
-  const drv = new THREE.Mesh(KINDS.personB.geo, MAT); drv.rotation.y = Math.PI / 2; g.add(drv); g.userData.drv = drv;
+  const drv = new THREE.Mesh(hiOf(KINDS.personB), MAT); drv.rotation.y = Math.PI / 2; g.add(drv); g.userData.drv = drv;
   g.visible = false; return g;
 }
 // ---- the other happenings. Each is {t, out, at(): where it is, step(dt), block?(car): holds traffic, done, cleanup(force)};
@@ -2194,7 +2255,7 @@ function exEvBuild() {
 const exSeen = (x, z, y = .3) => _fr.containsPoint(_v.set(x, y, z));
 const exShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const exIsPerson = o => (o.k.cat === 'passengers' || o.k.cat === 'memes') && o.k.id !== 'catQ';
-const exProp = (id, sc = 1) => { const m = new THREE.Mesh(KINDS[id].geo, MAT); m.scale.setScalar(sc); m.castShadow = !LITE; return m; };
+const exProp = (id, sc = 1) => { const m = new THREE.Mesh(hiOf(KINDS[id]), MAT); m.scale.setScalar(sc); m.castShadow = !LITE; return m; };
 const exNear = (x, z) => Math.hypot(x - EX.x, z - EX.z) < EX.d * .45 + 4 && exSeen(x, z);
 const exCells = pred => { const out = []; for (let i = 0; i < NC * NC; i++) if (exNear(cellX(i % NC), cellX(i / NC | 0)) && pred(i)) out.push(i); return out; };
 const exStraight = i => { if (!city.lay.road[i]) return null; const r = i / NC | 0, q = i % NC, R = (a, b) => inG(a, b) && city.lay.road[cid(a, b)];
@@ -2409,7 +2470,7 @@ function thumbInit() {
 }
 function thumbDraw(k) {
   const T = THUMB; if (T.cache.has(k.label)) return T.cache.get(k.label);
-  const img = thumbShot(k.geo); T.cache.set(k.label, img); return img;
+  const img = thumbShot(hiOf(k)); T.cache.set(k.label, img); return img;
 }
 function thumbShot(g) {
   thumbInit(); const T = THUMB; if (!g.boundingSphere) g.computeBoundingSphere(); const bs = g.boundingSphere, r = Math.max(.02, bs.radius);
@@ -2718,7 +2779,14 @@ function cull() {
   // small things in chunks far from the camera are mere specks: skip them (they are still there to be eaten)
   const lod = LITE ? .022 : .008;
   for (const c of city.chunks) { if (!_fr.intersectsSphere(c.sphere)) { c.im.visible = false; continue; } const d = camera.position.distanceTo(c.sphere.center) - c.sphere.radius; c.im.visible = d <= 0 || c.h / d > lod; }
+  hdPass();
   for (const d of sceneryParts) d.visible = EDGE < H || _fr.intersectsSphere(d.userData.sphere);
+}
+// a phone that misses frames gets fewer things in detail (and more again once it keeps up). real: seconds since the last frame
+function hdEase(real) {
+  if (G.mode !== 'play' || real > .5) return; HDS.acc += real; HDS.n++; if (HDS.acc < 1.5) return;
+  const avg = HDS.acc / HDS.n * (LITE ? .5 : 1); HDS.acc = HDS.n = 0;
+  HDS.ease = avg > .021 ? Math.min(8, HDS.ease * 1.5) : avg < .0185 ? Math.max(1, HDS.ease / 1.2) : HDS.ease;
 }
 // light graphics: if the phone still cannot keep up, render at a lower resolution (and go back up if it recovers)
 let resAcc = 0, resN = 0, resLvl = 0;
@@ -2734,7 +2802,7 @@ let last = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
   if (FRAME_MIN && now - last < FRAME_MIN - 1) return;
-  const real = (now - last) / 1000, dt = Math.min(.05, real); last = now;
+  const real = (now - last) / 1000, dt = Math.min(.05, real); last = now; hdEase(real);
   if (G.mode === 'explore') exUpdate(dt);
   else if (MP.on) { const t = Math.min(.25, real), n = Math.ceil(t / .05); for (let k = 0; k < n; k++) mpUpdate(t / n); updateCamera(dt); }   // a slow phone must not fall behind the shared clock
   else if (G.mode !== 'pause' && G.mode !== 'boost') {

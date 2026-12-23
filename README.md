@@ -220,7 +220,7 @@ Trong thành phố còn 4 quả bóng khác. Nhãn trên đầu mỗi con cho bi
 - **Easter egg:** thỉnh thoảng sẽ gặp "Chiến mã xanh rêu", một chiếc SUV mini vuông vức màu xanh rêu có giá nóc đen, chạy ngoài đường hoặc đỗ trước nhà. Đây là xe nhà tác giả.
 - **Giao thông:** xe đi theo làn bên phải, giữ khoảng cách với xe trước, dừng khi bóng chắn đường. Tới ngõ cụt thì quay đầu chữ U thật sự. Người đi bộ tránh nhau.
 - **Công trình đặc biệt:** Tháp Primary, Toà nhà Trung Tâm, Ví khổng lồ và Heo đất khổng lồ. Các bóng đối thủ không ăn những công trình này, để dành cho người chơi.
-- **Thiên nhiên quanh thành phố:** đồi, núi, ruộng bậc thang, hồ nước có thuyền, nền cỏ kiểu tam giác low-poly.
+- **Thiên nhiên quanh thành phố:** đồi, núi, ruộng bậc thang, hồ nước có thuyền, đồi cỏ mịn.
 
 | Bản đồ nhìn từ trên xuống | Thành phố nhìn nghiêng |
 |---|---|
@@ -243,8 +243,9 @@ Tất cả model được dựng bằng code từ các khối cơ bản (hộp b
 ## Kỹ thuật
 
 - **Dựng hình:** three.js r128 (tải từ cdnjs). Mỗi model là một geometry đã gộp sẵn (merged), màu nằm ở từng đỉnh. Mỗi loại model là một `InstancedMesh`.
-- **Ánh sáng:** quy trình màu sRGB, ánh sáng bán cầu cộng một mặt trời vàng nhẹ có bóng đổ phủ toàn khung nhìn, vật liệu flat-shading.
-- **Mặt đất:** shader tự viết (qua `onBeforeCompile`) tạo độ chuyển màu nhẹ và mặt tam giác low-poly. Lề đường có gờ, thành phố đặt trên một khối đế.
+- **Hai mức chi tiết:** mỗi model dựng từ cùng một công thức ở hai mức. Bản chi tiết (`hiOf` trong `src/game.js`, trung bình gấp khoảng 5 lần số tam giác, bo tròn, mịn) dùng cho vật đủ to trên màn hình; bản nhẹ dùng cho vật ở xa. Tổng số tam giác của các bản chi tiết có giới hạn (`HD_TRIS`), và tự giảm khi máy không theo kịp.
+- **Ánh sáng:** quy trình màu sRGB, ánh sáng bán cầu cộng một mặt trời vàng nhẹ có bóng đổ phủ toàn khung nhìn, tô bóng mịn (cạnh sắc vẫn giữ sắc).
+- **Mặt đất:** shader tự viết (qua `onBeforeCompile`) tạo độ chuyển màu nhẹ. Lề đường có gờ, thành phố đặt trên một khối đế.
 - **Hiệu năng:**
   - Thành phố chia 3 × 3 khối; khối nào ngoài khung nhìn thì không vẽ.
   - Đồ nhỏ ở xa bị ẩn theo khoảng cách (LOD).

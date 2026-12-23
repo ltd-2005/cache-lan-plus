@@ -90,14 +90,14 @@ function ballPaint(id, color = '#b8431a', dark = '#7a2f10') {
 let weedGeo = null;
 function weed() {
   if (weedGeo) return weedGeo; let sd = 11; const R = () => (sd = (sd * 9301 + 49297) % 233280) / 233280, parts = [], col = ['#c49a5a', '#a87c42', '#8b6434', '#d6b271', '#98713c'];
-  for (let k = 0; k < (LITE ? 22 : 34); k++) { const g = new THREE.TorusGeometry(1, .028 + R() * .022, 4, LITE ? 14 : 20, Math.PI * (1.1 + R() * .9)), s = .72 + R() * .32; parts.push(part(g, col[k % 5], [(R() - .5) * .22, (R() - .5) * .22, (R() - .5) * .22], [R() * 6.3, R() * 6.3, R() * 6.3], [s, s * (.86 + R() * .2), s])); g.dispose(); }
+  for (let k = 0; k < (LITE ? 22 : 34); k++) { const g = new THREE.TorusGeometry(1, .028 + R() * .022, LITE ? 4 : 6, LITE ? 20 : 36, Math.PI * (1.1 + R() * .9)), s = .72 + R() * .32; parts.push(part(g, col[k % 5], [(R() - .5) * .22, (R() - .5) * .22, (R() - .5) * .22], [R() * 6.3, R() * 6.3, R() * 6.3], [s, s * (.86 + R() * .2), s])); g.dispose(); }
   return weedGeo = merge(parts);
 }
 // the shape and the material of a ball. The shape is shared; the material is its own (it glows in a frenzy)
 const GLOSS = {bowling: .22, tennis: .95, volley: .6, soccer: .55, basket: .8, baseball: .75, beach: .3, disco: .15, eight: .15, melon: .45, planet: .7};
 function ballLook(id, color, dark) {
   if (id === 'weed') return {geo: weed(), mat: stdMat({vertexColors: true, emissive: new THREE.Color(0, 0, 0)})};
-  return {geo: BALLGEO, mat: stdMat({map: ballPaint(id, color, dark), emissive: new THREE.Color(0, 0, 0), ...(LITE ? {} : {flatShading: false, roughness: GLOSS[id]})})};
+  return {geo: BALLGEO, mat: stdMat({map: ballPaint(id, color, dark), emissive: new THREE.Color(0, 0, 0), ...(LITE ? {} : {roughness: GLOSS[id]})})};
 }
 
 /* ---- the ball page, from the title screen ---- */

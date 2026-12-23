@@ -21,7 +21,7 @@ with sync_playwright() as p:
           Object.assign(sn.shadow.camera, {left: -cols, right: cols, top: rows * 2, bottom: -rows * 2, far: 80}); sn.shadow.bias = -.0005; sn.shadow.camera.updateProjectionMatrix(); sc.add(sn);
           const sh = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.ShadowMaterial({opacity: .16})); sh.rotation.x = -Math.PI / 2; sh.receiveShadow = true; sc.add(sh);
           const cells = [];
-          ids.forEach((id, k) => { const kd = KINDS[id], g = kd.geo; g.computeBoundingBox(); const bb = g.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
+          ids.forEach((id, k) => { const kd = KINDS[id], g = hiOf(kd); g.computeBoundingBox(); const bb = g.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
             const f = .72 * C / Math.max(sz.x, sz.z, sz.y * .8), m = new THREE.Mesh(g, MAT); m.castShadow = m.receiveShadow = true;
             const cx = (k % cols - (cols - 1) / 2) * C, cz = (Math.floor(k / cols) - (rows - 1) / 2) * C * 2.05;
             m.scale.setScalar(f); m.rotation.y = -.6; m.position.set(cx - (bb.min.x + bb.max.x) / 2 * f * Math.cos(.6), -bb.min.y * f, cz); sc.add(m); cells.push([cx, cz, kd.label]); });
